@@ -44,6 +44,10 @@ export interface PitchPlayer {
   y: number;
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
 /** Places starters on a simple 4-3-3 grid for Level-3 visualisation. */
 export function placeLineupOnPitch(
   lineup: readonly FootballLineupPlayer[],
@@ -68,4 +72,44 @@ export function placeLineupOnPitch(
   }
 
   return players;
+}
+
+/**
+ * Coarse per-frame shape: keep formation structure, drift toward the ball,
+ * push the side in possession slightly up the pitch.
+ */
+export function shapePlayersForBall(
+  base: readonly PitchPlayer[],
+  ballX: number,
+  ballY: number,
+  possession: "home" | "away",
+): PitchPlayer[] {
+  return base.map((player) => {
+    const follow =
+      player.position === "gk"
+        ? 0.06
+        : player.position === "df"
+          ? 0.22
+          : player.position === "mf"
+            ? 0.38
+            : 0.55;
+    const sideSign = player.side === "home" ? 1 : -1;
+    const attackBias = player.side === possession ? 0.12 : -0.07;
+
+    let x = player.x + (ballX - player.x) * follow * 0.4 + attackBias * sideSign * 10;
+    let y = player.y + (ballY - player.y) * follow * 0.5;
+
+    if (player.position === "gk") {
+      x =
+        player.side === "home"
+          ? clamp(x, 4, 16)
+          : clamp(x, PITCH_LENGTH - 16, PITCH_LENGTH - 4);
+      y = clamp(y, 20, PITCH_WIDTH - 20);
+    } else {
+      x = clamp(x, 3, PITCH_LENGTH - 3);
+      y = clamp(y, 3, PITCH_WIDTH - 3);
+    }
+
+    return { ...player, x, y };
+  });
 }

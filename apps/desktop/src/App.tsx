@@ -56,6 +56,16 @@ export function App() {
       setBusy(false);
       setError(event.message || "Worker failed");
     };
+
+    // Land in the season immediately — not an empty launcher screen.
+    setBusy(true);
+    worker.postMessage({
+      type: "simulate",
+      seed: 42,
+      teams: 12,
+      strategyByClubId: {},
+    });
+
     return () => {
       worker.terminate();
       workerRef.current = null;
@@ -114,17 +124,15 @@ export function App() {
   return (
     <div className="app">
       <header className="brand-bar">
-        <div>
+        <img className="brand-mark" src="/brand-mark.png" alt="" width={56} height={56} />
+        <div className="brand-copy">
           <h1>Stadion Engine</h1>
-          <p>
-            Desktop shell (Tauri + React). Season simulation runs in a Worker Thread so the UI stays
-            responsive.
-          </p>
+          <p>Play a seeded season. Table, line-up, tactics, match.</p>
         </div>
       </header>
 
-      <section className="controls" aria-label="Simulation controls">
-        <div className="field">
+      <section className="controls" aria-label="Season controls">
+        <div className="field field-secondary">
           <label htmlFor="seed">Seed</label>
           <input
             id="seed"
@@ -133,7 +141,7 @@ export function App() {
             onChange={(event) => setSeed(Number(event.target.value) || 0)}
           />
         </div>
-        <div className="field">
+        <div className="field field-secondary">
           <label htmlFor="teams">Teams</label>
           <input
             id="teams"
@@ -145,11 +153,11 @@ export function App() {
           />
         </div>
         <button className="btn" type="button" onClick={() => simulate()} disabled={busy}>
-          {busy ? "Simulating…" : "Simulate season"}
+          {busy ? "Playing…" : "Play season"}
         </button>
       </section>
 
-      <section className="panel">
+      <section className="view-shell panel">
         <div className="tabs" role="tablist" aria-label="Views">
           {TABS.map((item) => (
             <button
@@ -165,190 +173,190 @@ export function App() {
           ))}
         </div>
 
-        {error ? <p className="status error">{error}</p> : null}
-        {!season && !error ? (
-          <p className="empty">
-            Run a season to populate the table, line-up, tactics, and results.
-          </p>
-        ) : null}
+        <div className="view-body" key={season ? tab : "empty"}>
+          {error ? <p className="status error">{error}</p> : null}
+          {!season && !error ? (
+            <p className="empty">{busy ? "Loading season…" : "Hit Play season to open the table and fixtures."}</p>
+          ) : null}
 
-        {season && tab === "table" ? (
-          <>
-            <p className="status">
-              Seed {season.seed} · {season.teams} teams · next season year {season.seasonYear}
-            </p>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Club</th>
-                  <th>P</th>
-                  <th>W</th>
-                  <th>D</th>
-                  <th>L</th>
-                  <th>GF</th>
-                  <th>GA</th>
-                  <th>GD</th>
-                  <th>Pts</th>
-                </tr>
-              </thead>
-              <tbody>
-                {season.standings.map((row, index) => {
-                  const gd = row.scoreFor - row.scoreAgainst;
-                  return (
-                    <tr key={row.participantId}>
-                      <td>{index + 1}</td>
-                      <td>{row.name}</td>
-                      <td>{row.played}</td>
-                      <td>{row.won}</td>
-                      <td>{row.drawn}</td>
-                      <td>{row.lost}</td>
-                      <td>{row.scoreFor}</td>
-                      <td>{row.scoreAgainst}</td>
-                      <td>{gd}</td>
-                      <td>{row.points}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </>
-        ) : null}
+          {season && tab === "table" ? (
+            <>
+              <p className="meta">
+                Seed {season.seed} · {season.teams} teams · season {season.seasonYear}
+              </p>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Club</th>
+                    <th>P</th>
+                    <th>W</th>
+                    <th>D</th>
+                    <th>L</th>
+                    <th>GF</th>
+                    <th>GA</th>
+                    <th>GD</th>
+                    <th>Pts</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {season.standings.map((row, index) => {
+                    const gd = row.scoreFor - row.scoreAgainst;
+                    return (
+                      <tr key={row.participantId}>
+                        <td>{index + 1}</td>
+                        <td>{row.name}</td>
+                        <td>{row.played}</td>
+                        <td>{row.won}</td>
+                        <td>{row.drawn}</td>
+                        <td>{row.lost}</td>
+                        <td>{row.scoreFor}</td>
+                        <td>{row.scoreAgainst}</td>
+                        <td>{gd}</td>
+                        <td className="pts">{row.points}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </>
+          ) : null}
 
-        {season && tab === "lineup" ? (
-          <>
-            <div className="field club-picker">
-              <label htmlFor="club">Club</label>
-              <select
-                id="club"
-                value={selectedClubId ?? ""}
-                onChange={(event) => setSelectedClubId(event.target.value)}
-              >
-                {season.clubs.map((club) => (
-                  <option key={club.id} value={club.id}>
-                    {club.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {selectedClub ? (
-              <div className="lineup-grid">
-                {selectedClub.lineup.map((player) => (
-                  <div className="lineup-row" key={`${player.athleteId}-${player.position}`}>
-                    <span className="pos">{player.position}</span>
-                    <span>{player.name}</span>
-                    <span className="muted">CA {player.currentAbility}</span>
-                    <span className="muted">form {player.form.toFixed(2)}</span>
+          {season && tab === "lineup" ? (
+            <>
+              <div className="field club-picker">
+                <label htmlFor="club">Club</label>
+                <select
+                  id="club"
+                  value={selectedClubId ?? ""}
+                  onChange={(event) => setSelectedClubId(event.target.value)}
+                >
+                  {season.clubs.map((club) => (
+                    <option key={club.id} value={club.id}>
+                      {club.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {selectedClub ? (
+                <div className="lineup-grid">
+                  {selectedClub.lineup.map((player) => (
+                    <div className="lineup-row" key={`${player.athleteId}-${player.position}`}>
+                      <span className="pos">{player.position}</span>
+                      <span>{player.name}</span>
+                      <span className="muted">CA {player.currentAbility}</span>
+                      <span className="muted">form {player.form.toFixed(2)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </>
+          ) : null}
+
+          {season && tab === "tactics" ? (
+            <div className="tactics-card">
+              <p className="status">Change preset, then apply to replay the season.</p>
+              <div className="field club-picker">
+                <label htmlFor="tactics-club">Club</label>
+                <select
+                  id="tactics-club"
+                  value={selectedClubId ?? ""}
+                  onChange={(event) => setSelectedClubId(event.target.value)}
+                >
+                  {season.clubs.map((club) => (
+                    <option key={club.id} value={club.id}>
+                      {club.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="strategy">Strategy preset</label>
+                <select
+                  id="strategy"
+                  value={selectedStrategy}
+                  onChange={(event) => {
+                    if (!selectedClubId) return;
+                    setStrategyByClubId((current) => ({
+                      ...current,
+                      [selectedClubId]: event.target.value,
+                    }));
+                  }}
+                >
+                  {STRATEGY_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="tactics-meters">
+                {(
+                  [
+                    ["Mentality", tacticsDraft.mentality],
+                    ["Pressing", tacticsDraft.pressing],
+                    ["Defensive line", tacticsDraft.defensiveLine],
+                    ["Width", tacticsDraft.width],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div className="tactic-meter" key={label}>
+                    <div className="tactic-meter-label">
+                      <span>{label}</span>
+                      <span>{value}</span>
+                    </div>
+                    <div className="tactic-meter-track" aria-hidden="true">
+                      <div className="tactic-meter-fill" style={{ width: `${value}%` }} />
+                    </div>
                   </div>
                 ))}
               </div>
-            ) : null}
-          </>
-        ) : null}
+              <button
+                className="btn"
+                type="button"
+                disabled={busy}
+                onClick={() => simulate(strategyByClubId)}
+              >
+                {busy ? "Playing…" : "Apply & replay"}
+              </button>
+            </div>
+          ) : null}
 
-        {season && tab === "tactics" ? (
-          <div className="tactics-card">
-            <p className="status">
-              Level 2 tactics: change the preset, then apply to re-simulate the season.
-            </p>
-            <div className="field club-picker">
-              <label htmlFor="tactics-club">Club</label>
-              <select
-                id="tactics-club"
-                value={selectedClubId ?? ""}
-                onChange={(event) => setSelectedClubId(event.target.value)}
-              >
-                {season.clubs.map((club) => (
-                  <option key={club.id} value={club.id}>
-                    {club.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="strategy">Strategy preset</label>
-              <select
-                id="strategy"
-                value={selectedStrategy}
-                onChange={(event) => {
-                  if (!selectedClubId) return;
-                  setStrategyByClubId((current) => ({
-                    ...current,
-                    [selectedClubId]: event.target.value,
-                  }));
-                }}
-              >
-                {STRATEGY_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="tactics-meters">
-              {(
-                [
-                  ["Mentality", tacticsDraft.mentality],
-                  ["Pressing", tacticsDraft.pressing],
-                  ["Defensive line", tacticsDraft.defensiveLine],
-                  ["Width", tacticsDraft.width],
-                ] as const
-              ).map(([label, value]) => (
-                <div className="tactic-meter" key={label}>
-                  <div className="tactic-meter-label">
-                    <span>{label}</span>
-                    <span>{value}</span>
-                  </div>
-                  <div className="tactic-meter-track" aria-hidden="true">
-                    <div className="tactic-meter-fill" style={{ width: `${value}%` }} />
-                  </div>
+          {season && tab === "results" ? (
+            <div className="results-layout">
+              <div className="results-side">
+                <p className="meta">Final round ({latestRound}) — pick a fixture to watch</p>
+                <div className="results-list">
+                  {latestFixtures.map((fixture) => (
+                    <button
+                      type="button"
+                      className={`result-row result-button${selectedFixture?.id === fixture.id ? " selected" : ""}`}
+                      key={fixture.id}
+                      onClick={() => setSelectedFixtureId(fixture.id)}
+                    >
+                      <span className="muted">R{fixture.round}</span>
+                      <span>{fixture.homeName}</span>
+                      <strong>
+                        {fixture.homeScore ?? "-"}–{fixture.awayScore ?? "-"}
+                      </strong>
+                      <span>{fixture.awayName}</span>
+                    </button>
+                  ))}
                 </div>
-              ))}
+              </div>
+              {selectedFixture && pitchClubs ? (
+                <PitchView
+                  homeName={selectedFixture.homeName}
+                  awayName={selectedFixture.awayName}
+                  homeStrategy={strategyByClubId[pitchClubs.home.id] ?? pitchClubs.home.strategyId}
+                  awayStrategy={strategyByClubId[pitchClubs.away.id] ?? pitchClubs.away.strategyId}
+                  homeLineup={pitchClubs.home.lineup}
+                  awayLineup={pitchClubs.away.lineup}
+                  seed={seed + selectedFixture.round * 97}
+                />
+              ) : null}
             </div>
-            <button
-              className="btn"
-              type="button"
-              disabled={busy}
-              onClick={() => simulate(strategyByClubId)}
-            >
-              {busy ? "Applying…" : "Apply tactics & re-simulate"}
-            </button>
-          </div>
-        ) : null}
-
-        {season && tab === "results" ? (
-          <>
-            <p className="status">Final round ({latestRound}) — pick a fixture for the L3 pitch</p>
-            <div className="results-list">
-              {latestFixtures.map((fixture) => (
-                <button
-                  type="button"
-                  className={`result-row result-button${selectedFixture?.id === fixture.id ? " selected" : ""}`}
-                  key={fixture.id}
-                  onClick={() => setSelectedFixtureId(fixture.id)}
-                >
-                  <span className="muted">R{fixture.round}</span>
-                  <span>{fixture.homeName}</span>
-                  <strong>
-                    {fixture.homeScore ?? "-"}–{fixture.awayScore ?? "-"}
-                  </strong>
-                  <span>{fixture.awayName}</span>
-                </button>
-              ))}
-            </div>
-            {selectedFixture && pitchClubs ? (
-              <PitchView
-                homeName={selectedFixture.homeName}
-                awayName={selectedFixture.awayName}
-                homeStrategy={strategyByClubId[pitchClubs.home.id] ?? pitchClubs.home.strategyId}
-                awayStrategy={strategyByClubId[pitchClubs.away.id] ?? pitchClubs.away.strategyId}
-                homeLineup={pitchClubs.home.lineup}
-                awayLineup={pitchClubs.away.lineup}
-                seed={seed + selectedFixture.round * 97}
-              />
-            ) : null}
-          </>
-        ) : null}
+          ) : null}
+        </div>
       </section>
     </div>
   );
