@@ -85,8 +85,8 @@ export async function decodeStadionSave(
   let plaintext: ArrayBuffer;
   try {
     plaintext = await cryptoApi.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
-  } catch {
-    throw new Error(INVALID_SAVE);
+  } catch (error) {
+    throw new Error(INVALID_SAVE, { cause: error });
   }
 
   try {
@@ -97,7 +97,7 @@ export async function decodeStadionSave(
     return parsed;
   } catch (error) {
     if (error instanceof Error && error.message === INVALID_SAVE) throw error;
-    throw new Error(INVALID_SAVE);
+    throw new Error(INVALID_SAVE, { cause: error });
   }
 }
 
