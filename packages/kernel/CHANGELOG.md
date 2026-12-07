@@ -1,5 +1,11 @@
 # @stadion-engine/kernel
 
+## 0.2.0
+
+### Minor Changes
+
+- [#12](https://github.com/stadion-engine/stadion-engine/pull/12) [`dae38d1`](https://github.com/stadion-engine/stadion-engine/commit/dae38d1c92b63f0fea1c319a3e47d62806b08535f6b55676e48142247d899b7a) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Observer matchday campaigns, desktop lobby, and custom data-pack loading
+
 ## 0.1.0
 
 ### Minor Changes
