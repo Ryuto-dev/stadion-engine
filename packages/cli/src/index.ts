@@ -10,7 +10,8 @@ import {
   simulateBasketballSeason,
   type BasketballSavePayload,
 } from "@stadion-engine/basketball";
-import { formatValidationIssues, loadDataPackFromDirectory } from "@stadion-engine/data";
+import { formatValidationIssues } from "@stadion-engine/data";
+import { loadDataPackFromDirectory } from "@stadion-engine/data/node";
 import {
   createFootballSaveGame,
   footballUniverseFromDataPack,

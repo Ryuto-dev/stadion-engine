@@ -1,24 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { parseCsv, toCsv } from "./csv.js";
-import {
-  parseAthleteRows,
-  parseCompetitions,
-  parseTeamRows,
-  validateDataPack,
-  validateManifest,
-} from "./validate.js";
+import { toCsv } from "./csv.js";
+import { formatValidationIssues } from "./format.js";
+import { loadDataPackFromContents } from "./load-contents.js";
+import { validateManifest } from "./validate.js";
 import type { DataPackV1, ValidateDataPackResult, ValidationIssue } from "./schema.js";
 
-export function formatValidationIssues(issues: readonly ValidationIssue[]): string {
-  if (issues.length === 0) return "";
-  return issues.map((issue) => `[${issue.code}] ${issue.path}: ${issue.message}`).join("\n");
-}
+export { formatValidationIssues };
 
 /** Loads and validates a Data Pack from a directory containing manifest.json. */
 export function loadDataPackFromDirectory(directory: string): ValidateDataPackResult {
-  const errors: ValidationIssue[] = [];
   const warnings: ValidationIssue[] = [];
 
   let manifestRaw: unknown;
@@ -39,26 +31,25 @@ export function loadDataPackFromDirectory(directory: string): ValidateDataPackRe
   }
 
   const manifestResult = validateManifest(manifestRaw);
-  errors.push(...manifestResult.errors);
   if (!manifestResult.manifest) {
-    return { ok: false, errors, warnings };
+    return { ok: false, errors: [...manifestResult.errors], warnings };
   }
   const manifest = manifestResult.manifest;
 
-  let packFiles: { teamsCsv: string; athletesCsv: string; competitionsRaw: unknown };
+  let teamsCsv: string;
+  let athletesCsv: string;
+  let competitionsRaw: unknown;
   try {
-    packFiles = {
-      teamsCsv: readFileSync(join(directory, manifest.files.teams), "utf8"),
-      athletesCsv: readFileSync(join(directory, manifest.files.athletes), "utf8"),
-      competitionsRaw: JSON.parse(
-        readFileSync(join(directory, manifest.files.competitions), "utf8"),
-      ),
-    };
+    teamsCsv = readFileSync(join(directory, manifest.files.teams), "utf8");
+    athletesCsv = readFileSync(join(directory, manifest.files.athletes), "utf8");
+    competitionsRaw = JSON.parse(
+      readFileSync(join(directory, manifest.files.competitions), "utf8"),
+    );
   } catch (error) {
     return {
       ok: false,
       errors: [
-        ...errors,
+        ...manifestResult.errors,
         {
           path: "files",
           code: "read_failed",
@@ -69,20 +60,11 @@ export function loadDataPackFromDirectory(directory: string): ValidateDataPackRe
     };
   }
 
-  const teamsParsed = parseTeamRows(parseCsv(packFiles.teamsCsv).rows);
-  const athletesParsed = parseAthleteRows(parseCsv(packFiles.athletesCsv).rows);
-  const competitionsParsed = parseCompetitions(packFiles.competitionsRaw);
-  errors.push(...teamsParsed.errors, ...athletesParsed.errors, ...competitionsParsed.errors);
-
-  if (errors.length > 0) {
-    return { ok: false, errors, warnings };
-  }
-
-  return validateDataPack({
-    manifest,
-    teams: teamsParsed.teams,
-    athletes: athletesParsed.athletes,
-    competitions: competitionsParsed.competitions,
+  return loadDataPackFromContents({
+    manifestRaw,
+    teamsCsv,
+    athletesCsv,
+    competitionsRaw,
   });
 }
 

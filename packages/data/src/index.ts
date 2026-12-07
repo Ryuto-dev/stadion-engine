@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+/** Browser-safe Data Pack APIs (no Node fs). */
 export { parseCsv, toCsv } from "./csv.js";
-export {
-  exportDataPackToDirectory,
-  formatValidationIssues,
-  loadDataPackFromDirectory,
-} from "./io.js";
+export { formatValidationIssues } from "./format.js";
+export { loadDataPackFromContents, loadDataPackFromFileMap } from "./load-contents.js";
 export {
   DATA_PACK_SCHEMA_VERSION,
   IMPLEMENTED_DATA_PACK_SPORTS,

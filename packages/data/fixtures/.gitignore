@@ -1,0 +1,7 @@
+# Ignore custom / local data packs; keep only official samples tracked.
+*
+!.gitignore
+!sample-fictional/
+!sample-fictional/**
+!sample-basketball/
+!sample-basketball/**
