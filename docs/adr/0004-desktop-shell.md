@@ -29,4 +29,4 @@ Adotar **Tauri 2** + React (Vite) como shell desktop.
 ## Pendências
 
 - [x] Registrar a decisão
-- [ ] Publicar instruções de deps do sistema (WebKitGTK no Linux) no CONTRIBUTING
+- [x] Publicar instruções de deps do sistema (WebKitGTK no Linux) no CONTRIBUTING

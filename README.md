@@ -79,8 +79,10 @@ Documentação útil: [arquitetura](docs/ARCHITECTURE.md), [design system](docs/
 Desktop nativo:
 
 ```bash
-pnpm desktop:tauri dev    # requer Rust + WebKitGTK no Linux
+pnpm desktop:tauri dev    # requer Rust + WebKitGTK 4.1 no Linux
 ```
+
+Deps de sistema (Linux/macOS/Windows): [CONTRIBUTING.md](CONTRIBUTING.md#desktop-app-tauri).
 
 Pacotes sob o escopo `@stadion-engine/*` (workspaces pnpm).
 
