@@ -1,11 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { FootballSavePayload } from "@stadion-engine/football";
+import type { DataPackV1 } from "@stadion-engine/data";
+import type { CampaignPhase, FootballSavePayload } from "@stadion-engine/football";
 
+export interface StartCampaignRequest {
+  type: "startCampaign";
+  seed: number;
+  teams: number;
+  /** Optional strategy overrides keyed by club id. */
+  strategyByClubId?: Record<string, string>;
+  /** When set, starts from this validated football Data Pack instead of generated clubs. */
+  pack?: DataPackV1;
+}
+
+export interface AdvanceMatchdayRequest {
+  type: "advanceMatchday";
+}
+
+export interface AdvanceMatchdaysRequest {
+  type: "advanceMatchdays";
+  /** Number of matchdays to play; use a large value to finish the season. */
+  count: number;
+}
+
+/** @deprecated Prefer startCampaign + advanceMatchdays; kept for one-shot full seasons. */
 export interface SimulateRequest {
   type: "simulate";
   seed: number;
   teams: number;
-  /** Optional strategy overrides keyed by club id. */
   strategyByClubId?: Record<string, string>;
 }
 
@@ -78,9 +99,21 @@ export interface SeasonView {
   clubs: ClubView[];
   fixtures: FixtureView[];
   marketEvents: MarketEventView[];
+  phase: CampaignPhase;
+  nextRound: number;
+  totalRounds: number;
+  /** Highest round that already has results (0 if none played). */
+  lastPlayedRound: number;
+  packId?: string;
+  packName?: string;
 }
 
-export type WorkerRequest = SimulateRequest | LoadRequest;
+export type WorkerRequest =
+  | StartCampaignRequest
+  | AdvanceMatchdayRequest
+  | AdvanceMatchdaysRequest
+  | SimulateRequest
+  | LoadRequest;
 
 export type WorkerResponse =
   | { type: "ok"; season: SeasonView; savePayload: FootballSavePayload }
