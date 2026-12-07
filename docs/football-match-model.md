@@ -1,0 +1,72 @@
+# Modelo de partida — futebol Nível 1
+
+> **Português** | [English](football-match-model.en.md)
+
+Status: implementado em `@stadion-engine/football` (`football-level-1` v0.1.0).
+
+## Visão geral
+
+O Nível 1 estima gols esperados a partir da força ofensiva/defensiva dos titulares, amostra placares com Poisson e gera uma linha do tempo de eventos (chances, chutes, gols, cartões) nos 90 minutos.
+
+## Atributos e setores
+
+Atributos (escala 1–20, média ≈ 10): `finishing`, `shooting`, `passing`, `tackling`, `positioning`, `pace`, `stamina`.
+
+Posições: `gk`, `df`, `mf`, `fw`, com pesos de setor para ataque e defesa (ver `ATTACK_SECTOR_WEIGHT` / `DEFENSE_SECTOR_WEIGHT`).
+
+Para cada titular:
+
+```text
+attack_raw  = 0.45*finishing + 0.35*shooting + 0.20*passing
+defense_raw = 0.45*tackling  + 0.40*positioning + 0.15*pace
+```
+
+A força do time é a média ponderada pelo setor e pela forma (`form`, padrão 1):
+
+```text
+atk = Σ(attack_raw  * w_atk(pos) * form) / Σ w_atk(pos)
+def = Σ(defense_raw * w_def(pos) * form) / Σ w_def(pos)
+```
+
+## Gols esperados
+
+```text
+λ_casa = G_base * exp(k * (atk_casa - def_fora)) * H
+λ_fora = G_base * exp(k * (atk_fora - def_casa)) / H
+```
+
+Parâmetros padrão (`DEFAULT_LEVEL1_PARAMS`):
+
+| Símbolo  | Valor | Papel                              |
+| :------- | ----: | :--------------------------------- |
+| `G_base` |   1.3 | Média base de gols por time        |
+| `k`      |  0.18 | Sensibilidade à diferença de força |
+| `H`      |  1.12 | Vantagem de mandante               |
+
+Os gols de cada time são amostrados de `Poisson(λ)` com o `Rng` injetado (algoritmo de Knuth).
+
+## Eventos
+
+1. Um evento `goal` por gol, com minuto amostrado por pesos (mais peso no fim do 1º tempo e nos minutos finais).
+2. Chutes e chances extras via Poisson em cima dos gols.
+3. Cartões amarelos/vermelhos com médias baixas independentes do placar.
+4. Lista ordenada por minuto (e tipo como desempate estável).
+
+## Calibração
+
+```bash
+pnpm calibrate:football
+```
+
+Critérios do Marco 1 (times iguais, 10 mil partidas, seed 42):
+
+- média ≈ **2,6–2,8** gols/jogo
+- mandante ≈ **42–46%**
+- empates ≈ **24–28%**
+- determinismo preservado
+
+Medição de referência com os parâmetros padrão: ~2,617 gols/jogo, ~44,7% mandante, ~26,3% empates.
+
+## Extensão
+
+Níveis 2+ entram como novas implementações de `MatchEngine` (táticas, ticks 2D), sem alterar o contrato do kernel.

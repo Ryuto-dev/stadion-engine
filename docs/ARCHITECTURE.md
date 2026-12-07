@@ -87,7 +87,7 @@ Novos níveis de fidelidade (Nível 2, 3) são novas implementações de `MatchE
 4. Distribuir gols e demais eventos (chutes, cartões) nos minutos com pesos realistas.
 5. Calibrar `G_base`, `k` e `H` com o script de lote até bater as métricas do Marco 1.
 
-Detalhamento final em `docs/football-match-model.md`.
+Detalhamento em [`football-match-model.md`](football-match-model.md).
 
 ## Modelo de dados mínimo
 

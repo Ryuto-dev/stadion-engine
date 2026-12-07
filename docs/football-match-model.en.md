@@ -1,0 +1,72 @@
+# Match model — football Level 1
+
+> [Português](football-match-model.md) | **English**
+
+Status: implemented in `@stadion-engine/football` (`football-level-1` v0.1.0).
+
+## Overview
+
+Level 1 estimates expected goals from starter attack/defense strength, samples scorelines with Poisson, and builds a 90-minute event timeline (chances, shots, goals, cards).
+
+## Attributes and sectors
+
+Attributes (1–20 scale, average ≈ 10): `finishing`, `shooting`, `passing`, `tackling`, `positioning`, `pace`, `stamina`.
+
+Positions: `gk`, `df`, `mf`, `fw`, with sector weights for attack and defense (see `ATTACK_SECTOR_WEIGHT` / `DEFENSE_SECTOR_WEIGHT`).
+
+For each starter:
+
+```text
+attack_raw  = 0.45*finishing + 0.35*shooting + 0.20*passing
+defense_raw = 0.45*tackling  + 0.40*positioning + 0.15*pace
+```
+
+Team strength is the sector- and form-weighted average (`form`, default 1):
+
+```text
+atk = Σ(attack_raw  * w_atk(pos) * form) / Σ w_atk(pos)
+def = Σ(defense_raw * w_def(pos) * form) / Σ w_def(pos)
+```
+
+## Expected goals
+
+```text
+λ_home = G_base * exp(k * (atk_home - def_away)) * H
+λ_away = G_base * exp(k * (atk_away - def_home)) / H
+```
+
+Default parameters (`DEFAULT_LEVEL1_PARAMS`):
+
+| Symbol   | Value | Role                               |
+| :------- | ----: | :--------------------------------- |
+| `G_base` |   1.3 | Baseline expected goals per team   |
+| `k`      |  0.18 | Sensitivity to strength difference |
+| `H`      |  1.12 | Home advantage                     |
+
+Each team's goals are sampled from `Poisson(λ)` via the injected `Rng` (Knuth algorithm).
+
+## Events
+
+1. One `goal` event per scored goal, with minutes sampled from weighted buckets (late first half and final minutes weighted higher).
+2. Extra shots and chances via Poisson on top of goals.
+3. Yellow/red cards from low independent means.
+4. Timeline sorted by minute (and kind as a stable tie-break).
+
+## Calibration
+
+```bash
+pnpm calibrate:football
+```
+
+Milestone 1 targets (equal teams, 10k matches, seed 42):
+
+- average ≈ **2.6–2.8** goals/game
+- home wins ≈ **42–46%**
+- draws ≈ **24–28%**
+- determinism preserved
+
+Reference measurement with the default parameters: ~2.617 goals/game, ~44.7% home wins, ~26.3% draws.
+
+## Extension
+
+Levels 2+ arrive as new `MatchEngine` implementations (tactics, 2D ticks) without changing the kernel contract.

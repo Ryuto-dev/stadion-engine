@@ -87,7 +87,7 @@ New fidelity levels (Level 2, 3) are new `MatchEngine` implementations. New spor
 4. Distribute goals and other events (shots, cards) across minutes with realistic weights.
 5. Calibrate `G_base`, `k`, and `H` with the batch script until Milestone 1 metrics are met.
 
-Final detail will live in `docs/football-match-model.md`.
+Details live in [`football-match-model.en.md`](football-match-model.en.md).
 
 ## Minimal data model
 
