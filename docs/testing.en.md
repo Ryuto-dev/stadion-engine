@@ -17,3 +17,5 @@ pnpm desktop:dev
 Determinism: run the same command twice with the same `--seed` — the table should match.
 
 Desktop: **Save** stores in the browser (localStorage); **Export** / **Import** use the `.stadion` file (engine format, AES-GCM — do not edit by hand).
+
+Releases: add `pnpm changeset` on PRs; the Release workflow on `main` opens the “Version Packages” PR and, when merged, creates a tag + GitHub Release (no npm).
