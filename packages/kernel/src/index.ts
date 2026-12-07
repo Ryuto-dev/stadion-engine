@@ -21,3 +21,12 @@ export type {
   Participant,
   TieBreakCriterion,
 } from "./types.js";
+export type {
+  AthleteModel,
+  CompetitionRules,
+  MatchEngine,
+  MatchInput,
+  PointsRules,
+  SportGenerators,
+  SportPack,
+} from "./sport-pack.js";
