@@ -1,0 +1,9 @@
+{
+  "cli": {
+    "banner": "stadion-engine cli — pre-alpha",
+    "help": "Run with --help for usage information."
+  },
+  "errors": {
+    "unsupportedLocale": "Unsupported locale: {{locale}}"
+  }
+}

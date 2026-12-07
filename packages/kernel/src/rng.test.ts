@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createRng } from "./rng.js";
 
 describe("createRng", () => {
-  it("mesma seed gera a mesma sequência", () => {
+  it("same seed yields the same sequence", () => {
     const a = createRng(42);
     const b = createRng(42);
 
@@ -13,7 +13,7 @@ describe("createRng", () => {
     expect(seqA).toEqual(seqB);
   });
 
-  it("seeds diferentes divergem", () => {
+  it("different seeds diverge", () => {
     const a = createRng(1);
     const b = createRng(2);
 
@@ -23,7 +23,7 @@ describe("createRng", () => {
     expect(seqA).not.toEqual(seqB);
   });
 
-  it("valores ficam em [0, 1)", () => {
+  it("values stay in [0, 1)", () => {
     const rng = createRng(123);
     for (let i = 0; i < 1000; i++) {
       const v = rng.next();
@@ -32,7 +32,7 @@ describe("createRng", () => {
     }
   });
 
-  it("distribuição aproximadamente uniforme em 100 mil amostras", () => {
+  it("distribution is approximately uniform over 100k samples", () => {
     const rng = createRng(7);
     const buckets = new Array<number>(10).fill(0);
     const n = 100_000;

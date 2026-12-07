@@ -1,6 +1,6 @@
 # Stadion Engine
 
-Motor open-source de **simulação de gerenciamento esportivo**: determinístico, headless e extensível por *sport packs*. O futebol é a primeira modalidade.
+Motor open-source de **simulação de gerenciamento esportivo**: determinístico, headless e extensível por _sport packs_. O futebol é a primeira modalidade.
 
 > **Status:** pré-alfa. Ainda sem versão jogável. Veja o [ROADMAP](ROADMAP.md).
 
@@ -8,7 +8,7 @@ Motor open-source de **simulação de gerenciamento esportivo**: determinístico
 
 - Um **kernel** agnóstico de esporte (RNG com seed, calendário, competições, progressão, finanças, mercado).
 - **Sport packs**: módulos de modalidade (partida, atributos, táticas, posições). O primeiro é `football`.
-- Um **universo fictício procedural** (clubes, atletas e competições gerados por *seed*).
+- Um **universo fictício procedural** (clubes, atletas e competições gerados por _seed_).
 - Um formato aberto de **Data Packs** para a comunidade criar e compartilhar bases de dados.
 
 ## O que NÃO é
@@ -19,7 +19,7 @@ Motor open-source de **simulação de gerenciamento esportivo**: determinístico
 
 ## Princípios
 
-1. **Determinismo:** mesma *seed* + mesma versão = mesmo resultado.
+1. **Determinismo:** mesma _seed_ + mesma versão = mesmo resultado.
 2. **Núcleo puro:** funções que recebem estado e retornam novo estado, sem I/O escondido.
 3. **Kernel agnóstico:** nada de "gol" ou "escalação" no kernel; ele fala em participantes, pontuação e partidas.
 4. **Transparência:** as fórmulas dos modelos são documentadas em `docs/`.
@@ -43,6 +43,7 @@ packages/
   sports/
     football/      # match engine, atributos, táticas, posições do futebol
   data/            # schemas e validadores de Data Packs
+  i18n/            # i18next + locales (en, pt) para camadas de apresentação
   cli/             # runner de terminal e relatórios de calibração
 docs/              # arquitetura, modelos matemáticos, ADRs
 ```

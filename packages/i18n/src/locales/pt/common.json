@@ -1,0 +1,9 @@
+{
+  "cli": {
+    "banner": "stadion-engine cli — pré-alfa",
+    "help": "Execute com --help para ver as opções."
+  },
+  "errors": {
+    "unsupportedLocale": "Idioma não suportado: {{locale}}"
+  }
+}

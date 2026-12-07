@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@stadion-engine/football": "workspace:*",
+    "@stadion-engine/i18n": "workspace:*",
     "@stadion-engine/kernel": "workspace:*"
   }
 }

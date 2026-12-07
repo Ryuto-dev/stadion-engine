@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Gerador de números aleatórios determinístico injetável.
- * Produz valores em [0, 1).
+ * Injectable deterministic random number generator.
+ * Values are in the half-open interval [0, 1).
  */
 export interface Rng {
   next(): number;
 }
 
 /**
- * Cria um RNG determinístico a partir de uma seed (algoritmo Mulberry32).
- * A mesma seed sempre produz a mesma sequência.
+ * Creates a deterministic RNG from a seed (Mulberry32).
+ * The same seed always yields the same sequence.
  */
 export function createRng(seed: number): Rng {
   let state = seed >>> 0;

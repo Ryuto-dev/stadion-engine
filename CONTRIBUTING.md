@@ -1,36 +1,76 @@
-# Contribuindo com o Stadion Engine
+# Contributing to Stadion Engine
 
-Obrigado pelo interesse! O projeto está em pré-alfa, então mudanças grandes devem ser discutidas em uma issue antes do PR.
+Thanks for your interest! The project is pre-alpha, so large changes should be discussed in an issue before opening a PR.
 
-## Como contribuir
+## Language
 
-1. Procure issues com a etiqueta `good first issue`.
-2. Faça um fork e crie uma branch (`feat/...`, `fix/...`, `docs/...`).
-3. Instale as dependências com `pnpm install` (use pnpm, não npm nem yarn) e rode localmente: `pnpm lint && pnpm typecheck && pnpm test`.
-4. Abra o PR descrevendo **o que mudou e por quê**.
+- **Source code** (identifiers, comments, tests, log keys): **English only**.
+- **Git commits**: [Conventional Commits](https://www.conventionalcommits.org/) in **English only** (enforced by commitlint + husky).
+- **User-facing strings**: go through `@stadion-engine/i18n` (never hard-code in kernel or sport packs). Docs for contributors may be written in Portuguese or English.
 
-## Regras do núcleo
+### Commit format
 
-- Sem `Math.random()`: use o `Rng` injetado.
-- Sem I/O dentro de `packages/kernel` ou `packages/sports/*`.
-- **O kernel não pode importar sport packs** nem usar vocabulário de um esporte específico.
-- Toda mudança em fórmulas exige atualizar o documento do modelo correspondente e anexar o relatório de calibração (antes e depois).
-- Testes são obrigatórios para lógica nova.
+```text
+type(scope)?: subject
 
-## Criando ou estendendo um sport pack
+optional body
 
-- Implemente a interface `SportPack` e coloque o código em `packages/sports/<esporte>/`.
-- Inclua um script de calibração e um documento `docs/<esporte>-match-model.md`.
-- Não proponha mudanças no kernel só para atender a um esporte sem uma issue explicando o motivo.
+optional footer
+```
+
+Rules (strict):
+
+- `type` must be one of: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
+- subject in lower case, no trailing period, max 72 chars in the header
+- ASCII English only (non-ASCII rejected, except trailers such as `Signed-off-by:`)
+- Always sign off (DCO): `git commit -s`
+
+Examples:
+
+```text
+feat(kernel): add deterministic rng with seed
+fix(football): correct home advantage factor
+docs: clarify sport pack boundaries
+```
+
+## How to contribute
+
+1. Look for issues labeled `good first issue`.
+2. Fork and create a branch (`feat/...`, `fix/...`, `docs/...`).
+3. Install with `pnpm install` (pnpm only) and run: `pnpm lint && pnpm typecheck && pnpm test`.
+4. Open a PR describing **what changed and why**.
+
+Husky runs `lint-staged` on pre-commit and `commitlint` on commit-msg.
+
+## Core rules
+
+- No `Math.random()`: use the injected `Rng`.
+- No I/O inside `packages/kernel` or `packages/sports/*`.
+- **The kernel must not import sport packs** or use sport-specific vocabulary.
+- Formula changes require updating the matching model doc and attaching a calibration report (before and after).
+- Tests are required for new logic.
+
+## Internationalization (i18n)
+
+- Package: `@stadion-engine/i18n` (i18next), default locale `en`, also `pt`.
+- Add keys under `packages/i18n/src/locales/<locale>/`.
+- Presentation layers (CLI, future UI) call `createI18n()` / `t(...)`.
+- Kernel and sport packs remain string-free regarding UI copy.
+
+## Creating or extending a sport pack
+
+- Implement the `SportPack` interface under `packages/sports/<sport>/`.
+- Include a calibration script and `docs/<sport>-match-model.md`.
+- Do not change the kernel only to serve one sport without an issue explaining why.
 
 ## Clean-room
 
-Não envie código, assets, tabelas ou dados extraídos de outros jogos ou de engenharia reversa. Referências conceituais públicas são bem-vindas, desde que citadas e reescritas com suas próprias palavras.
+Do not submit code, assets, tables, or data extracted from other games or reverse engineering. Public conceptual references are welcome when cited and rewritten in your own words.
 
-## Direitos sobre contribuições
+## Contribution rights
 
-Contribuições são licenciadas sob a **AGPL-3.0-or-later**, a mesma do projeto. Os commits devem conter `Signed-off-by` (DCO: `git commit -s`), confirmando que você tem o direito de enviar o código.
+Contributions are licensed under **AGPL-3.0-or-later**. Commits must include `Signed-off-by` (DCO: `git commit -s`).
 
-## Conduta
+## Conduct
 
-Seja respeitoso. Veja o `CODE_OF_CONDUCT.md`.
+Be respectful. See `CODE_OF_CONDUCT.md`.
