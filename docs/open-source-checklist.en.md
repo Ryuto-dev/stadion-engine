@@ -13,18 +13,18 @@ Before / when making the GitHub repo public:
 - [x] ADRs under `docs/adr/`
 - [x] Issue templates (bug / feature / good first issue)
 - [x] GitHub org/repo: [stadion-engine/stadion-engine](https://github.com/stadion-engine/stadion-engine)
-- [ ] Branch protection on `main` (PR required; merge only `@adrianoanschau`; CI required)
-- [ ] Publish 3–5 `good first issue` tickets (see list below)
+- [x] Branch protection on `main` (ruleset `main-protection`: PR required, code owners `@adrianoanschau`, CI `test`, no force-push/delete; admin may merge their own work)
+- [x] Publish `good first issue` tickets (see list below)
 - [ ] (Optional) GitHub Sponsors / Open Collective
 
 ## Good first issues (parallel to main development)
 
 Deliberately away from the core (L2/L3 engine, product desktop, market). Prefer docs, fixtures, and tests in new files.
 
-1. Extra fictional Data Pack fixture (new folder under `packages/data/fixtures/`).
-2. Sync one PT/EN doc pair (e.g. SETUP or ARCHITECTURE).
-3. CLI reproducibility test (**new** test file under `packages/cli`).
-4. More actionable Data Pack validation messages (`packages/data` + docs).
-5. Expand `docs/testing.md` / local CI guide.
+1. [#3](https://github.com/stadion-engine/stadion-engine/issues/3) — Extra fictional Data Pack fixture
+2. [#4](https://github.com/stadion-engine/stadion-engine/issues/4) — Sync one PT/EN doc pair
+3. [#5](https://github.com/stadion-engine/stadion-engine/issues/5) — CLI reproducibility test
+4. [#6](https://github.com/stadion-engine/stadion-engine/issues/6) — Actionable Data Pack validation messages
+5. [#7](https://github.com/stadion-engine/stadion-engine/issues/7) — Expand testing / local CI guide
 
 **Out of GFI for now:** desktop i18n, football L2/L3, market, basketball engine, schema freeze.
