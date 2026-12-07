@@ -22,6 +22,7 @@ export {
   generateFootballUniverse,
   type FootballUniverse,
 } from "./generate.js";
+export { footballUniverseFromDataPack } from "./from-datapack.js";
 export { selectStartingEleven } from "./lineup.js";
 export {
   estimateFootballMarketValue,

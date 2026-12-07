@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import { formatValidationIssues, loadDataPackFromDirectory } from "@stadion-engine/data";
 import { createI18n } from "@stadion-engine/i18n";
 import {
   createFootballSaveGame,
+  footballUniverseFromDataPack,
   formatMarketEvents,
   formatStandingsTable,
   rehydrateFootballPayload,
   runFootballSeason,
   runFootballSeasons,
+  simulateFootballSeason,
   type FootballSavePayload,
 } from "@stadion-engine/football";
 import { SqliteSaveGameRepository } from "@stadion-engine/persist";
@@ -29,6 +32,27 @@ async function main(): Promise<void> {
   if (args.help) {
     console.log(i18n.t("cli.help"));
     console.log(i18n.t("cli.usage"));
+    return;
+  }
+
+  if (args.validatePack) {
+    const result = loadDataPackFromDirectory(args.validatePack);
+    if (!result.ok) {
+      console.error(i18n.t("errors.packInvalid"));
+      console.error(formatValidationIssues(result.errors));
+      process.exitCode = 1;
+      return;
+    }
+    console.log(
+      i18n.t("cli.packValid", {
+        id: result.pack.manifest.id,
+        teams: String(result.pack.teams.length),
+        athletes: String(result.pack.athletes.length),
+      }),
+    );
+    if (result.warnings.length > 0) {
+      console.log(formatValidationIssues(result.warnings));
+    }
     return;
   }
 
@@ -70,6 +94,33 @@ async function main(): Promise<void> {
     }
     console.log(i18n.t("cli.loadedSave", { id: loaded.meta.id }));
     console.log(formatStandingsTable(payload.standings, nameById));
+    repo.close();
+    return;
+  }
+
+  if (args.pack) {
+    const loaded = loadDataPackFromDirectory(args.pack);
+    if (!loaded.ok) {
+      console.error(i18n.t("errors.packInvalid"));
+      console.error(formatValidationIssues(loaded.errors));
+      process.exitCode = 1;
+      repo.close();
+      return;
+    }
+    const universe = footballUniverseFromDataPack(loaded.pack);
+    const result = simulateFootballSeason(universe, args.seed);
+    const nameById: Record<string, string> = {};
+    for (const participant of result.universe.participants) {
+      nameById[participant.id] = participant.name;
+    }
+    console.log(
+      i18n.t("cli.packSeasonHeader", {
+        pack: loaded.pack.manifest.id,
+        seed: String(args.seed),
+      }),
+    );
+    console.log(formatStandingsTable(result.standings, nameById));
+    console.log(formatMarketEvents(result.marketEvents));
     repo.close();
     return;
   }

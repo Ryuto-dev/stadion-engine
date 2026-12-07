@@ -2,18 +2,20 @@
   "cli": {
     "banner": "stadion-engine cli — pre-alpha",
     "help": "Run with --help for usage information.",
-    "usage": "Usage: pnpm sim --sport football --seed 42 [--teams 20] [--seasons 1] [--save id] [--load id] [--list-saves] [--db path]",
+    "usage": "Usage: pnpm sim --sport football --seed 42 [--teams 20] [--seasons 1] [--pack dir] [--validate-pack dir] [--save id] [--load id] [--list-saves] [--db path]",
     "seasonHeader": "Football league table (seed={{seed}}, teams={{teams}})",
     "multiSeasonHeader": "Final table after {{seasons}} seasons (seed={{seed}}, {{ms}}ms)",
     "savedGame": "Saved game '{{id}}' to {{db}}",
     "loadedSave": "Loaded save '{{id}}'",
     "noSaves": "No saves found.",
-    "marketSummary": "Market: {{transfers}} transfers, {{renewals}} renewals"
+    "marketSummary": "Market: {{transfers}} transfers, {{renewals}} renewals",
+    "packValid": "Data Pack OK: {{id}} ({{teams}} teams, {{athletes}} athletes)",
+    "packSeasonHeader": "Season from pack '{{pack}}' (seed={{seed}})"
   },
-
   "errors": {
     "unsupportedLocale": "Unsupported locale: {{locale}}",
     "unsupportedSport": "Unsupported sport: {{sport}}",
-    "saveNotFound": "Save not found: {{id}}"
+    "saveNotFound": "Save not found: {{id}}",
+    "packInvalid": "Data Pack validation failed"
   }
 }

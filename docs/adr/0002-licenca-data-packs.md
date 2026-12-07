@@ -16,4 +16,4 @@ Licenciar Data Packs oficiais sob **CC BY-SA 4.0**, alinhado ao README.
 ## Pendências
 
 - [ ] Confirmar antes da primeira publicação de um Data Pack oficial
-- [ ] Documentar o aviso de licença dentro do formato do pack
+- [x] Documentar o aviso de licença no manifesto (`license`) — ver `docs/data-packs.md`

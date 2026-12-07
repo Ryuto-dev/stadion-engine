@@ -16,4 +16,4 @@ License official Data Packs under **CC BY-SA 4.0**, aligned with the README.
 ## Open items
 
 - [ ] Confirm before the first official Data Pack is published
-- [ ] Document the license notice inside the pack format
+- [x] Document the license notice in the manifest (`license`) — see `docs/data-packs.en.md`

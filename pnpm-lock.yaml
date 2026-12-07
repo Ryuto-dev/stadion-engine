@@ -83,6 +83,9 @@ importers:
 
   packages/cli:
     dependencies:
+      "@stadion-engine/data":
+        specifier: workspace:*
+        version: link:../data
       "@stadion-engine/football":
         specifier: workspace:*
         version: link:../sports/football
@@ -114,6 +117,9 @@ importers:
 
   packages/sports/football:
     dependencies:
+      "@stadion-engine/data":
+        specifier: workspace:*
+        version: link:../../data
       "@stadion-engine/kernel":
         specifier: workspace:*
         version: link:../../kernel

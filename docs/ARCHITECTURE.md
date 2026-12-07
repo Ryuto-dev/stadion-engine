@@ -105,4 +105,4 @@ Atributos ocultos (consistência, jogos importantes) entram após o Marco 2.
 - Diretório ou `.zip` com `manifest.json` (nome, versão do schema, esporte, licença, autor) e arquivos como `athletes.csv`, `teams.csv`, `competitions.json`.
 - O campo `sport` do manifesto seleciona o sport pack responsável por interpretar os atributos.
 - Validador no pacote `data` com erros legíveis.
-- **Schema não é congelado antes do Marco 5.**
+- Schema v1 documentado em [`data-packs.md`](data-packs.md). Ainda pode evoluir.

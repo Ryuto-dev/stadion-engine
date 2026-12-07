@@ -10,6 +10,8 @@ export interface SimArgs {
   load?: string;
   listSaves: boolean;
   db: string;
+  pack?: string;
+  validatePack?: string;
 }
 
 export function parseArgs(argv: string[]): SimArgs {
@@ -59,6 +61,16 @@ export function parseArgs(argv: string[]): SimArgs {
     }
     if (token === "--db") {
       args.db = argv[++i] ?? args.db;
+      continue;
+    }
+    if (token === "--pack") {
+      const value = argv[++i];
+      if (value !== undefined) args.pack = value;
+      continue;
+    }
+    if (token === "--validate-pack") {
+      const value = argv[++i];
+      if (value !== undefined) args.validatePack = value;
       continue;
     }
   }

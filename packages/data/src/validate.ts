@@ -1,0 +1,423 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import {
+  DATA_PACK_SCHEMA_VERSION,
+  type DataPackAthleteRow,
+  type DataPackCompetitionV1,
+  type DataPackManifestV1,
+  type DataPackTeamRow,
+  type DataPackV1,
+  type ValidateDataPackResult,
+  type ValidationIssue,
+} from "./schema.js";
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
+
+function issue(path: string, code: string, message: string): ValidationIssue {
+  return { path, code, message };
+}
+
+function requireString(value: unknown, path: string, errors: ValidationIssue[]): string | null {
+  if (typeof value !== "string" || value.trim() === "") {
+    errors.push(issue(path, "required_string", `Expected a non-empty string at ${path}`));
+    return null;
+  }
+  return value.trim();
+}
+
+function requireNumber(
+  value: unknown,
+  path: string,
+  errors: ValidationIssue[],
+  options?: { min?: number },
+): number | null {
+  const parsed = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(parsed)) {
+    errors.push(issue(path, "invalid_number", `Expected a number at ${path}`));
+    return null;
+  }
+  if (options?.min !== undefined && parsed < options.min) {
+    errors.push(
+      issue(path, "number_too_small", `Expected ${path} >= ${options.min}, got ${parsed}`),
+    );
+    return null;
+  }
+  return parsed;
+}
+
+export function validateManifest(raw: unknown): {
+  manifest?: DataPackManifestV1;
+  errors: ValidationIssue[];
+} {
+  const errors: ValidationIssue[] = [];
+  if (!raw || typeof raw !== "object") {
+    return {
+      errors: [issue("manifest", "invalid_object", "manifest.json must be an object")],
+    };
+  }
+  const obj = raw as Record<string, unknown>;
+  const schemaVersion = requireNumber(obj.schemaVersion, "manifest.schemaVersion", errors, {
+    min: 1,
+  });
+  if (schemaVersion !== null && schemaVersion !== DATA_PACK_SCHEMA_VERSION) {
+    errors.push(
+      issue(
+        "manifest.schemaVersion",
+        "unsupported_schema",
+        `Unsupported schemaVersion ${schemaVersion}; expected ${DATA_PACK_SCHEMA_VERSION}`,
+      ),
+    );
+  }
+
+  const id = requireString(obj.id, "manifest.id", errors);
+  const name = requireString(obj.name, "manifest.name", errors);
+  const sport = requireString(obj.sport, "manifest.sport", errors);
+  const license = requireString(obj.license, "manifest.license", errors);
+  const author = requireString(obj.author, "manifest.author", errors);
+
+  if (id && !ID_PATTERN.test(id)) {
+    errors.push(
+      issue(
+        "manifest.id",
+        "invalid_id",
+        "manifest.id must be 1-64 chars of letters, numbers, _ or -",
+      ),
+    );
+  }
+
+  const filesRaw = obj.files;
+  if (!filesRaw || typeof filesRaw !== "object") {
+    errors.push(issue("manifest.files", "required_object", "manifest.files must be an object"));
+    return { errors };
+  }
+  const filesObj = filesRaw as Record<string, unknown>;
+  const teams = requireString(filesObj.teams, "manifest.files.teams", errors);
+  const athletes = requireString(filesObj.athletes, "manifest.files.athletes", errors);
+  const competitions = requireString(filesObj.competitions, "manifest.files.competitions", errors);
+
+  if (
+    errors.length > 0 ||
+    !id ||
+    !name ||
+    !sport ||
+    !license ||
+    !author ||
+    !teams ||
+    !athletes ||
+    !competitions
+  ) {
+    return { errors };
+  }
+
+  const manifest: DataPackManifestV1 = {
+    schemaVersion: DATA_PACK_SCHEMA_VERSION,
+    id,
+    name,
+    sport,
+    license,
+    author,
+    files: { teams, athletes, competitions },
+  };
+  if (typeof obj.description === "string" && obj.description.trim()) {
+    manifest.description = obj.description.trim();
+  }
+  return { manifest, errors };
+}
+
+export function parseTeamRows(rows: Array<Record<string, string>>): {
+  teams: DataPackTeamRow[];
+  errors: ValidationIssue[];
+} {
+  const errors: ValidationIssue[] = [];
+  const teams: DataPackTeamRow[] = [];
+  const seen = new Set<string>();
+
+  rows.forEach((row, index) => {
+    const path = `teams[${index}]`;
+    const id = requireString(row.id, `${path}.id`, errors);
+    const name = requireString(row.name, `${path}.name`, errors);
+    const reputation = requireNumber(row.reputation, `${path}.reputation`, errors, { min: 0 });
+    const balance = requireNumber(row.balance, `${path}.balance`, errors);
+    const transferBudget = requireNumber(row.transferBudget, `${path}.transferBudget`, errors, {
+      min: 0,
+    });
+    const wageBudget = requireNumber(row.wageBudget, `${path}.wageBudget`, errors, { min: 0 });
+    const strategyId = requireString(row.strategyId ?? "balanced", `${path}.strategyId`, errors);
+
+    if (
+      !id ||
+      !name ||
+      reputation === null ||
+      balance === null ||
+      transferBudget === null ||
+      wageBudget === null ||
+      !strategyId
+    ) {
+      return;
+    }
+    if (seen.has(id)) {
+      errors.push(issue(`${path}.id`, "duplicate_id", `Duplicate team id "${id}"`));
+      return;
+    }
+    seen.add(id);
+    teams.push({
+      id,
+      name,
+      reputation,
+      balance,
+      transferBudget,
+      wageBudget,
+      strategyId,
+    });
+  });
+
+  return { teams, errors };
+}
+
+const CORE_ATHLETE_KEYS = new Set([
+  "id",
+  "teamId",
+  "name",
+  "birthDate",
+  "positions",
+  "currentAbility",
+  "potentialAbility",
+  "wage",
+  "contractExpires",
+]);
+
+export function parseAthleteRows(rows: Array<Record<string, string>>): {
+  athletes: DataPackAthleteRow[];
+  errors: ValidationIssue[];
+} {
+  const errors: ValidationIssue[] = [];
+  const athletes: DataPackAthleteRow[] = [];
+  const seen = new Set<string>();
+
+  rows.forEach((row, index) => {
+    const path = `athletes[${index}]`;
+    const id = requireString(row.id, `${path}.id`, errors);
+    const teamId = requireString(row.teamId, `${path}.teamId`, errors);
+    const name = requireString(row.name, `${path}.name`, errors);
+    const birthDate = requireString(row.birthDate, `${path}.birthDate`, errors);
+    const positionsRaw = requireString(row.positions, `${path}.positions`, errors);
+    const currentAbility = requireNumber(row.currentAbility, `${path}.currentAbility`, errors, {
+      min: 1,
+    });
+    const potentialAbility = requireNumber(
+      row.potentialAbility,
+      `${path}.potentialAbility`,
+      errors,
+      { min: 1 },
+    );
+    const wage = requireNumber(row.wage, `${path}.wage`, errors, { min: 0 });
+    const contractExpires = requireString(row.contractExpires, `${path}.contractExpires`, errors);
+
+    if (
+      !id ||
+      !teamId ||
+      !name ||
+      !birthDate ||
+      !positionsRaw ||
+      currentAbility === null ||
+      potentialAbility === null ||
+      wage === null ||
+      !contractExpires
+    ) {
+      return;
+    }
+
+    if (!ISO_DATE.test(birthDate)) {
+      errors.push(
+        issue(`${path}.birthDate`, "invalid_date", `birthDate must be YYYY-MM-DD at ${path}`),
+      );
+    }
+    if (!ISO_DATE.test(contractExpires)) {
+      errors.push(
+        issue(
+          `${path}.contractExpires`,
+          "invalid_date",
+          `contractExpires must be YYYY-MM-DD at ${path}`,
+        ),
+      );
+    }
+    if (potentialAbility < currentAbility) {
+      errors.push(
+        issue(
+          `${path}.potentialAbility`,
+          "pa_below_ca",
+          `potentialAbility (${potentialAbility}) must be >= currentAbility (${currentAbility})`,
+        ),
+      );
+    }
+    if (seen.has(id)) {
+      errors.push(issue(`${path}.id`, "duplicate_id", `Duplicate athlete id "${id}"`));
+      return;
+    }
+    seen.add(id);
+
+    const attributes: Record<string, number> = {};
+    for (const [key, value] of Object.entries(row)) {
+      if (CORE_ATHLETE_KEYS.has(key) || value === "") continue;
+      const num = Number(value);
+      if (!Number.isFinite(num)) {
+        errors.push(
+          issue(`${path}.${key}`, "invalid_attribute", `Attribute ${key} must be numeric`),
+        );
+        continue;
+      }
+      attributes[key] = num;
+    }
+
+    athletes.push({
+      id,
+      teamId,
+      name,
+      birthDate,
+      positions: positionsRaw
+        .split("|")
+        .map((part) => part.trim())
+        .filter(Boolean),
+      currentAbility,
+      potentialAbility,
+      wage,
+      contractExpires,
+      attributes,
+    });
+  });
+
+  return { athletes, errors };
+}
+
+export function parseCompetitions(raw: unknown): {
+  competitions: DataPackCompetitionV1[];
+  errors: ValidationIssue[];
+} {
+  const errors: ValidationIssue[] = [];
+  if (!Array.isArray(raw)) {
+    return {
+      competitions: [],
+      errors: [issue("competitions", "invalid_array", "competitions.json must be an array")],
+    };
+  }
+
+  const competitions: DataPackCompetitionV1[] = [];
+  raw.forEach((entry, index) => {
+    const path = `competitions[${index}]`;
+    if (!entry || typeof entry !== "object") {
+      errors.push(issue(path, "invalid_object", `Competition at ${path} must be an object`));
+      return;
+    }
+    const obj = entry as Record<string, unknown>;
+    const id = requireString(obj.id, `${path}.id`, errors);
+    const name = requireString(obj.name, `${path}.name`, errors);
+    const format = requireString(obj.format, `${path}.format`, errors);
+    const legs = requireNumber(obj.legs, `${path}.legs`, errors, { min: 1 });
+    if (!Array.isArray(obj.teamIds) || obj.teamIds.length < 2) {
+      errors.push(
+        issue(`${path}.teamIds`, "invalid_team_ids", `${path}.teamIds must list at least 2 teams`),
+      );
+      return;
+    }
+    const teamIds = obj.teamIds.map(String);
+    const tieBreakers = Array.isArray(obj.tieBreakers)
+      ? obj.tieBreakers.map(String)
+      : ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"];
+
+    if (!id || !name || !format || legs === null) return;
+    if (format !== "roundRobin") {
+      errors.push(
+        issue(`${path}.format`, "unsupported_format", `Only roundRobin is supported in schema v1`),
+      );
+      return;
+    }
+    if (legs !== 1 && legs !== 2) {
+      errors.push(issue(`${path}.legs`, "invalid_legs", `${path}.legs must be 1 or 2`));
+      return;
+    }
+
+    competitions.push({
+      id,
+      name,
+      format: "roundRobin",
+      legs,
+      teamIds,
+      tieBreakers,
+    });
+  });
+
+  return { competitions, errors };
+}
+
+export function validateDataPack(pack: DataPackV1): ValidateDataPackResult {
+  const errors: ValidationIssue[] = [];
+  const warnings: ValidationIssue[] = [];
+
+  const teamIds = new Set(pack.teams.map((team) => team.id));
+  if (pack.teams.length < 2) {
+    errors.push(issue("teams", "too_few_teams", "A Data Pack needs at least 2 teams"));
+  }
+
+  for (const athlete of pack.athletes) {
+    if (!teamIds.has(athlete.teamId)) {
+      errors.push(
+        issue(
+          `athletes.${athlete.id}.teamId`,
+          "unknown_team",
+          `Athlete ${athlete.id} references unknown team "${athlete.teamId}"`,
+        ),
+      );
+    }
+    if (athlete.positions.length === 0) {
+      errors.push(
+        issue(
+          `athletes.${athlete.id}.positions`,
+          "empty_positions",
+          `Athlete ${athlete.id} needs at least one position`,
+        ),
+      );
+    }
+  }
+
+  for (const team of pack.teams) {
+    const count = pack.athletes.filter((athlete) => athlete.teamId === team.id).length;
+    if (count < 11) {
+      warnings.push(
+        issue(
+          `teams.${team.id}`,
+          "small_squad",
+          `Team ${team.id} has only ${count} athletes (recommended >= 11)`,
+        ),
+      );
+    }
+  }
+
+  for (const competition of pack.competitions) {
+    for (const teamId of competition.teamIds) {
+      if (!teamIds.has(teamId)) {
+        errors.push(
+          issue(
+            `competitions.${competition.id}.teamIds`,
+            "unknown_team",
+            `Competition ${competition.id} references unknown team "${teamId}"`,
+          ),
+        );
+      }
+    }
+  }
+
+  if (pack.manifest.sport !== "football") {
+    warnings.push(
+      issue(
+        "manifest.sport",
+        "unofficial_sport",
+        `Sport "${pack.manifest.sport}" is accepted by the schema but only football is implemented`,
+      ),
+    );
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors, warnings };
+  }
+  return { ok: true, pack, warnings };
+}

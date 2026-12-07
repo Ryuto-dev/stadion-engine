@@ -105,4 +105,4 @@ Hidden attributes (consistency, big-game temperament) come after Milestone 2.
 - A directory or `.zip` with `manifest.json` (name, schema version, sport, license, author) and files such as `athletes.csv`, `teams.csv`, `competitions.json`.
 - The manifest `sport` field selects which sport pack interprets the attributes.
 - Validator in the `data` package with readable errors.
-- **Schema is not frozen before Milestone 5.**
+- Schema v1 is documented in [`data-packs.en.md`](data-packs.en.md). It may still evolve.
