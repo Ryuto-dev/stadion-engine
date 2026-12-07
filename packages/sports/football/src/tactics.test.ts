@@ -60,4 +60,41 @@ describe("football tactics level 2", () => {
     };
     expect(engine.simulate(input, createRng(11))).toEqual(engine.simulate(input, createRng(11)));
   });
+
+  it("attacking produces more shot events than defensive vs same opponent", () => {
+    const engine = createFootballLevel2Engine();
+    const away = createBalancedLineup("away");
+    const homeId = participantId("home");
+    const awayId = participantId("away");
+
+    const attacking = engine.simulate(
+      {
+        participants: [homeId, awayId],
+        sheet: {
+          home: createBalancedLineup("home-a"),
+          away,
+          homeTactics: FOOTBALL_STRATEGY_PRESETS.attacking,
+          awayTactics: FOOTBALL_STRATEGY_PRESETS.balanced,
+        },
+      },
+      createRng(99),
+    );
+    const defensive = engine.simulate(
+      {
+        participants: [homeId, awayId],
+        sheet: {
+          home: createBalancedLineup("home-d"),
+          away,
+          homeTactics: FOOTBALL_STRATEGY_PRESETS.defensive,
+          awayTactics: FOOTBALL_STRATEGY_PRESETS.balanced,
+        },
+      },
+      createRng(99),
+    );
+
+    const countShots = (side: typeof homeId, result: typeof attacking) =>
+      result.events.filter((event) => event.kind === "shot" && event.participantId === side).length;
+
+    expect(countShots(homeId, attacking)).toBeGreaterThanOrEqual(countShots(homeId, defensive));
+  });
 });

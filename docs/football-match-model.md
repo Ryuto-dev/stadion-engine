@@ -73,7 +73,14 @@ Eixos 0–100 (50 = equilibrado): `mentality`, `pressing`, `defensiveLine`, `wid
 
 Presets: `balanced`, `attacking`, `defensive`, `counter` (`tacticsFromStrategyId`).
 
-Fatores multiplicativos modestos em `atk`/`def` (`computeTacticalModifiers`) antes do Poisson. O sport pack padrão usa `football-level-2`. Pressing alto também aumenta fadiga dos titulares após a partida.
+Fatores multiplicativos modestos em `atk`/`def` (`computeTacticalModifiers`) antes do Poisson. O sport pack padrão usa `football-level-2` (versão `0.2.0`).
+
+Além do λ de gols:
+
+- Volume de chances/chutes e cartões responde aos eixos (`computeEventRateModifiers` em `events.ts`): mentalidade/amplitude sobem volume; pressão e linha alta sobem faltas/cartões; linha adversária alta concede mais.
+- Forma e fadiga dos titulares entram em `computeTeamStrength` e amortecem o volume de eventos (`averageLineupReadiness`). O calendário dia a dia faz o descanso importar entre rodadas.
+- Pressing alto também aumenta fadiga dos titulares após a partida.
+- Mudar o preset do clube na UI (Club → Tactics) altera `defaultStrategyId` e vale para as próximas partidas.
 
 Calibração:
 

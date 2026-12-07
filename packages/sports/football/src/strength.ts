@@ -38,12 +38,16 @@ export function computeTeamStrength(lineup: readonly FootballLineupPlayer[]): Te
 
   for (const player of lineup) {
     const form = player.form ?? 1;
+    const fatigue = Math.max(0, Math.min(100, player.fatigue ?? 0));
+    // Fatigue softens contribution without zeroing a player (0.75–1.0).
+    const freshness = 1 - (fatigue / 100) * 0.25;
+    const readiness = form * freshness;
     const attackWeight = ATTACK_SECTOR_WEIGHT[player.position];
     const defenseWeight = DEFENSE_SECTOR_WEIGHT[player.position];
 
-    atkSum += attackRaw(player.attributes) * attackWeight * form;
+    atkSum += attackRaw(player.attributes) * attackWeight * readiness;
     atkWeight += attackWeight;
-    defSum += defenseRaw(player.attributes) * defenseWeight * form;
+    defSum += defenseRaw(player.attributes) * defenseWeight * readiness;
     defWeight += defenseWeight;
   }
 
@@ -84,6 +88,18 @@ export function applyTacticsToStrength(
     atk: strength.atk * modifiers.attackFactor,
     def: strength.def * modifiers.defenseFactor,
   };
+}
+
+/** Mean readiness (~1) from form and fatigue for event-volume dampening. */
+export function averageLineupReadiness(lineup: readonly FootballLineupPlayer[]): number {
+  if (lineup.length === 0) return 1;
+  let sum = 0;
+  for (const player of lineup) {
+    const form = player.form ?? 1;
+    const fatigue = Math.max(0, Math.min(100, player.fatigue ?? 0));
+    sum += form * (1 - (fatigue / 100) * 0.25);
+  }
+  return sum / lineup.length;
 }
 
 /**

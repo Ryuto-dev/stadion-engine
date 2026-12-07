@@ -19,8 +19,13 @@ export interface MarketEvent {
   athleteName: string;
   fromId?: string;
   toId?: string;
+  /** Club name for fromId at event time (presentation / i18n). */
+  fromName?: string;
+  /** Club name for toId at event time (presentation / i18n). */
+  toName?: string;
   fee?: number;
   wage?: number;
+  /** English fallback line for saves / tooling without a translator. */
   detail: string;
 }
 
@@ -115,6 +120,8 @@ export function runFootballTransferWindow(
         athleteName: athlete.name,
         fromId: club.id,
         toId: club.id,
+        fromName: club.name,
+        toName: club.name,
         wage,
         detail: `${club.name} renewed ${athlete.name}`,
       });
@@ -156,6 +163,7 @@ export function runFootballTransferWindow(
         athleteId: athlete.id,
         athleteName: athlete.name,
         fromId: club.id,
+        fromName: club.name,
         fee: ask,
         detail: `${club.name} listed ${athlete.name}`,
       });
@@ -234,6 +242,8 @@ export function runFootballTransferWindow(
       athleteName: pick.athlete.name,
       fromId: deal.sellerId,
       toId: deal.buyerId,
+      fromName: sellerName,
+      toName: buyer.name,
       fee,
       wage,
       detail: `${buyer.name} signed ${pick.athlete.name} from ${sellerName} for ${fee}`,
@@ -244,11 +254,4 @@ export function runFootballTransferWindow(
   }
 
   return events;
-}
-
-export function formatMarketEvents(events: readonly MarketEvent[]): string {
-  const lines = events
-    .filter((event) => event.kind === "transfer" || event.kind === "renewal")
-    .map((event) => `- ${event.detail}`);
-  return lines.length === 0 ? "(no market activity)" : lines.join("\n");
 }

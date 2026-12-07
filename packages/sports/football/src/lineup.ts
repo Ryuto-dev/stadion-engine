@@ -56,6 +56,7 @@ export function selectStartingEleven(
       position,
       attributes: candidate.attributes,
       form: candidate.form,
+      fatigue: candidate.fatigue,
     });
   }
 

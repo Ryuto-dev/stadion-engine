@@ -12,6 +12,7 @@ import { samplePoisson } from "./poisson.js";
 import type { FootballMatchSheet } from "./sheet.js";
 import {
   applyTacticsToStrength,
+  averageLineupReadiness,
   computeExpectedGoals,
   computeTeamStrength,
   DEFAULT_LEVEL1_PARAMS,
@@ -84,6 +85,11 @@ export function simulateFootballMatch(
       awayId,
       homeGoals,
       awayGoals,
+      homeTactics,
+      awayTactics,
+      applyTactics: options.applyTactics,
+      homeReadiness: averageLineupReadiness(input.sheet.home),
+      awayReadiness: averageLineupReadiness(input.sheet.away),
     },
     rng,
   );
@@ -113,13 +119,13 @@ export function createFootballLevel1Engine(
   };
 }
 
-/** Level 2: same Poisson core with mentality/press/line/width modifiers. */
+/** Level 2: Poisson core + tactical λ modifiers + tactic-aware match events. */
 export function createFootballLevel2Engine(
   params: Level1Params = DEFAULT_LEVEL1_PARAMS,
 ): MatchEngine<FootballMatchSheet, FootballMatchResult> {
   return {
     id: "football-level-2",
-    version: "0.1.0",
+    version: "0.2.0",
     simulate(input, rng) {
       return simulateFootballMatch(input, rng, params, { applyTactics: true });
     },

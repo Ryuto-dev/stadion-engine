@@ -10,6 +10,8 @@ export interface FootballLineupPlayer {
   attributes: FootballAttributes;
   /** Form multiplier; defaults to 1 when omitted. */
   form?: number;
+  /** Fatigue 0–100; high fatigue softens contribution. */
+  fatigue?: number;
 }
 
 /**
