@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import type { FootballSavePayload } from "@stadion-engine/football";
 
 export interface SimulateRequest {
   type: "simulate";
@@ -6,6 +7,13 @@ export interface SimulateRequest {
   teams: number;
   /** Optional strategy overrides keyed by club id. */
   strategyByClubId?: Record<string, string>;
+}
+
+export interface LoadRequest {
+  type: "load";
+  seed: number;
+  teams: number;
+  payload: FootballSavePayload;
 }
 
 export interface LineupPlayerView {
@@ -23,6 +31,9 @@ export interface ClubView {
   reputation: number;
   strategyId: string;
   lineup: LineupPlayerView[];
+  balance: number;
+  transferBudget: number;
+  wageBudget: number;
 }
 
 export interface FixtureView {
@@ -48,6 +59,17 @@ export interface StandingView {
   points: number;
 }
 
+export interface MarketEventView {
+  kind: "transfer" | "renewal" | "listed";
+  athleteId: string;
+  athleteName: string;
+  fromId?: string;
+  toId?: string;
+  fee?: number;
+  wage?: number;
+  detail: string;
+}
+
 export interface SeasonView {
   seed: number;
   teams: number;
@@ -55,9 +77,11 @@ export interface SeasonView {
   standings: StandingView[];
   clubs: ClubView[];
   fixtures: FixtureView[];
+  marketEvents: MarketEventView[];
 }
 
-export type WorkerRequest = SimulateRequest;
+export type WorkerRequest = SimulateRequest | LoadRequest;
 
 export type WorkerResponse =
-  { type: "ok"; season: SeasonView } | { type: "error"; message: string };
+  | { type: "ok"; season: SeasonView; savePayload: FootballSavePayload }
+  | { type: "error"; message: string };

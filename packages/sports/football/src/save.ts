@@ -14,6 +14,7 @@ import {
 import type { FootballAttributes } from "./attributes.js";
 import type { FootballUniverse } from "./generate.js";
 import { createFootballSportPack } from "./sport-pack.js";
+import type { MarketEvent } from "./market-ai.js";
 import type { SeasonResult } from "./season.js";
 
 export const FOOTBALL_ENGINE_VERSION = "0.0.0-dev";
@@ -22,6 +23,8 @@ export interface FootballSavePayload {
   universe: FootballUniverse;
   standings: StandingRow[];
   fixtures: Fixture[];
+  /** Transfer window log from the season that produced this save. */
+  marketEvents?: MarketEvent[];
 }
 
 function rehydrateParticipant(raw: Participant): Participant {
@@ -95,6 +98,9 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
     },
     standings: payload.standings.map(rehydrateStanding),
     fixtures: payload.fixtures.map(rehydrateFixture),
+    ...(payload.marketEvents === undefined
+      ? {}
+      : { marketEvents: payload.marketEvents.map((event) => ({ ...event })) }),
   };
 }
 
@@ -122,6 +128,7 @@ export function createFootballSaveGame(options: {
       universe: options.result.universe,
       standings: options.result.standings,
       fixtures: options.result.fixtures,
+      marketEvents: options.result.marketEvents.map((event) => ({ ...event })),
     },
   };
 }

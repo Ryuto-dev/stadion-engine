@@ -46,6 +46,7 @@ export {
   placeLineupOnPitch,
   PITCH_LENGTH,
   PITCH_WIDTH,
+  shapePlayersForBall,
   type PitchPlayer,
   type PitchPoint,
 } from "./pitch.js";

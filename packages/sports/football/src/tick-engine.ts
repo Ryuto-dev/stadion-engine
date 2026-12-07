@@ -7,7 +7,13 @@ import type {
   Rng,
 } from "@stadion-engine/kernel";
 import type { FootballMatchEvent } from "./events.js";
-import { placeLineupOnPitch, PITCH_LENGTH, PITCH_WIDTH, type PitchPlayer } from "./pitch.js";
+import {
+  placeLineupOnPitch,
+  PITCH_LENGTH,
+  PITCH_WIDTH,
+  shapePlayersForBall,
+  type PitchPlayer,
+} from "./pitch.js";
 import type { FootballMatchSheet } from "./sheet.js";
 import {
   applyTacticsToStrength,
@@ -24,6 +30,7 @@ export interface PitchFrame {
   possession: "home" | "away";
   homeScore: number;
   awayScore: number;
+  players: PitchPlayer[];
 }
 
 export interface FootballTickMatchResult extends MatchOutcome {
@@ -70,7 +77,7 @@ export function createFootballLevel3Engine(
 ): MatchEngine<FootballMatchSheet, FootballTickMatchResult> {
   return {
     id: "football-level-3",
-    version: "0.1.0",
+    version: "0.2.0",
     simulate(input: MatchInput<FootballMatchSheet>, rng: Rng): FootballTickMatchResult {
       const [homeId, awayId] = requireTwoParticipants(input.participants);
       const homeTactics = normalizeTactics(input.sheet.homeTactics ?? DEFAULT_FOOTBALL_TACTICS);
@@ -95,6 +102,11 @@ export function createFootballLevel3Engine(
           Math.exp(params.k * (awayStrength.atk - homeStrength.def)) *
           (1 / params.homeAdvantage)) /
         90;
+
+      const kickoffPlayers = [
+        ...placeLineupOnPitch(input.sheet.home, "home"),
+        ...placeLineupOnPitch(input.sheet.away, "away"),
+      ];
 
       let possession: "home" | "away" = rng.next() < 0.55 ? "home" : "away";
       let ballX = PITCH_LENGTH / 2;
@@ -150,6 +162,7 @@ export function createFootballLevel3Engine(
           possession,
           homeScore,
           awayScore,
+          players: shapePlayersForBall(kickoffPlayers, ballX, ballY, possession),
         });
       }
 
@@ -162,10 +175,7 @@ export function createFootballLevel3Engine(
         },
         winner: resolveWinner(homeId, awayId, homeScore, awayScore),
         frames,
-        kickoffPlayers: [
-          ...placeLineupOnPitch(input.sheet.home, "home"),
-          ...placeLineupOnPitch(input.sheet.away, "away"),
-        ],
+        kickoffPlayers,
         events,
         homeTactics,
         awayTactics,

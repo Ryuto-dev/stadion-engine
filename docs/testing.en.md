@@ -15,3 +15,5 @@ pnpm desktop:dev
 ```
 
 Determinism: run the same command twice with the same `--seed` — the table should match.
+
+Desktop: **Save** stores in the browser (localStorage); **Export** / **Import** use the `.stadion` file (engine format, AES-GCM — do not edit by hand).

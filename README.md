@@ -74,7 +74,7 @@ packages/
 docs/                   # arquitetura, modelos, ADRs, guias
 ```
 
-Documentação útil: [arquitetura](docs/ARCHITECTURE.md), [como testar](docs/testing.md), [Data Packs](docs/data-packs.md), [sport packs](docs/sport-packs.md), [modelo futebol](docs/football-match-model.md), [modelo basquete](docs/basketball-match-model.md), [checklist open-source](docs/open-source-checklist.md).
+Documentação útil: [arquitetura](docs/ARCHITECTURE.md), [design system](docs/design-system.md), [como testar](docs/testing.md), [Data Packs](docs/data-packs.md), [sport packs](docs/sport-packs.md), [modelo futebol](docs/football-match-model.md), [modelo basquete](docs/basketball-match-model.md), [checklist open-source](docs/open-source-checklist.md).
 
 Desktop nativo:
 

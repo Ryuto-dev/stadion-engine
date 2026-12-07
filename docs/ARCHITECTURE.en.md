@@ -33,6 +33,8 @@ Dependency rules:
 
 Kernel vocabulary: _participant_, _athlete_, _fixture_, _score_, _round_. Terms like "goal", "line-up", and "regulation time" exist only inside the sport pack.
 
+Desktop UI: identity and tokens in [`design-system.en.md`](design-system.en.md) (ADR [`0006`](adr/0006-design-system.en.md)).
+
 ## Core conventions
 
 - Pure functions: `(state, input, rng) => newState`.

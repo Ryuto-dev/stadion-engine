@@ -33,6 +33,8 @@ Regras de dependência:
 
 Vocabulário do kernel: _participante_, _atleta_, _partida_, _pontuação_, _rodada_. Termos como "gol", "escalação" e "tempo regulamentar" só existem dentro do sport pack.
 
+UI desktop: identidade e tokens em [`design-system.md`](design-system.md) (ADR [`0006`](adr/0006-design-system.md)).
+
 ## Convenções do núcleo
 
 - Funções puras: `(estado, entrada, rng) => novoEstado`.

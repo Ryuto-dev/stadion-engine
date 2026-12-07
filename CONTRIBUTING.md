@@ -43,7 +43,7 @@ docs: clarify sport pack boundaries
 5. The maintainer (`@adrianoanschau`) reviews and merges. Do not expect self-merge.
 6. Sign off every commit (`git commit -s`) for the DCO.
 
-Husky runs `lint-staged` on pre-commit and `commitlint` on commit-msg.
+Husky runs `lint-staged` then full `pnpm lint` on pre-commit (commit is blocked if lint fails), and `commitlint` on commit-msg.
 
 ## Desktop app (Tauri)
 

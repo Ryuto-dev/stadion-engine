@@ -21,8 +21,17 @@ describe("football level-3 tick engine", () => {
     expect(a.frames).toHaveLength(90);
     expect(a.kickoffPlayers).toHaveLength(22);
     expect(a.engineId).toBe("football-level-3");
+    const mid = a.frames[44];
     const last = a.frames[89];
     expect(last).toBeDefined();
+    expect(mid?.players).toHaveLength(22);
+    expect(last?.players).toHaveLength(22);
+    // Players should leave pure kickoff slots as the ball moves.
+    const moved = (mid?.players ?? []).some((player, index) => {
+      const base = a.kickoffPlayers[index];
+      return base !== undefined && (player.x !== base.x || player.y !== base.y);
+    });
+    expect(moved).toBe(true);
     expect((last?.homeScore ?? 0) + (last?.awayScore ?? 0)).toBe(
       (a.scores[participantId("home")] ?? 0) + (a.scores[participantId("away")] ?? 0),
     );
