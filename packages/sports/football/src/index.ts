@@ -23,6 +23,13 @@ export {
   type FootballUniverse,
 } from "./generate.js";
 export { selectStartingEleven } from "./lineup.js";
+export {
+  estimateFootballMarketValue,
+  formatMarketEvents,
+  runFootballTransferWindow,
+  type MarketEvent,
+  type MarketEventKind,
+} from "./market-ai.js";
 export { createFootballLevel1Engine, type FootballMatchResult } from "./match-engine.js";
 export { generateClubName, generatePersonName } from "./names.js";
 export { samplePoisson } from "./poisson.js";

@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { createI18n } from "@stadion-engine/i18n";
 import {
   createFootballSaveGame,
+  formatMarketEvents,
   formatStandingsTable,
   rehydrateFootballPayload,
   runFootballSeason,
@@ -89,6 +90,15 @@ async function main(): Promise<void> {
       }),
     );
     console.log(formatStandingsTable(result.standings, nameById));
+    const transfers = result.marketEvents.filter((event) => event.kind === "transfer").length;
+    const renewals = result.marketEvents.filter((event) => event.kind === "renewal").length;
+    console.log(
+      i18n.t("cli.marketSummary", {
+        transfers: String(transfers),
+        renewals: String(renewals),
+      }),
+    );
+    console.log(formatMarketEvents(result.marketEvents));
 
     if (args.save) {
       const game = createFootballSaveGame({

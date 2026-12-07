@@ -44,3 +44,13 @@ export {
   type StandingRow,
 } from "./table.js";
 export type { SaveGame, SaveGameRepository, SaveMeta } from "./repository.js";
+export {
+  applyMatchdayRevenue,
+  executeTransfer,
+  paySquadWages,
+  renewContract,
+  type ContractRenewal,
+  type MarketMutationResult,
+  type TransferDeal,
+  type TransferWindow,
+} from "./market.js";

@@ -8,9 +8,11 @@ describe("runFootballSeason", () => {
     const b = runFootballSeason({ seed: 42, teams: 8 });
 
     expect(a.standings).toEqual(b.standings);
+    expect(a.marketEvents).toEqual(b.marketEvents);
     expect(a.standings).toHaveLength(8);
     expect(a.standings.every((row) => row.played === 14)).toBe(true);
     expect(a.standings[0]?.points).toBeGreaterThan(0);
+    expect(a.marketEvents.length).toBeGreaterThan(0);
   });
 });
 

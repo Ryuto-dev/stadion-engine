@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
   applyFixtureResult,
+  applyMatchdayRevenue,
   createEmptyStandings,
   createRng,
   generateRoundRobinFixtures,
   groupFixturesByRound,
+  paySquadWages,
   sortStandings,
   type Fixture,
   type StandingRow,
 } from "@stadion-engine/kernel";
 import { generateFootballUniverse, type FootballUniverse } from "./generate.js";
 import { selectStartingEleven } from "./lineup.js";
+import { runFootballTransferWindow, type MarketEvent } from "./market-ai.js";
 import { applyMatchFatigue, developAthlete, recoverBetweenMatchdays } from "./progression.js";
 import { createFootballSportPack } from "./sport-pack.js";
 
@@ -19,6 +22,7 @@ export interface SeasonResult {
   fixtures: Fixture[];
   standings: StandingRow[];
   averageCurrentAbility: number;
+  marketEvents: MarketEvent[];
 }
 
 export interface RunSeasonOptions {
@@ -44,6 +48,12 @@ function hashString(value: string): number {
 /** Simulates one league season on an existing universe and ages the squad afterward. */
 export function simulateFootballSeason(universe: FootballUniverse, seed: number): SeasonResult {
   const pack = createFootballSportPack();
+  const seasonRng = createRng(seed);
+  const marketEvents: MarketEvent[] = [];
+
+  // Summer window before the campaign.
+  marketEvents.push(...runFootballTransferWindow(universe, seasonRng, { maxTransfers: 10 }));
+
   const fixtures = generateRoundRobinFixtures({
     competitionId: universe.competition.id,
     participantIds: universe.competition.participantIds,
@@ -53,9 +63,13 @@ export function simulateFootballSeason(universe: FootballUniverse, seed: number)
   const standings = createEmptyStandings(universe.competition.participantIds);
   const byRound = groupFixturesByRound(fixtures);
   const rounds = [...byRound.keys()].sort((a, b) => a - b);
-  const seasonRng = createRng(seed);
+  const winterRound = rounds[Math.floor(rounds.length / 2)] ?? 0;
 
   for (const round of rounds) {
+    if (round === winterRound) {
+      marketEvents.push(...runFootballTransferWindow(universe, seasonRng, { maxTransfers: 6 }));
+    }
+
     const roundFixtures = byRound.get(round) ?? [];
 
     for (const fixture of roundFixtures) {
@@ -81,6 +95,10 @@ export function simulateFootballSeason(universe: FootballUniverse, seed: number)
       };
       fixture.result = outcome;
       applyFixtureResult(standings, fixture, outcome, pack.competitionRules.points);
+
+      applyMatchdayRevenue(home, away);
+      paySquadWages(home, universe.athletes);
+      paySquadWages(away, universe.athletes);
 
       const homeStarters = new Set(sheet.home.map((p) => p.athleteId));
       const awayStarters = new Set(sheet.away.map((p) => p.athleteId));
@@ -119,7 +137,6 @@ export function simulateFootballSeason(universe: FootballUniverse, seed: number)
     fixtures,
   });
 
-  // Soft reputation drift so table success reshapes future strength.
   const midpoint = (sorted.length - 1) / 2;
   for (let index = 0; index < sorted.length; index += 1) {
     const row = sorted[index];
@@ -128,6 +145,12 @@ export function simulateFootballSeason(universe: FootballUniverse, seed: number)
     if (!participant) continue;
     const delta = Math.round((midpoint - index) * 35);
     participant.reputation = Math.min(10_000, Math.max(1_000, participant.reputation + delta));
+    // Prize money / budget reset stub for next campaign.
+    participant.finances.transferBudget = Math.max(
+      50_000,
+      Math.round(participant.reputation * 25 + participant.finances.balance * 0.08),
+    );
+    participant.finances.wageBudget = Math.max(40_000, Math.round(participant.reputation * 12));
   }
 
   const nextYear = universe.seasonYear + 1;
@@ -143,6 +166,7 @@ export function simulateFootballSeason(universe: FootballUniverse, seed: number)
     fixtures,
     standings: sorted,
     averageCurrentAbility: averageCa(universe),
+    marketEvents,
   };
 }
 
@@ -161,6 +185,7 @@ export interface MultiSeasonReport {
   championIds: string[];
   elapsedMs: number;
   nameById: Record<string, string>;
+  marketEventCount: number;
 }
 
 /** Runs consecutive seasons on one universe (aging carries over). */
@@ -178,11 +203,13 @@ export function runFootballSeasons(options: {
 
   const averageCurrentAbilitySeries: number[] = [];
   const championIds: string[] = [];
+  let marketEventCount = 0;
   let last: SeasonResult | undefined;
 
   for (let i = 0; i < options.seasons; i += 1) {
     last = simulateFootballSeason(universe, (options.seed + (i + 1) * 1_000_003) >>> 0);
     averageCurrentAbilitySeries.push(last.averageCurrentAbility);
+    marketEventCount += last.marketEvents.length;
     const champion = last.standings[0]?.participantId;
     if (champion) championIds.push(champion);
   }
@@ -203,6 +230,7 @@ export function runFootballSeasons(options: {
     championIds,
     elapsedMs: Date.now() - started,
     nameById,
+    marketEventCount,
   };
 }
 

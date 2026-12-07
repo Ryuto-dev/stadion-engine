@@ -7,8 +7,10 @@
     "multiSeasonHeader": "Final table after {{seasons}} seasons (seed={{seed}}, {{ms}}ms)",
     "savedGame": "Saved game '{{id}}' to {{db}}",
     "loadedSave": "Loaded save '{{id}}'",
-    "noSaves": "No saves found."
+    "noSaves": "No saves found.",
+    "marketSummary": "Market: {{transfers}} transfers, {{renewals}} renewals"
   },
+
   "errors": {
     "unsupportedLocale": "Unsupported locale: {{locale}}",
     "unsupportedSport": "Unsupported sport: {{sport}}",
