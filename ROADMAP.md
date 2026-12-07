@@ -65,8 +65,8 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 
 ## Marco 7: Fidelidade tática do futebol (opcional)
 
-- [ ] Nível 2: modificadores táticos (pressão, linha, largura, mentalidade)
-- [ ] Nível 3: ticks discretos com posições 2D e visualizador
+- [x] Nível 2: modificadores táticos (pressão, linha, largura, mentalidade)
+- [x] Nível 3: ticks discretos com posições 2D e visualizador
 
 ## Sustentabilidade
 

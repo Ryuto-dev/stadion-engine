@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { AthleteId } from "@stadion-engine/kernel";
 import type { FootballAttributes, FootballPosition } from "./attributes.js";
+import type { FootballTactics } from "./tactics.js";
 
-/** One starter in a Level-1 football line-up. */
+/** One starter in a football line-up. */
 export interface FootballLineupPlayer {
   athleteId: AthleteId;
   position: FootballPosition;
@@ -13,9 +14,11 @@ export interface FootballLineupPlayer {
 
 /**
  * Sport-pack match sheet: home is participants[0], away is participants[1].
- * Level 1 expects 11 starters per side.
+ * Level 1/2 expect 11 starters per side. Tactics are optional (default balanced).
  */
 export interface FootballMatchSheet {
   home: readonly FootballLineupPlayer[];
   away: readonly FootballLineupPlayer[];
+  homeTactics?: FootballTactics;
+  awayTactics?: FootballTactics;
 }

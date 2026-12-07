@@ -67,6 +67,18 @@ Critérios do Marco 1 (times iguais, 10 mil partidas, seed 42):
 
 Medição de referência com os parâmetros padrão: ~2,617 gols/jogo, ~44,7% mandante, ~26,3% empates.
 
+## Nível 2 — táticas
+
+Eixos 0–100 (50 = equilibrado): `mentality`, `pressing`, `defensiveLine`, `width`.
+
+Presets: `balanced`, `attacking`, `defensive`, `counter` (`tacticsFromStrategyId`).
+
+Fatores multiplicativos modestos em `atk`/`def` (`computeTacticalModifiers`) antes do Poisson. O sport pack padrão usa `football-level-2`.
+
+## Nível 3 — ticks 2D
+
+`createFootballLevel3Engine`: 90 ticks (1/minuto), bola em campo 105×68, posse, chances no terço final, frames para o visualizador desktop (`PitchView`).
+
 ## Extensão
 
-Níveis 2+ entram como novas implementações de `MatchEngine` (táticas, ticks 2D), sem alterar o contrato do kernel.
+Novos níveis continuam como novas implementações de `MatchEngine`, sem alterar o contrato do kernel.

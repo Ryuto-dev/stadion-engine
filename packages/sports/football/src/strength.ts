@@ -5,6 +5,12 @@ import {
   type FootballAttributes,
 } from "./attributes.js";
 import type { FootballLineupPlayer } from "./sheet.js";
+import {
+  computeTacticalModifiers,
+  DEFAULT_FOOTBALL_TACTICS,
+  normalizeTactics,
+  type FootballTactics,
+} from "./tactics.js";
 
 function attackRaw(attributes: FootballAttributes): number {
   return attributes.finishing * 0.45 + attributes.shooting * 0.35 + attributes.passing * 0.2;
@@ -67,6 +73,18 @@ export const DEFAULT_LEVEL1_PARAMS: Level1Params = {
   k: 0.18,
   homeAdvantage: 1.12,
 };
+
+/** Applies Level-2 tactical modifiers onto base team strength. */
+export function applyTacticsToStrength(
+  strength: TeamStrength,
+  tactics: FootballTactics = DEFAULT_FOOTBALL_TACTICS,
+): TeamStrength {
+  const modifiers = computeTacticalModifiers(normalizeTactics(tactics));
+  return {
+    atk: strength.atk * modifiers.attackFactor,
+    def: strength.def * modifiers.defenseFactor,
+  };
+}
 
 /**
  * λ_home = G_base * exp(k * (atk_home - def_away)) * H

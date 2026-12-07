@@ -78,7 +78,7 @@ describe("football level-1 match engine", () => {
   it("exposes a wired football sport pack", () => {
     const pack = createFootballSportPack();
     expect(pack.id).toBe("football");
-    expect(pack.matchEngine.id).toBe("football-level-1");
+    expect(pack.matchEngine.id).toBe("football-level-2");
     expect(pack.athleteModel.positions).toContain("fw");
   });
 });

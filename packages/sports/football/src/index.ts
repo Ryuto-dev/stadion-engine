@@ -31,8 +31,20 @@ export {
   type MarketEvent,
   type MarketEventKind,
 } from "./market-ai.js";
-export { createFootballLevel1Engine, type FootballMatchResult } from "./match-engine.js";
+export {
+  createFootballLevel1Engine,
+  createFootballLevel2Engine,
+  simulateFootballMatch,
+  type FootballMatchResult,
+} from "./match-engine.js";
 export { generateClubName, generatePersonName } from "./names.js";
+export {
+  placeLineupOnPitch,
+  PITCH_LENGTH,
+  PITCH_WIDTH,
+  type PitchPlayer,
+  type PitchPoint,
+} from "./pitch.js";
 export { samplePoisson } from "./poisson.js";
 export {
   applyMatchFatigue,
@@ -60,6 +72,7 @@ export {
   type FootballSavePayload,
 } from "./save.js";
 export {
+  applyTacticsToStrength,
   computeExpectedGoals,
   computeTeamStrength,
   DEFAULT_LEVEL1_PARAMS,
@@ -67,3 +80,18 @@ export {
   type Level1Params,
   type TeamStrength,
 } from "./strength.js";
+export {
+  computeTacticalModifiers,
+  DEFAULT_FOOTBALL_TACTICS,
+  FOOTBALL_STRATEGY_PRESETS,
+  normalizeTactics,
+  tacticsFromStrategyId,
+  type FootballStrategyId,
+  type FootballTactics,
+  type TacticalStrengthModifiers,
+} from "./tactics.js";
+export {
+  createFootballLevel3Engine,
+  type FootballTickMatchResult,
+  type PitchFrame,
+} from "./tick-engine.js";

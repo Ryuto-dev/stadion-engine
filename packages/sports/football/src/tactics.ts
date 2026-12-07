@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/**
+ * Level-2 tactical axes on a 0–100 scale (50 = balanced).
+ * The match engine maps these into modest attack/defense modifiers.
+ */
+export interface FootballTactics {
+  /** Cautious (0) ↔ attacking (100). */
+  mentality: number;
+  /** Sit off (0) ↔ high press (100). */
+  pressing: number;
+  /** Deep line (0) ↔ high line (100). */
+  defensiveLine: number;
+  /** Narrow (0) ↔ wide (100). */
+  width: number;
+}
+
+export const DEFAULT_FOOTBALL_TACTICS: FootballTactics = {
+  mentality: 50,
+  pressing: 50,
+  defensiveLine: 50,
+  width: 50,
+};
+
+export const FOOTBALL_STRATEGY_PRESETS = {
+  balanced: DEFAULT_FOOTBALL_TACTICS,
+  attacking: {
+    mentality: 72,
+    pressing: 62,
+    defensiveLine: 60,
+    width: 58,
+  },
+  defensive: {
+    mentality: 28,
+    pressing: 38,
+    defensiveLine: 32,
+    width: 42,
+  },
+  counter: {
+    mentality: 40,
+    pressing: 30,
+    defensiveLine: 28,
+    width: 55,
+  },
+} as const satisfies Record<string, FootballTactics>;
+
+export type FootballStrategyId = keyof typeof FOOTBALL_STRATEGY_PRESETS;
+
+export function clampTacticAxis(value: number): number {
+  if (!Number.isFinite(value)) return 50;
+  return Math.max(0, Math.min(100, value));
+}
+
+export function normalizeTactics(
+  tactics: Partial<FootballTactics> | undefined = DEFAULT_FOOTBALL_TACTICS,
+): FootballTactics {
+  return {
+    mentality: clampTacticAxis(tactics.mentality ?? 50),
+    pressing: clampTacticAxis(tactics.pressing ?? 50),
+    defensiveLine: clampTacticAxis(tactics.defensiveLine ?? 50),
+    width: clampTacticAxis(tactics.width ?? 50),
+  };
+}
+
+/** Resolve a club strategy label into Level-2 tactics. */
+export function tacticsFromStrategyId(strategyId: string | undefined): FootballTactics {
+  if (strategyId && strategyId in FOOTBALL_STRATEGY_PRESETS) {
+    return { ...FOOTBALL_STRATEGY_PRESETS[strategyId as FootballStrategyId] };
+  }
+  return { ...DEFAULT_FOOTBALL_TACTICS };
+}
+
+function axisOffset(value: number): number {
+  return (clampTacticAxis(value) - 50) / 50;
+}
+
+export interface TacticalStrengthModifiers {
+  attackFactor: number;
+  defenseFactor: number;
+}
+
+/**
+ * Converts tactics into multiplicative strength factors.
+ * Kept modest so equal balanced sides still pass Level-1 calibration bands.
+ */
+export function computeTacticalModifiers(tactics: FootballTactics): TacticalStrengthModifiers {
+  const t = normalizeTactics(tactics);
+  const mentality = axisOffset(t.mentality);
+  const pressing = axisOffset(t.pressing);
+  const line = axisOffset(t.defensiveLine);
+  const width = axisOffset(t.width);
+
+  const attackFactor = 1 + 0.09 * mentality + 0.045 * pressing + 0.03 * line + 0.02 * width;
+  const defenseFactor = 1 - 0.07 * mentality + 0.035 * pressing - 0.055 * line - 0.015 * width;
+
+  return {
+    attackFactor: Math.max(0.75, Math.min(1.3, attackFactor)),
+    defenseFactor: Math.max(0.75, Math.min(1.3, defenseFactor)),
+  };
+}

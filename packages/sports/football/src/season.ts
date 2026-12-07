@@ -17,6 +17,7 @@ import { selectStartingEleven } from "./lineup.js";
 import { runFootballTransferWindow, type MarketEvent } from "./market-ai.js";
 import { applyMatchFatigue, developAthlete, recoverBetweenMatchdays } from "./progression.js";
 import { createFootballSportPack } from "./sport-pack.js";
+import { tacticsFromStrategyId } from "./tactics.js";
 
 export interface SeasonResult {
   universe: FootballUniverse;
@@ -85,6 +86,8 @@ export function simulateFootballSeason(universe: FootballUniverse, seed: number)
       const sheet = {
         home: selectStartingEleven(home, universe.athletes),
         away: selectStartingEleven(away, universe.athletes),
+        homeTactics: tacticsFromStrategyId(home.defaultStrategyId),
+        awayTactics: tacticsFromStrategyId(away.defaultStrategyId),
       };
 
       const matchRng = createRng((seed ^ hashString(fixture.id) ^ (round * 7919)) >>> 0);

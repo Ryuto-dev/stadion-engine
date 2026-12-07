@@ -15,6 +15,9 @@ import {
 } from "./attributes.js";
 import { generateClubName, generatePersonName } from "./names.js";
 import { clamp, MAX_ABILITY, MAX_ATTRIBUTE, MIN_ATTRIBUTE } from "./progression.js";
+import type { FootballStrategyId } from "./tactics.js";
+
+const STRATEGY_POOL: FootballStrategyId[] = ["balanced", "attacking", "defensive", "counter"];
 
 const SQUAD_TEMPLATE: FootballPosition[] = [
   "gk",
@@ -138,7 +141,7 @@ export function generateClub(
       name,
       reputation,
       squad: athletes.map((athlete) => athlete.id),
-      defaultStrategyId: "balanced",
+      defaultStrategyId: STRATEGY_POOL[randomInt(rng, 0, STRATEGY_POOL.length - 1)] ?? "balanced",
       finances: {
         balance: reputation * 120,
         transferBudget: reputation * 20,

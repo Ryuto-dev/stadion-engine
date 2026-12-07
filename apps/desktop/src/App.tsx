@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FOOTBALL_STRATEGY_PRESETS, tacticsFromStrategyId } from "@stadion-engine/football";
+import { PitchView } from "./PitchView";
 import type { SeasonView, WorkerResponse } from "./worker/messages";
 import SeasonWorker from "./worker/seasonWorker?worker";
 
@@ -12,7 +14,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "results", label: "Results" },
 ];
 
-const STRATEGY_OPTIONS = ["balanced", "attacking", "defensive", "counter"] as const;
+const STRATEGY_OPTIONS = Object.keys(FOOTBALL_STRATEGY_PRESETS);
 
 export function App() {
   const workerRef = useRef<Worker | null>(null);
@@ -56,6 +58,8 @@ export function App() {
     () => season?.clubs.find((club) => club.id === selectedClubId) ?? null,
     [season, selectedClubId],
   );
+
+  const tacticsDraft = useMemo(() => tacticsFromStrategyId(strategyDraft), [strategyDraft]);
 
   const latestRound = useMemo(() => {
     if (!season) return 0;
@@ -220,10 +224,28 @@ export function App() {
         {season && tab === "tactics" ? (
           <div className="tactics-card">
             <p className="status">
-              Level 1 uses a strategy label only. Mentality modifiers arrive in Level 2.
+              Level 2 tactics: mentality, pressing, defensive line, and width (preset draft).
             </p>
+            <div className="field club-picker">
+              <label htmlFor="tactics-club">Club</label>
+              <select
+                id="tactics-club"
+                value={selectedClubId ?? ""}
+                onChange={(event) => {
+                  setSelectedClubId(event.target.value);
+                  const club = season.clubs.find((entry) => entry.id === event.target.value);
+                  setStrategyDraft(club?.strategyId ?? "balanced");
+                }}
+              >
+                {season.clubs.map((club) => (
+                  <option key={club.id} value={club.id}>
+                    {club.name}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="field">
-              <label htmlFor="strategy">Default strategy</label>
+              <label htmlFor="strategy">Strategy preset</label>
               <select
                 id="strategy"
                 value={strategyDraft}
@@ -236,8 +258,29 @@ export function App() {
                 ))}
               </select>
             </div>
+            <div className="tactics-meters">
+              {(
+                [
+                  ["Mentality", tacticsDraft.mentality],
+                  ["Pressing", tacticsDraft.pressing],
+                  ["Defensive line", tacticsDraft.defensiveLine],
+                  ["Width", tacticsDraft.width],
+                ] as const
+              ).map(([label, value]) => (
+                <div className="tactic-meter" key={label}>
+                  <div className="tactic-meter-label">
+                    <span>{label}</span>
+                    <span>{value}</span>
+                  </div>
+                  <div className="tactic-meter-track" aria-hidden="true">
+                    <div className="tactic-meter-fill" style={{ width: `${value}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
             <p className="muted">
-              Selected club: {selectedClub?.name ?? "—"} · stored strategy draft: {strategyDraft}
+              Stored club strategy: {selectedClub?.strategyId ?? "—"} · draft preview does not
+              rewrite the simulated season yet.
             </p>
           </div>
         ) : null}
@@ -257,6 +300,11 @@ export function App() {
                 </div>
               ))}
             </div>
+            <PitchView
+              homeStrategy={selectedClub?.strategyId ?? "balanced"}
+              awayStrategy="defensive"
+              seed={seed + latestRound}
+            />
           </>
         ) : null}
       </section>

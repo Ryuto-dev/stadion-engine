@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { useEffect, useMemo, useState } from "react";
+import {
+  createBalancedLineup,
+  createFootballLevel3Engine,
+  PITCH_LENGTH,
+  PITCH_WIDTH,
+  tacticsFromStrategyId,
+  type FootballTickMatchResult,
+} from "@stadion-engine/football";
+import { createRng, participantId } from "@stadion-engine/kernel";
+
+interface PitchViewProps {
+  homeStrategy: string;
+  awayStrategy: string;
+  seed: number;
+}
+
+export function PitchView({ homeStrategy, awayStrategy, seed }: PitchViewProps) {
+  const [minute, setMinute] = useState(1);
+  const [playing, setPlaying] = useState(false);
+
+  const match: FootballTickMatchResult = useMemo(() => {
+    const engine = createFootballLevel3Engine();
+    return engine.simulate(
+      {
+        participants: [participantId("home"), participantId("away")],
+        sheet: {
+          home: createBalancedLineup("home"),
+          away: createBalancedLineup("away"),
+          homeTactics: tacticsFromStrategyId(homeStrategy),
+          awayTactics: tacticsFromStrategyId(awayStrategy),
+        },
+      },
+      createRng(seed),
+    );
+  }, [awayStrategy, homeStrategy, seed]);
+
+  useEffect(() => {
+    setMinute(1);
+    setPlaying(false);
+  }, [match]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setInterval(() => {
+      setMinute((current) => {
+        if (current >= 90) {
+          setPlaying(false);
+          return 90;
+        }
+        return current + 1;
+      });
+    }, 80);
+    return () => window.clearInterval(id);
+  }, [playing]);
+
+  const frame = match.frames[minute - 1] ?? match.frames[0];
+  const homeScore = frame?.homeScore ?? 0;
+  const awayScore = frame?.awayScore ?? 0;
+
+  return (
+    <div className="pitch-panel">
+      <div className="pitch-toolbar">
+        <strong>
+          Demo L3 · {homeScore}–{awayScore} · {minute}'
+        </strong>
+        <button type="button" className="btn" onClick={() => setPlaying((value) => !value)}>
+          {playing ? "Pause" : "Play"}
+        </button>
+        <input
+          aria-label="Match minute"
+          type="range"
+          min={1}
+          max={90}
+          value={minute}
+          onChange={(event) => setMinute(Number(event.target.value))}
+        />
+      </div>
+      <svg
+        className="pitch"
+        viewBox={`0 0 ${PITCH_LENGTH} ${PITCH_WIDTH}`}
+        role="img"
+        aria-label="Football pitch visualization"
+      >
+        <rect x="0" y="0" width={PITCH_LENGTH} height={PITCH_WIDTH} className="pitch-grass" />
+        <rect
+          x="0.5"
+          y="0.5"
+          width={PITCH_LENGTH - 1}
+          height={PITCH_WIDTH - 1}
+          className="pitch-lines"
+        />
+        <line
+          x1={PITCH_LENGTH / 2}
+          y1="0"
+          x2={PITCH_LENGTH / 2}
+          y2={PITCH_WIDTH}
+          className="pitch-lines"
+        />
+        <circle cx={PITCH_LENGTH / 2} cy={PITCH_WIDTH / 2} r="9.15" className="pitch-lines" />
+        {match.kickoffPlayers.map((player) => (
+          <circle
+            key={`${player.side}-${player.athleteId}`}
+            cx={player.x}
+            cy={player.y}
+            r="1.6"
+            className={player.side === "home" ? "player-home" : "player-away"}
+          />
+        ))}
+        {frame ? <circle cx={frame.ballX} cy={frame.ballY} r="1.1" className="ball" /> : null}
+      </svg>
+      <p className="muted">
+        Possession: {frame?.possession ?? "—"} · tactics {homeStrategy} vs {awayStrategy}
+      </p>
+    </div>
+  );
+}

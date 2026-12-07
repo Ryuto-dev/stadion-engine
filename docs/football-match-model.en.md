@@ -67,6 +67,18 @@ Milestone 1 targets (equal teams, 10k matches, seed 42):
 
 Reference measurement with the default parameters: ~2.617 goals/game, ~44.7% home wins, ~26.3% draws.
 
+## Level 2 — tactics
+
+Axes 0–100 (50 = balanced): `mentality`, `pressing`, `defensiveLine`, `width`.
+
+Presets: `balanced`, `attacking`, `defensive`, `counter` (`tacticsFromStrategyId`).
+
+Modest multiplicative factors on `atk`/`def` (`computeTacticalModifiers`) before Poisson. The default sport pack uses `football-level-2`.
+
+## Level 3 — 2D ticks
+
+`createFootballLevel3Engine`: 90 ticks (1/minute), ball on a 105×68 pitch, possession, final-third chances, frames for the desktop visualizer (`PitchView`).
+
 ## Extension
 
-Levels 2+ arrive as new `MatchEngine` implementations (tactics, 2D ticks) without changing the kernel contract.
+Newer fidelity levels remain new `MatchEngine` implementations without changing the kernel contract.

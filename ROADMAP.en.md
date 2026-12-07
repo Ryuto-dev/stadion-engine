@@ -65,8 +65,8 @@ Estimates assume part-time solo development and are a reference, not a promise.
 
 ## Milestone 7: Football tactical fidelity (optional)
 
-- [ ] Level 2: tactical modifiers (press, line, width, mentality)
-- [ ] Level 3: discrete ticks with 2D positions and a visualizer
+- [x] Level 2: tactical modifiers (press, line, width, mentality)
+- [x] Level 3: discrete ticks with 2D positions and a visualizer
 
 ## Sustainability
 
