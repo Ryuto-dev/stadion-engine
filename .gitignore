@@ -9,3 +9,5 @@ saves/
 .env
 .env.*
 apps/desktop/src-tauri/target/
+
+.git.bak-sha1/

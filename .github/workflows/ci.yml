@@ -4,8 +4,25 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4        # usa a versão de "packageManager"
+      # actions/checkout still struggles with SHA-256 object-format repos; clone by branch/ref.
+      - name: Checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          git version
+          git init
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          REF="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            git fetch --depth 1 origin "pull/${GITHUB_REF_NAME%/merge}/head:pr"
+            git checkout pr
+          else
+            git fetch --depth 1 origin "${REF}:local"
+            git checkout local
+          fi
+          git rev-parse HEAD
+          git log -1 --oneline
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
