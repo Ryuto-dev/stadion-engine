@@ -43,6 +43,14 @@ docs: clarify sport pack boundaries
 
 Husky runs `lint-staged` on pre-commit and `commitlint` on commit-msg.
 
+## Desktop app (Tauri)
+
+- UI: `apps/desktop` (React + Vite). Simulation runs in a **Worker Thread**.
+- Dev without native shell: `pnpm desktop:dev` (browser on port 1420).
+- Native window: `pnpm desktop:tauri dev` (needs Rust + OS WebView deps).
+- Linux prerequisites: see [Tauri Linux prerequisites](https://tauri.app/start/prerequisites/) (WebKitGTK 4.1, rsvg2, etc.).
+- Decision record: `docs/adr/0004-desktop-shell.md`.
+
 ## Core rules
 
 - No `Math.random()`: use the injected `Rng`.

@@ -2,18 +2,31 @@
 
 > [Português](0004-desktop-shell.md) | **English**
 
-**Status:** deferred  
+**Status:** accepted  
 **Date:** 2026-12-07
 
 ## Context
 
-At Milestone 3 the project gains a desktop UI. The main candidates are Tauri and Electron.
+At Milestone 3 the project gains a desktop UI. The main candidates were Tauri and Electron.
 
 ## Decision
 
-Defer the choice until Milestone 3. Until then the core stays headless (CLI).
+Adopt **Tauri 2** + React (Vite) as the desktop shell.
+
+## Reasons
+
+- Smaller binary and memory footprint than Electron
+- Standard web frontend (React/TypeScript), fits the monorepo
+- Clear IPC boundary keeping the headless core free of UI concerns
+- Good fit for an open-source simulation engine without bundling a full Chromium
+
+## Consequences
+
+- Contributors building the desktop app need a Rust toolchain
+- UI lives in `apps/desktop`; the core never depends on Tauri
+- Simulation runs in a frontend Worker Thread so the UI stays responsive
 
 ## Open items
 
-- [ ] Evaluate binary size, TypeScript integration, and maintenance cost
-- [ ] Record the final decision in this ADR before starting Milestone 3
+- [x] Record the decision
+- [ ] Document system deps (WebKitGTK on Linux) in CONTRIBUTING

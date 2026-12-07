@@ -42,6 +42,8 @@ pnpm sim --sport football --seed 42 --teams 10 --seasons 20
 ## Estrutura
 
 ```text
+apps/
+  desktop/         # Tauri 2 + React (tabela, escalação, táticas, resultados)
 packages/
   kernel/          # RNG, calendário, competições, progressão, finanças (agnóstico)
   sports/
@@ -51,6 +53,13 @@ packages/
   i18n/            # i18next + locales (en, pt) para camadas de apresentação
   cli/             # runner de terminal e relatórios de calibração
 docs/              # arquitetura, modelos matemáticos, ADRs
+```
+
+Desktop (UI no browser ou shell Tauri):
+
+```bash
+pnpm desktop:dev          # Vite em http://localhost:1420
+pnpm desktop:tauri dev    # janela nativa (requer Rust + WebKitGTK no Linux)
 ```
 
 Pacotes npm (gerenciados com pnpm workspaces) planejados sob o escopo `@stadion-engine/*` (ex.: `@stadion-engine/kernel`, `@stadion-engine/football`).

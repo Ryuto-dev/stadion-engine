@@ -1,0 +1,29 @@
+{
+  "name": "@stadion-engine/desktop",
+  "private": true,
+  "version": "0.0.0-dev",
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "typecheck": "tsc --noEmit --pretty false"
+  },
+  "dependencies": {
+    "@stadion-engine/football": "workspace:*",
+    "@stadion-engine/kernel": "workspace:*",
+    "@tauri-apps/api": "^2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^6.0.2",
+    "typescript": "~5.9.0",
+    "vite": "^8.0.16"
+  }
+}

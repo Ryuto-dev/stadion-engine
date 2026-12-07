@@ -8,3 +8,4 @@ saves/
 *.save
 .env
 .env.*
+apps/desktop/src-tauri/target/

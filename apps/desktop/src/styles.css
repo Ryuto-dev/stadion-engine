@@ -1,0 +1,241 @@
+:root {
+  color-scheme: dark;
+  --pitch: #0f241c;
+  --pitch-deep: #0a1813;
+  --turf: #1f6b45;
+  --chalk: #e8f0e4;
+  --mute: #9bb3a6;
+  --accent: #d2f26b;
+  --line: rgba(232, 240, 228, 0.14);
+  --danger: #ff8f7a;
+  --panel: rgba(14, 32, 26, 0.92);
+  --font-ui: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-display: "Archivo Narrow", "Arial Narrow", sans-serif;
+  font-family: var(--font-ui);
+  background: radial-gradient(circle at top, #163528 0%, var(--pitch-deep) 55%);
+  color: var(--chalk);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1.75rem;
+}
+
+.brand-bar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.85rem;
+}
+
+.brand-bar h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 0.95;
+}
+
+.brand-bar p {
+  margin: 0.35rem 0 0;
+  color: var(--mute);
+  max-width: 36rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.9rem 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mute);
+}
+
+.field input,
+.field select {
+  min-width: 7rem;
+  background: var(--pitch-deep);
+  color: var(--chalk);
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  padding: 0.45rem 0.55rem;
+}
+
+.btn {
+  border: 0;
+  border-radius: 0.25rem;
+  padding: 0.6rem 1rem;
+  background: var(--accent);
+  color: #102018;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.tab {
+  background: transparent;
+  color: var(--mute);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  color: var(--chalk);
+  border-color: var(--accent);
+  background: rgba(210, 242, 107, 0.08);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 1rem;
+  overflow: auto;
+}
+
+.status {
+  color: var(--mute);
+  margin: 0 0 0.75rem;
+}
+
+.status.error {
+  color: var(--danger);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.table th {
+  color: var(--mute);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+
+.table tr:hover td {
+  background: rgba(210, 242, 107, 0.04);
+}
+
+.club-picker {
+  margin-bottom: 1rem;
+}
+
+.lineup-grid {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.lineup-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+}
+
+.pos {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--mute);
+}
+
+.tactics-card {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.results-list {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.result-row {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.result-row strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.empty {
+  color: var(--mute);
+  padding: 2rem 0.5rem;
+}

@@ -1,0 +1,265 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { SeasonView, WorkerResponse } from "./worker/messages";
+import SeasonWorker from "./worker/seasonWorker?worker";
+
+type TabId = "table" | "lineup" | "tactics" | "results";
+
+const TABS: { id: TabId; label: string }[] = [
+  { id: "table", label: "Table" },
+  { id: "lineup", label: "Line-up" },
+  { id: "tactics", label: "Tactics" },
+  { id: "results", label: "Results" },
+];
+
+const STRATEGY_OPTIONS = ["balanced", "attacking", "defensive", "counter"] as const;
+
+export function App() {
+  const workerRef = useRef<Worker | null>(null);
+  const [seed, setSeed] = useState(42);
+  const [teams, setTeams] = useState(12);
+  const [tab, setTab] = useState<TabId>("table");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [season, setSeason] = useState<SeasonView | null>(null);
+  const [selectedClubId, setSelectedClubId] = useState<string | null>(null);
+  const [strategyDraft, setStrategyDraft] = useState<string>("balanced");
+
+  useEffect(() => {
+    const worker = new SeasonWorker();
+    workerRef.current = worker;
+    worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+      setBusy(false);
+      const data = event.data;
+      if (data.type === "error") {
+        setError(data.message);
+        return;
+      }
+      setError(null);
+      setSeason(data.season);
+      const firstClub = data.season.clubs[0];
+      setSelectedClubId(firstClub?.id ?? null);
+      setStrategyDraft(firstClub?.strategyId ?? "balanced");
+      setTab("table");
+    };
+    worker.onerror = (event) => {
+      setBusy(false);
+      setError(event.message || "Worker failed");
+    };
+    return () => {
+      worker.terminate();
+      workerRef.current = null;
+    };
+  }, []);
+
+  const selectedClub = useMemo(
+    () => season?.clubs.find((club) => club.id === selectedClubId) ?? null,
+    [season, selectedClubId],
+  );
+
+  const latestRound = useMemo(() => {
+    if (!season) return 0;
+    return Math.max(...season.fixtures.map((fixture) => fixture.round), 0);
+  }, [season]);
+
+  const latestFixtures = useMemo(() => {
+    if (!season) return [];
+    return season.fixtures.filter((fixture) => fixture.round === latestRound);
+  }, [season, latestRound]);
+
+  function simulate() {
+    if (!workerRef.current || busy) return;
+    setBusy(true);
+    setError(null);
+    workerRef.current.postMessage({
+      type: "simulate",
+      seed,
+      teams,
+    });
+  }
+
+  return (
+    <div className="app">
+      <header className="brand-bar">
+        <div>
+          <h1>Stadion Engine</h1>
+          <p>
+            Desktop shell (Tauri + React). Season simulation runs in a Worker Thread so the UI stays
+            responsive.
+          </p>
+        </div>
+      </header>
+
+      <section className="controls" aria-label="Simulation controls">
+        <div className="field">
+          <label htmlFor="seed">Seed</label>
+          <input
+            id="seed"
+            type="number"
+            value={seed}
+            onChange={(event) => setSeed(Number(event.target.value) || 0)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="teams">Teams</label>
+          <input
+            id="teams"
+            type="number"
+            min={2}
+            max={24}
+            value={teams}
+            onChange={(event) => setTeams(Math.max(2, Number(event.target.value) || 2))}
+          />
+        </div>
+        <button className="btn" type="button" onClick={simulate} disabled={busy}>
+          {busy ? "Simulating…" : "Simulate season"}
+        </button>
+      </section>
+
+      <section className="panel">
+        <div className="tabs" role="tablist" aria-label="Views">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="tab"
+              role="tab"
+              aria-selected={tab === item.id}
+              onClick={() => setTab(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {error ? <p className="status error">{error}</p> : null}
+        {!season && !error ? (
+          <p className="empty">
+            Run a season to populate the table, line-up, tactics, and results.
+          </p>
+        ) : null}
+
+        {season && tab === "table" ? (
+          <>
+            <p className="status">
+              Seed {season.seed} · {season.teams} teams · next season year {season.seasonYear}
+            </p>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Club</th>
+                  <th>P</th>
+                  <th>W</th>
+                  <th>D</th>
+                  <th>L</th>
+                  <th>GF</th>
+                  <th>GA</th>
+                  <th>GD</th>
+                  <th>Pts</th>
+                </tr>
+              </thead>
+              <tbody>
+                {season.standings.map((row, index) => {
+                  const gd = row.scoreFor - row.scoreAgainst;
+                  return (
+                    <tr key={row.participantId}>
+                      <td>{index + 1}</td>
+                      <td>{row.name}</td>
+                      <td>{row.played}</td>
+                      <td>{row.won}</td>
+                      <td>{row.drawn}</td>
+                      <td>{row.lost}</td>
+                      <td>{row.scoreFor}</td>
+                      <td>{row.scoreAgainst}</td>
+                      <td>{gd}</td>
+                      <td>{row.points}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </>
+        ) : null}
+
+        {season && tab === "lineup" ? (
+          <>
+            <div className="field club-picker">
+              <label htmlFor="club">Club</label>
+              <select
+                id="club"
+                value={selectedClubId ?? ""}
+                onChange={(event) => {
+                  setSelectedClubId(event.target.value);
+                  const club = season.clubs.find((entry) => entry.id === event.target.value);
+                  setStrategyDraft(club?.strategyId ?? "balanced");
+                }}
+              >
+                {season.clubs.map((club) => (
+                  <option key={club.id} value={club.id}>
+                    {club.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {selectedClub ? (
+              <div className="lineup-grid">
+                {selectedClub.lineup.map((player) => (
+                  <div className="lineup-row" key={`${player.athleteId}-${player.position}`}>
+                    <span className="pos">{player.position}</span>
+                    <span>{player.name}</span>
+                    <span className="muted">CA {player.currentAbility}</span>
+                    <span className="muted">form {player.form.toFixed(2)}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </>
+        ) : null}
+
+        {season && tab === "tactics" ? (
+          <div className="tactics-card">
+            <p className="status">
+              Level 1 uses a strategy label only. Mentality modifiers arrive in Level 2.
+            </p>
+            <div className="field">
+              <label htmlFor="strategy">Default strategy</label>
+              <select
+                id="strategy"
+                value={strategyDraft}
+                onChange={(event) => setStrategyDraft(event.target.value)}
+              >
+                {STRATEGY_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="muted">
+              Selected club: {selectedClub?.name ?? "—"} · stored strategy draft: {strategyDraft}
+            </p>
+          </div>
+        ) : null}
+
+        {season && tab === "results" ? (
+          <>
+            <p className="status">Final round ({latestRound})</p>
+            <div className="results-list">
+              {latestFixtures.map((fixture) => (
+                <div className="result-row" key={fixture.id}>
+                  <span className="muted">R{fixture.round}</span>
+                  <span>{fixture.homeName}</span>
+                  <strong>
+                    {fixture.homeScore ?? "-"}–{fixture.awayScore ?? "-"}
+                  </strong>
+                  <span>{fixture.awayName}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : null}
+      </section>
+    </div>
+  );
+}

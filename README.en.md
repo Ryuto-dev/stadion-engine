@@ -42,6 +42,8 @@ pnpm sim --sport football --seed 42 --teams 10 --seasons 20
 ## Structure
 
 ```text
+apps/
+  desktop/         # Tauri 2 + React (table, line-up, tactics, results)
 packages/
   kernel/          # RNG, calendar, competitions, progression, finances (agnostic)
   sports/
@@ -51,6 +53,13 @@ packages/
   i18n/            # i18next + locales (en, pt) for presentation layers
   cli/             # terminal runner and calibration reports
 docs/              # architecture, math models, ADRs
+```
+
+Desktop (browser UI or Tauri shell):
+
+```bash
+pnpm desktop:dev          # Vite at http://localhost:1420
+pnpm desktop:tauri dev    # native window (needs Rust + WebKitGTK on Linux)
 ```
 
 npm packages (pnpm workspaces) are planned under the `@stadion-engine/*` scope (e.g. `@stadion-engine/kernel`, `@stadion-engine/football`).

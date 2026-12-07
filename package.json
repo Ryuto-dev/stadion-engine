@@ -12,6 +12,9 @@
     "test": "vitest run",
     "sim": "tsx packages/cli/src/index.ts",
     "calibrate:football": "pnpm --filter @stadion-engine/football exec tsx src/calibrate-cli.ts",
+    "desktop:dev": "pnpm --filter @stadion-engine/desktop dev",
+    "desktop:build": "pnpm --filter @stadion-engine/desktop build",
+    "desktop:tauri": "pnpm --filter @stadion-engine/desktop tauri",
     "prepare": "husky",
     "commitlint": "commitlint --edit"
   },
