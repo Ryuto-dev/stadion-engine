@@ -4,20 +4,30 @@ import enCommon from "./locales/en/common.json" with { type: "json" };
 import ptCommon from "./locales/pt/common.json" with { type: "json" };
 
 export const defaultLocale = "en" as const;
+/** Internal locale codes. `pt` is Brazilian Portuguese (pt-BR). */
 export const supportedLocales = ["en", "pt"] as const;
 export type SupportedLocale = (typeof supportedLocales)[number];
+
+export const localeDisplayNames: Record<SupportedLocale, string> = {
+  en: "English",
+  pt: "Português (Brasil)",
+};
 
 export type { I18nInstance, TFunction };
 
 export interface CreateI18nOptions {
-  /** BCP 47 language tag. Falls back to `en` when unsupported. */
+  /** BCP 47 language tag (`en`, `pt`, `pt-BR`, …). Falls back to `en` when unsupported. */
   locale?: string;
 }
 
-function resolveLocale(locale: string | undefined): SupportedLocale {
-  if (locale && (supportedLocales as readonly string[]).includes(locale)) {
-    return locale as SupportedLocale;
-  }
+/**
+ * Normalize tags like `pt-BR`, `pt_BR`, `pt-br` → `pt`, `en-US` → `en`.
+ */
+export function resolveLocale(locale: string | undefined): SupportedLocale {
+  if (!locale) return defaultLocale;
+  const normalized = locale.trim().replaceAll("_", "-").toLowerCase();
+  if (normalized === "pt" || normalized.startsWith("pt-")) return "pt";
+  if (normalized === "en" || normalized.startsWith("en-")) return "en";
   return defaultLocale;
 }
 
@@ -45,6 +55,22 @@ export async function createI18n(options: CreateI18nOptions = {}): Promise<I18nI
   return instance;
 }
 
-export function isSupportedLocale(locale: string): locale is SupportedLocale {
-  return (supportedLocales as readonly string[]).includes(locale);
+export function isSupportedLocale(locale: string): boolean {
+  if (!locale.trim()) return false;
+  const normalized = locale.trim().replaceAll("_", "-").toLowerCase();
+  return (
+    normalized === "en" ||
+    normalized.startsWith("en-") ||
+    normalized === "pt" ||
+    normalized.startsWith("pt-")
+  );
+}
+
+export async function changeI18nLocale(
+  instance: I18nInstance,
+  locale: string,
+): Promise<SupportedLocale> {
+  const lng = resolveLocale(locale);
+  await instance.changeLanguage(lng);
+  return lng;
 }
