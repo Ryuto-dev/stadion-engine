@@ -58,6 +58,9 @@ importers:
       "@stadion-engine/football":
         specifier: workspace:*
         version: link:../../packages/sports/football
+      "@stadion-engine/i18n":
+        specifier: workspace:*
+        version: link:../../packages/i18n
       "@stadion-engine/kernel":
         specifier: workspace:*
         version: link:../../packages/kernel

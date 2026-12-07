@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { tacticsFromStrategyId } from "@stadion-engine/football";
+import { useLocale } from "../i18n/LocaleProvider";
+import { formatMoney, type ClubSubId } from "../state/types";
+import type { ClubView, SeasonView } from "../worker/messages";
+
+interface ClubScreenProps {
+  season: SeasonView;
+  focusedClub: ClubView | null;
+  focusedClubId: string | null;
+  onFocusClub: (id: string) => void;
+  sub: ClubSubId;
+  onSub: (id: ClubSubId) => void;
+  strategyId: string;
+}
+
+const SUB_KEYS: { id: ClubSubId; key: string }[] = [
+  { id: "squad", key: "desktop.club.squad" },
+  { id: "tactics", key: "desktop.club.tactics" },
+  { id: "finances", key: "desktop.club.finances" },
+];
+
+export function ClubScreen({
+  season,
+  focusedClub,
+  focusedClubId,
+  onFocusClub,
+  sub,
+  onSub,
+  strategyId,
+}: ClubScreenProps) {
+  const { t, locale } = useLocale();
+  const tactics = tacticsFromStrategyId(strategyId);
+  const standing = focusedClub
+    ? season.standings.find((row) => row.participantId === focusedClub.id)
+    : undefined;
+
+  return (
+    <div className="screen club-screen">
+      <div className="screen-head-row">
+        <h2 className="screen-title">{t("desktop.club.title")}</h2>
+        <div className="field club-picker">
+          <label htmlFor="club-focus">{t("desktop.club.club")}</label>
+          <select
+            id="club-focus"
+            value={focusedClubId ?? ""}
+            onChange={(event) => onFocusClub(event.target.value)}
+          >
+            {season.clubs.map((club) => (
+              <option key={club.id} value={club.id}>
+                {club.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="sub-nav" role="tablist" aria-label="Club views">
+        {SUB_KEYS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="tab"
+            role="tab"
+            aria-selected={sub === item.id}
+            onClick={() => onSub(item.id)}
+          >
+            {t(item.key)}
+          </button>
+        ))}
+      </div>
+
+      {!focusedClub ? (
+        <p className="empty">{t("desktop.club.selectClub")}</p>
+      ) : (
+        <div className="view-body" key={sub}>
+          {sub === "squad" ? (
+            <div className="lineup-grid">
+              {focusedClub.lineup.map((player) => (
+                <div className="lineup-row" key={`${player.athleteId}-${player.position}`}>
+                  <span className="pos">{player.position}</span>
+                  <span>{player.name}</span>
+                  <span className="muted">CA {player.currentAbility}</span>
+                  <span className="muted">form {player.form.toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {sub === "tactics" ? (
+            <div className="tactics-card">
+              <p className="status">{t("desktop.club.tacticsReadonly")}</p>
+              <div className="tactics-meters">
+                {(
+                  [
+                    ["desktop.tactics.mentality", tactics.mentality],
+                    ["desktop.tactics.pressing", tactics.pressing],
+                    ["desktop.tactics.defensiveLine", tactics.defensiveLine],
+                    ["desktop.tactics.width", tactics.width],
+                  ] as const
+                ).map(([labelKey, value]) => (
+                  <div className="tactic-meter" key={labelKey}>
+                    <div className="tactic-meter-label">
+                      <span>{t(labelKey)}</span>
+                      <span>{value}</span>
+                    </div>
+                    <div className="tactic-meter-track" aria-hidden="true">
+                      <div className="tactic-meter-fill" style={{ width: `${value}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="muted">{t("desktop.club.activePreset", { id: strategyId })}</p>
+            </div>
+          ) : null}
+
+          {sub === "finances" ? (
+            <>
+              <div className="finance-strip" aria-label="Club finances">
+                <div>
+                  <span className="muted">{t("desktop.club.balance")}</span>
+                  <strong className="finance-value">
+                    {formatMoney(focusedClub.balance, locale)}
+                  </strong>
+                </div>
+                <div>
+                  <span className="muted">{t("desktop.club.transferBudget")}</span>
+                  <strong className="finance-value">
+                    {formatMoney(focusedClub.transferBudget, locale)}
+                  </strong>
+                </div>
+                <div>
+                  <span className="muted">{t("desktop.club.wageBudget")}</span>
+                  <strong className="finance-value">
+                    {formatMoney(focusedClub.wageBudget, locale)}
+                  </strong>
+                </div>
+              </div>
+              {standing ? (
+                <p className="meta">
+                  {t("desktop.club.financeMeta", {
+                    points: standing.points,
+                    gd: standing.scoreFor - standing.scoreAgainst,
+                    reputation: focusedClub.reputation,
+                  })}
+                </p>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
