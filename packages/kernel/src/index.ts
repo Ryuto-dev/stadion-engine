@@ -30,3 +30,16 @@ export type {
   SportGenerators,
   SportPack,
 } from "./sport-pack.js";
+export {
+  generateRoundRobinFixtures,
+  groupFixturesByRound,
+  type RoundRobinOptions,
+} from "./calendar.js";
+export {
+  applyFixtureResult,
+  createEmptyStandings,
+  scoreDifference,
+  sortStandings,
+  type SortStandingsOptions,
+  type StandingRow,
+} from "./table.js";

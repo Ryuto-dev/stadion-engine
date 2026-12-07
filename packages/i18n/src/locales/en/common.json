@@ -1,9 +1,13 @@
 {
   "cli": {
     "banner": "stadion-engine cli — pre-alpha",
-    "help": "Run with --help for usage information."
+    "help": "Run with --help for usage information.",
+    "usage": "Usage: pnpm sim --sport football --seed 42 [--teams 20] [--seasons 1]",
+    "seasonHeader": "Football league table (seed={{seed}}, teams={{teams}})",
+    "multiSeasonHeader": "Final table after {{seasons}} seasons (seed={{seed}}, {{ms}}ms)"
   },
   "errors": {
-    "unsupportedLocale": "Unsupported locale: {{locale}}"
+    "unsupportedLocale": "Unsupported locale: {{locale}}",
+    "unsupportedSport": "Unsupported sport: {{sport}}"
   }
 }

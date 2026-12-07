@@ -32,6 +32,8 @@ export interface Athlete<TAttributes = Record<string, number>> {
   form: number;
   /** Accumulated fatigue; exact semantics belong to the sport pack. */
   fatigue: number;
+  /** Days remaining until the athlete is available again. */
+  injuryDaysRemaining: number;
 }
 
 /** Participant finances. Units are abstract integers. */

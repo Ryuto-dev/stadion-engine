@@ -27,6 +27,7 @@ describe("agnostic kernel types", () => {
       },
       form: 1,
       fatigue: 0,
+      injuryDaysRemaining: 0,
     };
 
     const participant: Participant = {

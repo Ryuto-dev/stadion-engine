@@ -12,13 +12,13 @@ export function createFootballSportPack(
 ): SportPack<FootballMatchSheet, FootballMatchResult, FootballAttributes> {
   return {
     id: "football",
-    version: "0.1.0",
+    version: "0.2.0",
     matchEngine: createFootballLevel1Engine(params),
     competitionRules: {
       points: { win: 3, draw: 1, loss: 0 },
       tieBreakers: ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"],
     },
     athleteModel: createFootballAthleteModel(),
-    generators: { id: "football-generators" },
+    generators: { id: "football-universe-v1" },
   };
 }

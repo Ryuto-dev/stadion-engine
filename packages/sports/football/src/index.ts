@@ -16,8 +16,32 @@ export {
   type CalibrationReport,
 } from "./calibrate.js";
 export { FOOTBALL_EVENT_KINDS, type FootballEventKind, type FootballMatchEvent } from "./events.js";
+export {
+  generateAthlete,
+  generateClub,
+  generateFootballUniverse,
+  type FootballUniverse,
+} from "./generate.js";
 export { createFootballLevel1Engine, type FootballMatchResult } from "./match-engine.js";
+export { generateClubName, generatePersonName } from "./names.js";
 export { samplePoisson } from "./poisson.js";
+export {
+  applyMatchFatigue,
+  athleteAge,
+  developAthlete,
+  isAvailable,
+  PEAK_AGE,
+  recoverBetweenMatchdays,
+} from "./progression.js";
+export {
+  formatStandingsTable,
+  runFootballSeason,
+  runFootballSeasons,
+  simulateFootballSeason,
+  type MultiSeasonReport,
+  type RunSeasonOptions,
+  type SeasonResult,
+} from "./season.js";
 export { type FootballLineupPlayer, type FootballMatchSheet } from "./sheet.js";
 export { createFootballSportPack } from "./sport-pack.js";
 export {

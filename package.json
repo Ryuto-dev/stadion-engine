@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
-    "sim": "pnpm --filter @stadion-engine/cli exec tsx src/index.ts",
+    "sim": "tsx packages/cli/src/index.ts",
     "calibrate:football": "pnpm --filter @stadion-engine/football exec tsx src/calibrate-cli.ts",
     "prepare": "husky",
     "commitlint": "commitlint --edit"

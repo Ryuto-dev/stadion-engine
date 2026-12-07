@@ -35,6 +35,8 @@ git clone <url-do-repo>
 cd stadion-engine
 pnpm install
 pnpm sim --sport football --seed 42 --teams 20
+# tabela após N temporadas:
+pnpm sim --sport football --seed 42 --teams 10 --seasons 20
 ```
 
 ## Estrutura

@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import {
+  applyFixtureResult,
+  createEmptyStandings,
+  createRng,
+  generateRoundRobinFixtures,
+  groupFixturesByRound,
+  sortStandings,
+  type Fixture,
+  type StandingRow,
+} from "@stadion-engine/kernel";
+import { generateFootballUniverse, type FootballUniverse } from "./generate.js";
+import { selectStartingEleven } from "./lineup.js";
+import { applyMatchFatigue, developAthlete, recoverBetweenMatchdays } from "./progression.js";
+import { createFootballSportPack } from "./sport-pack.js";
+
+export interface SeasonResult {
+  universe: FootballUniverse;
+  fixtures: Fixture[];
+  standings: StandingRow[];
+  averageCurrentAbility: number;
+}
+
+export interface RunSeasonOptions {
+  seed: number;
+  teams?: number;
+  seasonYear?: number;
+}
+
+function averageCa(universe: FootballUniverse): number {
+  const athletes = Object.values(universe.athletes);
+  if (athletes.length === 0) return 0;
+  return athletes.reduce((sum, athlete) => sum + athlete.currentAbility, 0) / athletes.length;
+}
+
+function hashString(value: string): number {
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+/** Simulates one league season on an existing universe and ages the squad afterward. */
+export function simulateFootballSeason(universe: FootballUniverse, seed: number): SeasonResult {
+  const pack = createFootballSportPack();
+  const fixtures = generateRoundRobinFixtures({
+    competitionId: universe.competition.id,
+    participantIds: universe.competition.participantIds,
+    legs: 2,
+  });
+
+  const standings = createEmptyStandings(universe.competition.participantIds);
+  const byRound = groupFixturesByRound(fixtures);
+  const rounds = [...byRound.keys()].sort((a, b) => a - b);
+  const seasonRng = createRng(seed);
+
+  for (const round of rounds) {
+    const roundFixtures = byRound.get(round) ?? [];
+
+    for (const fixture of roundFixtures) {
+      const homeId = fixture.participantIds[0];
+      const awayId = fixture.participantIds[1];
+      if (!homeId || !awayId) continue;
+
+      const home = universe.participants.find((p) => p.id === homeId);
+      const away = universe.participants.find((p) => p.id === awayId);
+      if (!home || !away) continue;
+
+      const sheet = {
+        home: selectStartingEleven(home, universe.athletes),
+        away: selectStartingEleven(away, universe.athletes),
+      };
+
+      const matchRng = createRng((seed ^ hashString(fixture.id) ^ (round * 7919)) >>> 0);
+      const result = pack.matchEngine.simulate({ participants: [homeId, awayId], sheet }, matchRng);
+
+      const outcome = {
+        scores: result.scores,
+        ...(result.winner === undefined ? {} : { winner: result.winner }),
+      };
+      fixture.result = outcome;
+      applyFixtureResult(standings, fixture, outcome, pack.competitionRules.points);
+
+      const homeStarters = new Set(sheet.home.map((p) => p.athleteId));
+      const awayStarters = new Set(sheet.away.map((p) => p.athleteId));
+
+      for (const athleteId of home.squad) {
+        const athlete = universe.athletes[athleteId];
+        if (!athlete) continue;
+        universe.athletes[athleteId] = applyMatchFatigue(
+          athlete,
+          homeStarters.has(athlete.id),
+          matchRng,
+        );
+      }
+      for (const athleteId of away.squad) {
+        const athlete = universe.athletes[athleteId];
+        if (!athlete) continue;
+        universe.athletes[athleteId] = applyMatchFatigue(
+          athlete,
+          awayStarters.has(athlete.id),
+          matchRng,
+        );
+      }
+    }
+
+    for (const athleteId of Object.keys(universe.athletes)) {
+      const athlete = universe.athletes[athleteId];
+      if (!athlete) continue;
+      universe.athletes[athleteId] = recoverBetweenMatchdays(athlete);
+    }
+  }
+
+  const sorted = sortStandings({
+    standings,
+    tieBreakers: pack.competitionRules.tieBreakers,
+    points: pack.competitionRules.points,
+    fixtures,
+  });
+
+  // Soft reputation drift so table success reshapes future strength.
+  const midpoint = (sorted.length - 1) / 2;
+  for (let index = 0; index < sorted.length; index += 1) {
+    const row = sorted[index];
+    if (!row) continue;
+    const participant = universe.participants.find((entry) => entry.id === row.participantId);
+    if (!participant) continue;
+    const delta = Math.round((midpoint - index) * 35);
+    participant.reputation = Math.min(10_000, Math.max(1_000, participant.reputation + delta));
+  }
+
+  const nextYear = universe.seasonYear + 1;
+  for (const athleteId of Object.keys(universe.athletes)) {
+    const athlete = universe.athletes[athleteId];
+    if (!athlete) continue;
+    universe.athletes[athleteId] = developAthlete(athlete, nextYear, seasonRng);
+  }
+  universe.seasonYear = nextYear;
+
+  return {
+    universe,
+    fixtures,
+    standings: sorted,
+    averageCurrentAbility: averageCa(universe),
+  };
+}
+
+export function runFootballSeason(options: RunSeasonOptions): SeasonResult {
+  const teams = options.teams ?? 20;
+  const seasonYear = options.seasonYear ?? 2026;
+  const rng = createRng(options.seed);
+  const universe = generateFootballUniverse(rng, { teamCount: teams, seasonYear });
+  return simulateFootballSeason(universe, (options.seed + 17) >>> 0);
+}
+
+export interface MultiSeasonReport {
+  seasons: number;
+  finalStandings: StandingRow[];
+  averageCurrentAbilitySeries: number[];
+  championIds: string[];
+  elapsedMs: number;
+  nameById: Record<string, string>;
+}
+
+/** Runs consecutive seasons on one universe (aging carries over). */
+export function runFootballSeasons(options: {
+  seed: number;
+  teams?: number;
+  seasons: number;
+  seasonYear?: number;
+}): MultiSeasonReport {
+  const started = Date.now();
+  const teams = options.teams ?? 20;
+  const seasonYear = options.seasonYear ?? 2026;
+  const rng = createRng(options.seed);
+  const universe = generateFootballUniverse(rng, { teamCount: teams, seasonYear });
+
+  const averageCurrentAbilitySeries: number[] = [];
+  const championIds: string[] = [];
+  let last: SeasonResult | undefined;
+
+  for (let i = 0; i < options.seasons; i += 1) {
+    last = simulateFootballSeason(universe, (options.seed + (i + 1) * 1_000_003) >>> 0);
+    averageCurrentAbilitySeries.push(last.averageCurrentAbility);
+    const champion = last.standings[0]?.participantId;
+    if (champion) championIds.push(champion);
+  }
+
+  if (!last) {
+    throw new Error("seasons must be >= 1");
+  }
+
+  const nameById: Record<string, string> = {};
+  for (const participant of universe.participants) {
+    nameById[participant.id] = participant.name;
+  }
+
+  return {
+    seasons: options.seasons,
+    finalStandings: last.standings,
+    averageCurrentAbilitySeries,
+    championIds,
+    elapsedMs: Date.now() - started,
+    nameById,
+  };
+}
+
+export function formatStandingsTable(
+  standings: readonly StandingRow[],
+  nameById: Readonly<Record<string, string>>,
+): string {
+  const header = "Pos  Club                      P   W   D   L   GF  GA  GD   Pts";
+  const lines = standings.map((row, index) => {
+    const name = (nameById[row.participantId] ?? row.participantId).padEnd(24).slice(0, 24);
+    const gd = row.scoreFor - row.scoreAgainst;
+    return [
+      String(index + 1).padStart(3),
+      name,
+      String(row.played).padStart(3),
+      String(row.won).padStart(3),
+      String(row.drawn).padStart(3),
+      String(row.lost).padStart(3),
+      String(row.scoreFor).padStart(3),
+      String(row.scoreAgainst).padStart(3),
+      String(gd).padStart(4),
+      String(row.points).padStart(5),
+    ].join(" ");
+  });
+  return [header, ...lines].join("\n");
+}
