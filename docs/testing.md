@@ -15,3 +15,5 @@ pnpm desktop:dev
 ```
 
 Determinismo: rode o mesmo comando duas vezes com a mesma `--seed` — a tabela deve bater.
+
+Desktop: **Save** guarda no navegador (localStorage); **Export** / **Import** usam o arquivo `.stadion` (formato do motor, AES-GCM — não editar à mão).

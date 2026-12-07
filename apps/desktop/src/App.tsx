@@ -9,6 +9,7 @@ import {
 import type { SaveMeta } from "@stadion-engine/kernel";
 import { PitchView } from "./PitchView";
 import { LocalSaveGameRepository } from "./save/localRepository";
+import { decodeStadionSave, encodeStadionSave, stadionDownloadName } from "./save/stadionFile";
 import type { SeasonView, WorkerResponse } from "./worker/messages";
 import SeasonWorker from "./worker/seasonWorker?worker";
 
@@ -44,9 +45,26 @@ export function App() {
   const [selectedFixtureId, setSelectedFixtureId] = useState<string | null>(null);
   const [showLoadPanel, setShowLoadPanel] = useState(false);
   const [saves, setSaves] = useState<SaveMeta[]>([]);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
 
   function refreshSaves() {
     setSaves(saveRepoRef.current.list());
+  }
+
+  function currentSaveGame() {
+    if (!season || !savePayload) return null;
+    return createFootballSaveGame({
+      id: crypto.randomUUID(),
+      seed: season.seed,
+      label: `Season ${season.seasonYear} · seed ${season.seed}`,
+      result: {
+        universe: savePayload.universe,
+        standings: savePayload.standings,
+        fixtures: savePayload.fixtures,
+        marketEvents: savePayload.marketEvents ?? [],
+        averageCurrentAbility: 0,
+      },
+    });
   }
 
   function applyWorkerOk(data: Extract<WorkerResponse, { type: "ok" }>) {
@@ -157,26 +175,54 @@ export function App() {
   }
 
   function handleSave() {
-    if (!season || !savePayload) return;
+    const game = currentSaveGame();
+    if (!game) return;
     try {
-      const id = crypto.randomUUID();
-      const label = `Season ${season.seasonYear} · seed ${season.seed}`;
-      const game = createFootballSaveGame({
-        id,
-        seed: season.seed,
-        label,
-        result: {
-          universe: savePayload.universe,
-          standings: savePayload.standings,
-          fixtures: savePayload.fixtures,
-          marketEvents: savePayload.marketEvents ?? [],
-          averageCurrentAbility: 0,
-        },
-      });
       saveRepoRef.current.save(game);
       refreshSaves();
-      setStatus(`Saved “${label}”`);
+      setStatus(`Saved “${game.meta.label ?? game.meta.id}”`);
       setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleExport() {
+    const game = currentSaveGame();
+    if (!game) return;
+    try {
+      const bytes = await encodeStadionSave(game);
+      const blob = new Blob([Uint8Array.from(bytes)], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = stadionDownloadName(game);
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setStatus(`Exported ${anchor.download}`);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleImportFile(file: File) {
+    if (!workerRef.current || busy) return;
+    try {
+      const buffer = new Uint8Array(await file.arrayBuffer());
+      const game = await decodeStadionSave(buffer);
+      saveRepoRef.current.save(game);
+      refreshSaves();
+      setBusy(true);
+      setError(null);
+      setShowLoadPanel(false);
+      workerRef.current.postMessage({
+        type: "load",
+        seed: game.meta.seed,
+        teams: game.payload.universe.participants.length,
+        payload: game.payload,
+      });
+      setStatus(`Imported “${game.meta.label ?? game.meta.id}”`);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -257,6 +303,33 @@ export function App() {
         <button className="btn btn-secondary" type="button" onClick={openLoadPanel} disabled={busy}>
           {showLoadPanel ? "Hide saves" : "Load…"}
         </button>
+        <button
+          className="btn btn-secondary"
+          type="button"
+          onClick={() => void handleExport()}
+          disabled={busy || !season || !savePayload}
+        >
+          Export
+        </button>
+        <button
+          className="btn btn-secondary"
+          type="button"
+          onClick={() => importInputRef.current?.click()}
+          disabled={busy}
+        >
+          Import
+        </button>
+        <input
+          ref={importInputRef}
+          className="visually-hidden"
+          type="file"
+          accept=".stadion,application/octet-stream"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) void handleImportFile(file);
+          }}
+        />
       </section>
 
       {showLoadPanel ? (
