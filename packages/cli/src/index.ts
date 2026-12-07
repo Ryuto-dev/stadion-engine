@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { formatBasketballStandingsTable, runBasketballSeason } from "@stadion-engine/basketball";
+import {
+  basketballUniverseFromDataPack,
+  createBasketballSaveGame,
+  formatBasketballStandingsTable,
+  rehydrateBasketballPayload,
+  runBasketballSeason,
+  simulateBasketballSeason,
+  type BasketballSavePayload,
+} from "@stadion-engine/basketball";
 import { formatValidationIssues, loadDataPackFromDirectory } from "@stadion-engine/data";
 import {
   createFootballSaveGame,
@@ -63,36 +71,6 @@ async function main(): Promise<void> {
     return;
   }
 
-  if (args.sport === "basketball") {
-    if (args.pack || args.save || args.load || args.listSaves) {
-      console.error(i18n.t("errors.basketballCliLimited"));
-      process.exitCode = 1;
-      return;
-    }
-
-    const result = runBasketballSeason({
-      seed: args.seed,
-      teams: args.teams,
-    });
-    const nameById: Record<string, string> = {};
-    for (const participant of result.universe.participants) {
-      nameById[participant.id] = participant.name;
-    }
-    console.log(
-      i18n.t("cli.basketballSeasonHeader", {
-        seed: String(args.seed),
-        teams: String(result.universe.participants.length),
-      }),
-    );
-    console.log(formatBasketballStandingsTable(result.standings, nameById));
-    console.log(
-      i18n.t("cli.basketballOvertimeSummary", {
-        overtimeGames: String(result.overtimeGames),
-      }),
-    );
-    return;
-  }
-
   ensureDbDir(args.db);
   const repo = new SqliteSaveGameRepository(args.db);
 
@@ -104,7 +82,85 @@ async function main(): Promise<void> {
       return;
     }
     for (const meta of saves) {
-      console.log(`${meta.id}  seed=${meta.seed}  ${meta.createdAt}  ${meta.label ?? ""}`.trim());
+      console.log(
+        `${meta.id}  sport=${meta.sportId}  seed=${meta.seed}  ${meta.createdAt}  ${meta.label ?? ""}`.trim(),
+      );
+    }
+    repo.close();
+    return;
+  }
+
+  if (args.sport === "basketball") {
+    if (args.load) {
+      const loaded = repo.load<BasketballSavePayload>(args.load);
+      if (!loaded || loaded.meta.sportId !== "basketball") {
+        console.error(i18n.t("errors.saveNotFound", { id: args.load }));
+        process.exitCode = 1;
+        repo.close();
+        return;
+      }
+      const payload = rehydrateBasketballPayload(loaded.payload);
+      const nameById: Record<string, string> = {};
+      for (const participant of payload.universe.participants) {
+        nameById[participant.id] = participant.name;
+      }
+      console.log(i18n.t("cli.loadedSave", { id: loaded.meta.id }));
+      console.log(formatBasketballStandingsTable(payload.standings, nameById));
+      repo.close();
+      return;
+    }
+
+    let result;
+    if (args.pack) {
+      const loaded = loadDataPackFromDirectory(args.pack);
+      if (!loaded.ok) {
+        console.error(i18n.t("errors.packInvalid"));
+        console.error(formatValidationIssues(loaded.errors));
+        process.exitCode = 1;
+        repo.close();
+        return;
+      }
+      const universe = basketballUniverseFromDataPack(loaded.pack);
+      result = simulateBasketballSeason(universe, args.seed);
+      console.log(
+        i18n.t("cli.packSeasonHeader", {
+          pack: loaded.pack.manifest.id,
+          seed: String(args.seed),
+        }),
+      );
+    } else {
+      result = runBasketballSeason({
+        seed: args.seed,
+        teams: args.teams,
+      });
+      console.log(
+        i18n.t("cli.basketballSeasonHeader", {
+          seed: String(args.seed),
+          teams: String(result.universe.participants.length),
+        }),
+      );
+    }
+
+    const nameById: Record<string, string> = {};
+    for (const participant of result.universe.participants) {
+      nameById[participant.id] = participant.name;
+    }
+    console.log(formatBasketballStandingsTable(result.standings, nameById));
+    console.log(
+      i18n.t("cli.basketballOvertimeSummary", {
+        overtimeGames: String(result.overtimeGames),
+      }),
+    );
+
+    if (args.save) {
+      const game = createBasketballSaveGame({
+        id: args.save,
+        seed: args.seed,
+        result,
+        label: `basketball-${result.universe.participants.length}t-seed${args.seed}`,
+      });
+      repo.save(game);
+      console.log(i18n.t("cli.savedGame", { id: game.meta.id, db: args.db }));
     }
     repo.close();
     return;
@@ -112,7 +168,7 @@ async function main(): Promise<void> {
 
   if (args.load) {
     const loaded = repo.load<FootballSavePayload>(args.load);
-    if (!loaded) {
+    if (!loaded || loaded.meta.sportId !== "football") {
       console.error(i18n.t("errors.saveNotFound", { id: args.load }));
       process.exitCode = 1;
       repo.close();

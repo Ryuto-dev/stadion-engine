@@ -71,6 +71,7 @@ export function applyMatchFatigue(
   athlete: Athlete<FootballAttributes>,
   played: boolean,
   rng: Rng,
+  options: { pressing?: number } = {},
 ): Athlete<FootballAttributes> {
   if (!played) {
     return {
@@ -79,12 +80,15 @@ export function applyMatchFatigue(
     };
   }
 
-  const gain = 8 + rng.next() * 10;
+  // High pressing (0–100) adds modest extra fatigue for starters.
+  const press = Math.max(0, Math.min(100, options.pressing ?? 50));
+  const pressExtra = ((press - 50) / 50) * 4;
+  const gain = 8 + rng.next() * 10 + pressExtra;
   const fatigue = clamp(athlete.fatigue + gain, 0, 100);
   let injuryDaysRemaining = athlete.injuryDaysRemaining;
 
   // Higher fatigue => higher injury chance; capped so seasons stay playable.
-  const injuryChance = 0.02 + fatigue / 500;
+  const injuryChance = 0.02 + fatigue / 500 + Math.max(0, pressExtra) / 200;
   if (rng.next() < injuryChance) {
     injuryDaysRemaining = Math.max(injuryDaysRemaining, 7 + Math.floor(rng.next() * 21));
   }

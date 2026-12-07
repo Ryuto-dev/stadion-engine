@@ -2,14 +2,14 @@
 
 > [Português](README.md) | **English**
 
-Open-source **sports management simulation** engine: deterministic, headless, and extensible via _sport packs_. Football is the first sport.
+Open-source **sports management simulation** engine: deterministic, headless, and extensible via _sport packs_. Football is the first sport; basketball validates the abstraction.
 
-> **Status:** pre-alpha. Not playable yet. See the [ROADMAP](ROADMAP.en.md).
+> **Status:** pre-alpha. Not a full playable product yet. Engine **Milestones 0–7** (kernel, football L1–L3, season, saves, Tauri UI, market, Data Packs, basketball) are already in the tree — see the [ROADMAP](ROADMAP.en.md).
 
 ## What it is
 
 - A sport-agnostic **kernel** (seeded RNG, calendar, competitions, progression, finances, transfer market).
-- **Sport packs**: sport-specific modules (match, attributes, tactics, positions). The first is `football`.
+- **Sport packs**: sport-specific modules (match, attributes, tactics, positions). Includes `football` and `basketball`.
 - A procedural **fictional universe** (clubs, athletes, and competitions generated from a _seed_).
 - An open **Data Pack** format so the community can create and share databases.
 
@@ -28,41 +28,61 @@ Open-source **sports management simulation** engine: deterministic, headless, an
 5. **Data-driven calibration:** every model change is validated by batch simulation.
 6. **Clean-room:** code written from scratch, with no reverse engineering of third-party software.
 
-## Getting started (Milestone 1 goal)
+## Getting started
 
 ```bash
 git clone <repo-url>
-cd stadion-engine
+cd "Stadion Engine"   # or your clone folder name
 pnpm install
+
+# Football
 pnpm sim --sport football --seed 42 --teams 20
-# table after N seasons:
 pnpm sim --sport football --seed 42 --teams 10 --seasons 20
+pnpm sim --sport football --seed 42 --teams 8 --save demo
+pnpm sim --list-saves
+pnpm sim --load demo
+
+# Data Packs
+pnpm sim --validate-pack packages/data/fixtures/sample-fictional
+pnpm sim --sport football --pack packages/data/fixtures/sample-fictional --seed 42
+
+# Basketball
+pnpm sim --sport basketball --seed 42 --teams 10
+
+# Calibration
+pnpm calibrate:football
+pnpm calibrate:basketball
+
+# Desktop (browser)
+pnpm desktop:dev
 ```
 
 ## Structure
 
 ```text
 apps/
-  desktop/         # Tauri 2 + React (table, line-up, tactics, results)
+  desktop/              # Tauri 2 + React (table, line-up, tactics, L3 pitch)
 packages/
-  kernel/          # RNG, calendar, competitions, progression, finances (agnostic)
+  kernel/               # RNG, calendar, table, market (agnostic)
   sports/
-    football/      # match engine, attributes, tactics, positions for football
-  data/            # Data Pack schemas and validators
-  persist/         # SQLite save repository (node:sqlite)
-  i18n/            # i18next + locales (en, pt) for presentation layers
-  cli/             # terminal runner and calibration reports
-docs/              # architecture, math models, ADRs
+    football/           # L1–L3, season, market AI
+    basketball/         # SportPack proof + calibration
+  data/                 # Data Pack schemas / validators / fixtures
+  persist/              # SQLite (node:sqlite)
+  i18n/                 # i18next (en, pt)
+  cli/                  # pnpm sim
+docs/                   # architecture, models, ADRs, guides
 ```
 
-Desktop (browser UI or Tauri shell):
+Useful docs: [architecture](docs/ARCHITECTURE.en.md), [how to test](docs/testing.en.md), [Data Packs](docs/data-packs.en.md), [sport packs](docs/sport-packs.en.md), [football model](docs/football-match-model.en.md), [basketball model](docs/basketball-match-model.en.md), [open-source checklist](docs/open-source-checklist.en.md).
+
+Native desktop:
 
 ```bash
-pnpm desktop:dev          # Vite at http://localhost:1420
-pnpm desktop:tauri dev    # native window (needs Rust + WebKitGTK on Linux)
+pnpm desktop:tauri dev    # needs Rust + WebKitGTK on Linux
 ```
 
-npm packages (pnpm workspaces) are planned under the `@stadion-engine/*` scope (e.g. `@stadion-engine/kernel`, `@stadion-engine/football`).
+Packages live under the `@stadion-engine/*` scope (pnpm workspaces).
 
 ## License
 

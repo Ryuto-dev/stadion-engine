@@ -4,6 +4,8 @@
 
 Status: Marco 5 — formato inicial para criadores. O schema **ainda pode evoluir** até estabilizar.
 
+Fixtures de exemplo: `packages/data/fixtures/sample-fictional` (futebol) e `packages/data/fixtures/sample-basketball` (basquete).
+
 ## O que é
 
 Um Data Pack é um diretório (ou `.zip` extraído) com dados de clubes, atletas e competições. O motor valida o pack e, no futebol, converte para um universo jogável.

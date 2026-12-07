@@ -406,12 +406,13 @@ export function validateDataPack(pack: DataPackV1): ValidateDataPackResult {
     }
   }
 
-  if (pack.manifest.sport !== "football") {
+  const implemented = new Set(["football", "basketball"]);
+  if (!implemented.has(pack.manifest.sport)) {
     warnings.push(
       issue(
         "manifest.sport",
         "unofficial_sport",
-        `Sport "${pack.manifest.sport}" is accepted by the schema but only football is implemented`,
+        `Sport "${pack.manifest.sport}" is accepted by the schema but no sport pack is wired yet`,
       ),
     );
   }

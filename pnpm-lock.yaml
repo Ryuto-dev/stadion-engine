@@ -120,9 +120,15 @@ importers:
 
   packages/sports/basketball:
     dependencies:
+      "@stadion-engine/data":
+        specifier: workspace:*
+        version: link:../../data
       "@stadion-engine/kernel":
         specifier: workspace:*
         version: link:../../kernel
+      "@stadion-engine/persist":
+        specifier: workspace:*
+        version: link:../../persist
 
   packages/sports/football:
     dependencies:

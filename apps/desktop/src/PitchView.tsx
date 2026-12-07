@@ -6,17 +6,55 @@ import {
   PITCH_LENGTH,
   PITCH_WIDTH,
   tacticsFromStrategyId,
+  type FootballLineupPlayer,
+  type FootballPosition,
   type FootballTickMatchResult,
 } from "@stadion-engine/football";
-import { createRng, participantId } from "@stadion-engine/kernel";
+import { athleteId, createRng, participantId } from "@stadion-engine/kernel";
+import type { LineupPlayerView } from "./worker/messages";
 
 interface PitchViewProps {
   homeStrategy: string;
   awayStrategy: string;
   seed: number;
+  homeName?: string;
+  awayName?: string;
+  homeLineup?: LineupPlayerView[];
+  awayLineup?: LineupPlayerView[];
 }
 
-export function PitchView({ homeStrategy, awayStrategy, seed }: PitchViewProps) {
+function toEngineLineup(
+  view: LineupPlayerView[] | undefined,
+  side: "home" | "away",
+): FootballLineupPlayer[] {
+  if (!view || view.length === 0) {
+    return createBalancedLineup(side);
+  }
+  return view.map((player) => ({
+    athleteId: athleteId(player.athleteId),
+    position: player.position as FootballPosition,
+    attributes: {
+      finishing: player.attributes.finishing ?? 10,
+      shooting: player.attributes.shooting ?? 10,
+      passing: player.attributes.passing ?? 10,
+      tackling: player.attributes.tackling ?? 10,
+      positioning: player.attributes.positioning ?? 10,
+      pace: player.attributes.pace ?? 10,
+      stamina: player.attributes.stamina ?? 10,
+    },
+    form: player.form,
+  }));
+}
+
+export function PitchView({
+  homeStrategy,
+  awayStrategy,
+  seed,
+  homeName = "Home",
+  awayName = "Away",
+  homeLineup,
+  awayLineup,
+}: PitchViewProps) {
   const [minute, setMinute] = useState(1);
   const [playing, setPlaying] = useState(false);
 
@@ -26,15 +64,15 @@ export function PitchView({ homeStrategy, awayStrategy, seed }: PitchViewProps) 
       {
         participants: [participantId("home"), participantId("away")],
         sheet: {
-          home: createBalancedLineup("home"),
-          away: createBalancedLineup("away"),
+          home: toEngineLineup(homeLineup, "home"),
+          away: toEngineLineup(awayLineup, "away"),
           homeTactics: tacticsFromStrategyId(homeStrategy),
           awayTactics: tacticsFromStrategyId(awayStrategy),
         },
       },
       createRng(seed),
     );
-  }, [awayStrategy, homeStrategy, seed]);
+  }, [awayLineup, awayStrategy, homeLineup, homeStrategy, seed]);
 
   useEffect(() => {
     setMinute(1);
@@ -63,7 +101,7 @@ export function PitchView({ homeStrategy, awayStrategy, seed }: PitchViewProps) 
     <div className="pitch-panel">
       <div className="pitch-toolbar">
         <strong>
-          Demo L3 · {homeScore}–{awayScore} · {minute}'
+          L3 · {homeName} {homeScore}–{awayScore} {awayName} · {minute}'
         </strong>
         <button type="button" className="btn" onClick={() => setPlaying((value) => !value)}>
           {playing ? "Pause" : "Play"}

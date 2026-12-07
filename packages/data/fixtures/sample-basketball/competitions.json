@@ -1,0 +1,10 @@
+[
+  {
+    "id": "bball-sample-league",
+    "name": "Sample Basketball League",
+    "format": "roundRobin",
+    "legs": 2,
+    "teamIds": ["metro-hawks", "river-wolves", "summit-aces", "bay-comets"],
+    "tieBreakers": ["points", "scoreDifference", "scoreFor", "headToHead", "participantName"]
+  }
+]

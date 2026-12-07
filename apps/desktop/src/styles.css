@@ -304,6 +304,21 @@ select {
   border-bottom: 1px solid var(--line);
 }
 
+.result-button {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.result-button.selected {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+
 .result-row strong {
   font-variant-numeric: tabular-nums;
   color: var(--accent);

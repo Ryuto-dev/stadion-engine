@@ -7,6 +7,7 @@ export {
 } from "./io.js";
 export {
   DATA_PACK_SCHEMA_VERSION,
+  IMPLEMENTED_DATA_PACK_SPORTS,
   type DataPackAthleteRow,
   type DataPackCompetitionV1,
   type DataPackManifestV1,

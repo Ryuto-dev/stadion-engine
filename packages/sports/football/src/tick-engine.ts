@@ -114,8 +114,13 @@ export function createFootballLevel3Engine(
         }
 
         const attackDir = possession === "home" ? 1 : -1;
-        ballX = clamp(ballX + attackDir * (4 + rng.next() * 8), 4, PITCH_LENGTH - 4);
-        ballY = clamp(ballY + (rng.next() - 0.5) * 10, 4, PITCH_WIDTH - 4);
+        const tempo = 3.5 + rng.next() * 7 + homeTactics.width / 80;
+        ballX = clamp(ballX + attackDir * tempo, 4, PITCH_LENGTH - 4);
+        ballY = clamp(
+          ballY + (rng.next() - 0.5) * (8 + awayTactics.width / 40),
+          4,
+          PITCH_WIDTH - 4,
+        );
 
         const inFinalThird =
           possession === "home" ? ballX > PITCH_LENGTH * 0.66 : ballX < PITCH_LENGTH * 0.34;

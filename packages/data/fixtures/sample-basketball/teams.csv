@@ -1,0 +1,5 @@
+id,name,reputation,balance,transferBudget,wageBudget,strategyId
+metro-hawks,Metro Hawks,70,5000000,1200000,400000,balanced
+river-wolves,River Wolves,62,4200000,900000,350000,attacking
+summit-aces,Summit Aces,58,3800000,800000,320000,defensive
+bay-comets,Bay Comets,65,4500000,1000000,370000,balanced

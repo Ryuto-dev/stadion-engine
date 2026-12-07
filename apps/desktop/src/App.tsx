@@ -25,7 +25,8 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [season, setSeason] = useState<SeasonView | null>(null);
   const [selectedClubId, setSelectedClubId] = useState<string | null>(null);
-  const [strategyDraft, setStrategyDraft] = useState<string>("balanced");
+  const [strategyByClubId, setStrategyByClubId] = useState<Record<string, string>>({});
+  const [selectedFixtureId, setSelectedFixtureId] = useState<string | null>(null);
 
   useEffect(() => {
     const worker = new SeasonWorker();
@@ -39,9 +40,16 @@ export function App() {
       }
       setError(null);
       setSeason(data.season);
+      const nextStrategies: Record<string, string> = {};
+      for (const club of data.season.clubs) {
+        nextStrategies[club.id] = club.strategyId;
+      }
+      setStrategyByClubId(nextStrategies);
       const firstClub = data.season.clubs[0];
       setSelectedClubId(firstClub?.id ?? null);
-      setStrategyDraft(firstClub?.strategyId ?? "balanced");
+      const lastRound = Math.max(...data.season.fixtures.map((fixture) => fixture.round), 0);
+      const lastFixture = data.season.fixtures.find((fixture) => fixture.round === lastRound);
+      setSelectedFixtureId(lastFixture?.id ?? null);
       setTab("table");
     };
     worker.onerror = (event) => {
@@ -59,7 +67,10 @@ export function App() {
     [season, selectedClubId],
   );
 
-  const tacticsDraft = useMemo(() => tacticsFromStrategyId(strategyDraft), [strategyDraft]);
+  const selectedStrategy = selectedClubId
+    ? (strategyByClubId[selectedClubId] ?? selectedClub?.strategyId ?? "balanced")
+    : "balanced";
+  const tacticsDraft = useMemo(() => tacticsFromStrategyId(selectedStrategy), [selectedStrategy]);
 
   const latestRound = useMemo(() => {
     if (!season) return 0;
@@ -71,7 +82,24 @@ export function App() {
     return season.fixtures.filter((fixture) => fixture.round === latestRound);
   }, [season, latestRound]);
 
-  function simulate() {
+  const selectedFixture = useMemo(() => {
+    if (!season) return null;
+    return (
+      season.fixtures.find((fixture) => fixture.id === selectedFixtureId) ??
+      latestFixtures[0] ??
+      null
+    );
+  }, [latestFixtures, season, selectedFixtureId]);
+
+  const pitchClubs = useMemo(() => {
+    if (!season || !selectedFixture) return null;
+    const home = season.clubs.find((club) => club.id === selectedFixture.homeId);
+    const away = season.clubs.find((club) => club.id === selectedFixture.awayId);
+    if (!home || !away) return null;
+    return { home, away };
+  }, [season, selectedFixture]);
+
+  function simulate(overrides?: Record<string, string>) {
     if (!workerRef.current || busy) return;
     setBusy(true);
     setError(null);
@@ -79,6 +107,7 @@ export function App() {
       type: "simulate",
       seed,
       teams,
+      strategyByClubId: overrides ?? strategyByClubId,
     });
   }
 
@@ -115,7 +144,7 @@ export function App() {
             onChange={(event) => setTeams(Math.max(2, Number(event.target.value) || 2))}
           />
         </div>
-        <button className="btn" type="button" onClick={simulate} disabled={busy}>
+        <button className="btn" type="button" onClick={() => simulate()} disabled={busy}>
           {busy ? "Simulating…" : "Simulate season"}
         </button>
       </section>
@@ -193,11 +222,7 @@ export function App() {
               <select
                 id="club"
                 value={selectedClubId ?? ""}
-                onChange={(event) => {
-                  setSelectedClubId(event.target.value);
-                  const club = season.clubs.find((entry) => entry.id === event.target.value);
-                  setStrategyDraft(club?.strategyId ?? "balanced");
-                }}
+                onChange={(event) => setSelectedClubId(event.target.value)}
               >
                 {season.clubs.map((club) => (
                   <option key={club.id} value={club.id}>
@@ -224,18 +249,14 @@ export function App() {
         {season && tab === "tactics" ? (
           <div className="tactics-card">
             <p className="status">
-              Level 2 tactics: mentality, pressing, defensive line, and width (preset draft).
+              Level 2 tactics: change the preset, then apply to re-simulate the season.
             </p>
             <div className="field club-picker">
               <label htmlFor="tactics-club">Club</label>
               <select
                 id="tactics-club"
                 value={selectedClubId ?? ""}
-                onChange={(event) => {
-                  setSelectedClubId(event.target.value);
-                  const club = season.clubs.find((entry) => entry.id === event.target.value);
-                  setStrategyDraft(club?.strategyId ?? "balanced");
-                }}
+                onChange={(event) => setSelectedClubId(event.target.value)}
               >
                 {season.clubs.map((club) => (
                   <option key={club.id} value={club.id}>
@@ -248,8 +269,14 @@ export function App() {
               <label htmlFor="strategy">Strategy preset</label>
               <select
                 id="strategy"
-                value={strategyDraft}
-                onChange={(event) => setStrategyDraft(event.target.value)}
+                value={selectedStrategy}
+                onChange={(event) => {
+                  if (!selectedClubId) return;
+                  setStrategyByClubId((current) => ({
+                    ...current,
+                    [selectedClubId]: event.target.value,
+                  }));
+                }}
               >
                 {STRATEGY_OPTIONS.map((option) => (
                   <option key={option} value={option}>
@@ -278,33 +305,48 @@ export function App() {
                 </div>
               ))}
             </div>
-            <p className="muted">
-              Stored club strategy: {selectedClub?.strategyId ?? "—"} · draft preview does not
-              rewrite the simulated season yet.
-            </p>
+            <button
+              className="btn"
+              type="button"
+              disabled={busy}
+              onClick={() => simulate(strategyByClubId)}
+            >
+              {busy ? "Applying…" : "Apply tactics & re-simulate"}
+            </button>
           </div>
         ) : null}
 
         {season && tab === "results" ? (
           <>
-            <p className="status">Final round ({latestRound})</p>
+            <p className="status">Final round ({latestRound}) — pick a fixture for the L3 pitch</p>
             <div className="results-list">
               {latestFixtures.map((fixture) => (
-                <div className="result-row" key={fixture.id}>
+                <button
+                  type="button"
+                  className={`result-row result-button${selectedFixture?.id === fixture.id ? " selected" : ""}`}
+                  key={fixture.id}
+                  onClick={() => setSelectedFixtureId(fixture.id)}
+                >
                   <span className="muted">R{fixture.round}</span>
                   <span>{fixture.homeName}</span>
                   <strong>
                     {fixture.homeScore ?? "-"}–{fixture.awayScore ?? "-"}
                   </strong>
                   <span>{fixture.awayName}</span>
-                </div>
+                </button>
               ))}
             </div>
-            <PitchView
-              homeStrategy={selectedClub?.strategyId ?? "balanced"}
-              awayStrategy="defensive"
-              seed={seed + latestRound}
-            />
+            {selectedFixture && pitchClubs ? (
+              <PitchView
+                homeName={selectedFixture.homeName}
+                awayName={selectedFixture.awayName}
+                homeStrategy={strategyByClubId[pitchClubs.home.id] ?? pitchClubs.home.strategyId}
+                awayStrategy={strategyByClubId[pitchClubs.away.id] ?? pitchClubs.away.strategyId}
+                homeLineup={pitchClubs.home.lineup}
+                awayLineup={pitchClubs.away.lineup}
+                seed={seed + selectedFixture.round * 97}
+              />
+            ) : null}
           </>
         ) : null}
       </section>

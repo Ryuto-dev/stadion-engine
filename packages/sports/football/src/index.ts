@@ -10,10 +10,14 @@ export {
 } from "./attributes.js";
 export {
   calibrateLevel1,
+  calibrateLevel2,
+  calibrateLevel2AttackingVsDefensive,
   createBalancedLineup,
   formatCalibrationReport,
+  formatLevel2CalibrationReport,
   type CalibrateOptions,
   type CalibrationReport,
+  type Level2CalibrationReport,
 } from "./calibrate.js";
 export { FOOTBALL_EVENT_KINDS, type FootballEventKind, type FootballMatchEvent } from "./events.js";
 export {

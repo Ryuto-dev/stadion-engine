@@ -31,6 +31,8 @@ export interface RunSeasonOptions {
   seed: number;
   teams?: number;
   seasonYear?: number;
+  /** Optional per-club strategy overrides keyed by participant id. */
+  strategyByClubId?: Readonly<Record<string, string>>;
 }
 
 function averageCa(universe: FootballUniverse): number {
@@ -114,6 +116,7 @@ export function simulateFootballSeason(universe: FootballUniverse, seed: number)
           athlete,
           homeStarters.has(athlete.id),
           matchRng,
+          { pressing: sheet.homeTactics?.pressing },
         );
       }
       for (const athleteId of away.squad) {
@@ -123,6 +126,7 @@ export function simulateFootballSeason(universe: FootballUniverse, seed: number)
           athlete,
           awayStarters.has(athlete.id),
           matchRng,
+          { pressing: sheet.awayTactics?.pressing },
         );
       }
     }
@@ -179,6 +183,12 @@ export function runFootballSeason(options: RunSeasonOptions): SeasonResult {
   const seasonYear = options.seasonYear ?? 2026;
   const rng = createRng(options.seed);
   const universe = generateFootballUniverse(rng, { teamCount: teams, seasonYear });
+  if (options.strategyByClubId) {
+    for (const participant of universe.participants) {
+      const strategy = options.strategyByClubId[participant.id];
+      if (strategy) participant.defaultStrategyId = strategy;
+    }
+  }
   return simulateFootballSeason(universe, (options.seed + 17) >>> 0);
 }
 

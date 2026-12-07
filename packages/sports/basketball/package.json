@@ -12,6 +12,8 @@
     "test": "cd ../../.. && vitest run packages/sports/basketball/src"
   },
   "dependencies": {
-    "@stadion-engine/kernel": "workspace:*"
+    "@stadion-engine/data": "workspace:*",
+    "@stadion-engine/kernel": "workspace:*",
+    "@stadion-engine/persist": "workspace:*"
   }
 }

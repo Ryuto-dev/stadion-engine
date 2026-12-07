@@ -4,6 +4,8 @@
 
 Status: Milestone 5 — initial creator format. The schema **may still evolve** until it stabilizes.
 
+Example fixtures: `packages/data/fixtures/sample-fictional` (football) and `packages/data/fixtures/sample-basketball` (basketball).
+
 ## What it is
 
 A Data Pack is a directory (or extracted `.zip`) with clubs, athletes, and competitions. The engine validates the pack and, for football, converts it into a playable universe.

@@ -36,10 +36,11 @@ docs: clarify sport pack boundaries
 
 ## How to contribute
 
-1. Look for issues labeled `good first issue`.
+1. Look for issues labeled `good first issue` (ideas in `docs/open-source-checklist.en.md`).
 2. Fork and create a branch (`feat/...`, `fix/...`, `docs/...`).
 3. Install with `pnpm install` (pnpm only) and run: `pnpm lint && pnpm typecheck && pnpm test`.
 4. Open a PR describing **what changed and why**.
+5. Sign off every commit (`git commit -s`) for the DCO.
 
 Husky runs `lint-staged` on pre-commit and `commitlint` on commit-msg.
 

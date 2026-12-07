@@ -24,4 +24,5 @@ Adotar **basquete** (`packages/sports/basketball`) como segundo sport pack (Marc
 
 - [x] Listar candidatas e critérios (complexidade de partida, calendário, demanda)
 - [x] Usar o segundo esporte para revisar as interfaces do kernel
-- [ ] Expandir basquete (mercado, Data Packs, UI) além da prova de abstração
+- [x] Data Packs + save/load na CLI para basquete (paridade mínima)
+- [ ] Mercado AI / UI desktop de basquete (ainda futebol-first)

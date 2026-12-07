@@ -18,7 +18,6 @@
     "unsupportedLocale": "Idioma não suportado: {{locale}}",
     "unsupportedSport": "Esporte não suportado: {{sport}}",
     "saveNotFound": "Save não encontrado: {{id}}",
-    "packInvalid": "Falha na validação do Data Pack",
-    "basketballCliLimited": "A CLI de basquete ainda só simula temporada (sem --pack/--save/--load)."
+    "packInvalid": "Falha na validação do Data Pack"
   }
 }

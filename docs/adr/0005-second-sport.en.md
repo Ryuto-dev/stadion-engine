@@ -24,4 +24,5 @@ Adopt **basketball** (`packages/sports/basketball`) as the second sport pack (Mi
 
 - [x] List candidates and criteria (match complexity, calendar, demand)
 - [x] Use the second sport to review kernel interfaces
-- [ ] Expand basketball (market, Data Packs, UI) beyond the abstraction proof
+- [x] Data Packs + CLI save/load for basketball (minimum parity)
+- [ ] Basketball market AI / desktop UI (still football-first)

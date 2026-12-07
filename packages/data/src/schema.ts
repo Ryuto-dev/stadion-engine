@@ -3,7 +3,9 @@
 /** Data Pack schema version shipped with Milestone 5. */
 export const DATA_PACK_SCHEMA_VERSION = 1 as const;
 
-export type DataPackSportId = "football" | (string & {});
+export type DataPackSportId = "football" | "basketball" | (string & {});
+
+export const IMPLEMENTED_DATA_PACK_SPORTS = ["football", "basketball"] as const;
 
 export interface DataPackManifestV1 {
   schemaVersion: typeof DATA_PACK_SCHEMA_VERSION;

@@ -4,6 +4,8 @@ export interface SimulateRequest {
   type: "simulate";
   seed: number;
   teams: number;
+  /** Optional strategy overrides keyed by club id. */
+  strategyByClubId?: Record<string, string>;
 }
 
 export interface LineupPlayerView {
@@ -12,6 +14,7 @@ export interface LineupPlayerView {
   position: string;
   currentAbility: number;
   form: number;
+  attributes: Record<string, number>;
 }
 
 export interface ClubView {

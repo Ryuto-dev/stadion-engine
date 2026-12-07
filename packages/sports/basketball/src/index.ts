@@ -15,6 +15,7 @@ export {
   type CalibrateOptions,
   type CalibrationReport,
 } from "./calibrate.js";
+export { basketballUniverseFromDataPack } from "./from-datapack.js";
 export {
   generateAthlete,
   generateBasketballUniverse,
@@ -24,6 +25,12 @@ export {
 export { selectStartingFive } from "./lineup.js";
 export { createBasketballLevel1Engine, type BasketballMatchResult } from "./match-engine.js";
 export { generateClubName, generatePersonName } from "./names.js";
+export {
+  createBasketballSaveGame,
+  BASKETBALL_ENGINE_VERSION,
+  rehydrateBasketballPayload,
+  type BasketballSavePayload,
+} from "./save.js";
 export {
   formatBasketballStandingsTable,
   runBasketballSeason,

@@ -1,10 +1,18 @@
 /// <reference lib="webworker" />
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { runFootballSeason, selectStartingEleven } from "@stadion-engine/football";
-import type { WorkerRequest, WorkerResponse, SeasonView } from "./messages";
+import type { SeasonView, WorkerRequest, WorkerResponse } from "./messages";
 
-function buildSeasonView(seed: number, teams: number): SeasonView {
-  const result = runFootballSeason({ seed, teams });
+function buildSeasonView(
+  seed: number,
+  teams: number,
+  strategyByClubId?: Record<string, string>,
+): SeasonView {
+  const result = runFootballSeason({
+    seed,
+    teams,
+    ...(strategyByClubId ? { strategyByClubId } : {}),
+  });
   const nameById: Record<string, string> = {};
   for (const participant of result.universe.participants) {
     nameById[participant.id] = participant.name;
@@ -19,6 +27,7 @@ function buildSeasonView(seed: number, teams: number): SeasonView {
         position: player.position,
         currentAbility: athlete?.currentAbility ?? 0,
         form: player.form ?? 1,
+        attributes: { ...(athlete?.attributes ?? player.attributes) },
       };
     });
 
@@ -72,7 +81,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
     if (message.type !== "simulate") {
       throw new Error(`unknown worker message: ${(message as { type: string }).type}`);
     }
-    const season = buildSeasonView(message.seed, message.teams);
+    const season = buildSeasonView(message.seed, message.teams, message.strategyByClubId);
     const response: WorkerResponse = { type: "ok", season };
     self.postMessage(response);
   } catch (error) {

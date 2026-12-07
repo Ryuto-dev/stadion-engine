@@ -8,46 +8,46 @@ Estimates assume part-time solo development and are a reference, not a promise.
 
 ## Milestone 0: Foundation (week 1)
 
-- [ ] Monorepo (pnpm workspaces): `kernel`, `sports/football`, `data`, `cli`
-- [ ] Strict TypeScript, ESLint, Prettier, Vitest
-- [ ] GitHub Actions CI (lint, typecheck, tests)
-- [ ] `LICENSE` (AGPL-3.0), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`
-- [ ] Reserve names: GitHub org, npm scope `@stadion-engine`, domain
-- [ ] Seeded PRNG (`mulberry32` or PCG) in the kernel + reproducibility tests
-- [ ] Agnostic kernel types: `Participant`, `Athlete`, `Fixture`, `Competition`
-- [ ] `SportPack` and `MatchEngine` interfaces (see `ARCHITECTURE.en.md`)
+- [x] Monorepo (pnpm workspaces): `kernel`, `sports/football`, `data`, `cli`
+- [x] Strict TypeScript, ESLint, Prettier, Vitest
+- [x] GitHub Actions CI (lint, typecheck, tests)
+- [x] `LICENSE` (AGPL-3.0), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`
+- [x] Reserve names: GitHub org, npm scope `@stadion-engine`, domain
+- [x] Seeded PRNG (`mulberry32` or PCG) in the kernel + reproducibility tests
+- [x] Agnostic kernel types: `Participant`, `Athlete`, `Fixture`, `Competition`
+- [x] `SportPack` and `MatchEngine` interfaces (see `ARCHITECTURE.en.md`)
 
 ## Milestone 1: Football match engine, Level 1 (weeks 2–3)
 
-- [ ] Offensive/defensive strength derived from attributes and line-up
-- [ ] Expected goals with home adjustment, Poisson-style sampling
-- [ ] Events distributed across 90 minutes (chances, shots, goals, cards)
-- [ ] **Batch calibration** script (10k matches): average goals, home win %, scoreline distribution
-- [ ] `docs/football-match-model.md` with the formulas
+- [x] Offensive/defensive strength derived from attributes and line-up
+- [x] Expected goals with home adjustment, Poisson-style sampling
+- [x] Events distributed across 90 minutes (chances, shots, goals, cards)
+- [x] **Batch calibration** script (10k matches): average goals, home win %, scoreline distribution
+- [x] `docs/football-match-model.md` with the formulas
 
 **Done when:** ~2.6–2.8 goals/game on average, home wins ~42–46%, draws ~24–28%, without breaking determinism.
 
 ## Milestone 2: Universe and season (weeks 4–6)
 
-- [ ] Procedural generator for names, athletes (age curve, CA/PA, positions), and clubs
-- [ ] Round-robin calendar and table with tie-breakers (in the kernel)
-- [ ] Athlete development and decline, simple fatigue and injuries
-- [ ] CLI: `pnpm sim --sport football --seed 42` prints the final table
+- [x] Procedural generator for names, athletes (age curve, CA/PA, positions), and clubs
+- [x] Round-robin calendar and table with tie-breakers (in the kernel)
+- [x] Athlete development and decline, simple fatigue and injuries
+- [x] CLI: `pnpm sim --sport football --seed 42` prints the final table
 
 **Done when:** 20 seasons run in seconds with no attribute inflation or "immortal" clubs.
 
-> **Open the repository to the public when Milestone 2 is complete** (README, issues, and good first issues ready).
+> **Open the repository to the public** when README, issues, and good first issues are ready (see `docs/open-source-checklist.en.md`).
 
 ## Milestone 3: Persistence and minimal UI
 
-- [ ] SQLite saves via a repository layer
-- [ ] Simple UI (Tauri or Electron + React): table, line-up, tactics, results
-- [ ] Core runs on a Worker Thread so the UI stays responsive
+- [x] SQLite saves via a repository layer
+- [x] Simple UI (Tauri + React): table, line-up, tactics, results
+- [x] Core runs on a Worker Thread so the UI stays responsive
 
 ## Milestone 4: AI clubs, market, and finances
 
-- [ ] Contracts, budgets, transfer windows
-- [ ] Club decision AI (buy, sell, renew)
+- [x] Contracts, budgets, transfer windows
+- [x] Club decision AI (buy, sell, renew)
 
 ## Milestone 5: Data Packs v1
 
@@ -71,4 +71,4 @@ Estimates assume part-time solo development and are a reference, not a promise.
 ## Sustainability
 
 - [ ] After Milestone 2/3: GitHub Sponsors / Open Collective with spending transparency
-- [ ] Public roadmap and decisions (ADRs under `docs/adr/`)
+- [x] Public roadmap and decisions (ADRs under `docs/adr/`)

@@ -73,7 +73,14 @@ Eixos 0–100 (50 = equilibrado): `mentality`, `pressing`, `defensiveLine`, `wid
 
 Presets: `balanced`, `attacking`, `defensive`, `counter` (`tacticsFromStrategyId`).
 
-Fatores multiplicativos modestos em `atk`/`def` (`computeTacticalModifiers`) antes do Poisson. O sport pack padrão usa `football-level-2`.
+Fatores multiplicativos modestos em `atk`/`def` (`computeTacticalModifiers`) antes do Poisson. O sport pack padrão usa `football-level-2`. Pressing alto também aumenta fadiga dos titulares após a partida.
+
+Calibração:
+
+```bash
+pnpm calibrate:football      # nível 1
+pnpm calibrate:football:l2   # nível 2 (balanced + attacking-vs-defensive)
+```
 
 ## Nível 3 — ticks 2D
 

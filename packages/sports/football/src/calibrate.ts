@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { athleteId, createRng, participantId, type MatchInput } from "@stadion-engine/kernel";
 import { createDefaultFootballAttributes, type FootballPosition } from "./attributes.js";
-import { createFootballLevel1Engine } from "./match-engine.js";
+import { createFootballLevel1Engine, createFootballLevel2Engine } from "./match-engine.js";
 import type { FootballLineupPlayer, FootballMatchSheet } from "./sheet.js";
 import { DEFAULT_LEVEL1_PARAMS, type Level1Params } from "./strength.js";
+import {
+  DEFAULT_FOOTBALL_TACTICS,
+  FOOTBALL_STRATEGY_PRESETS,
+  type FootballTactics,
+} from "./tactics.js";
 
-const DEFAULT_FORMATION: FootballPosition[] = [
+const DEFAULT_SHAPE: FootballPosition[] = [
   "gk",
   "df",
   "df",
@@ -20,7 +25,7 @@ const DEFAULT_FORMATION: FootballPosition[] = [
 ];
 
 export function createBalancedLineup(prefix: string, attributeValue = 10): FootballLineupPlayer[] {
-  return DEFAULT_FORMATION.map((position, index) => ({
+  return DEFAULT_SHAPE.map((position, index) => ({
     athleteId: athleteId(`${prefix}-${index + 1}`),
     position,
     attributes: createDefaultFootballAttributes(attributeValue),
@@ -72,8 +77,6 @@ export function calibrateLevel1(options: CalibrateOptions = {}): CalibrationRepo
   let awayWins = 0;
 
   for (let i = 0; i < matches; i += 1) {
-    // Per-match child seed keeps the batch reproducible without one giant stream
-    // coupling early Poisson draws to late event noise across iterations.
     const rng = createRng((seed + i * 9973) >>> 0);
     const result = engine.simulate(input, rng);
     const homeGoals = result.scores[home] ?? 0;
@@ -107,4 +110,84 @@ export function formatCalibrationReport(report: CalibrationReport): string {
     `k=${report.params.k}`,
     `H=${report.params.homeAdvantage}`,
   ].join(" ");
+}
+
+export interface Level2CalibrationReport extends CalibrationReport {
+  engineId: "football-level-2";
+  homeTacticsLabel: string;
+  awayTacticsLabel: string;
+}
+
+/** Level-2 batch with optional tactics on each side (defaults: balanced vs balanced). */
+export function calibrateLevel2(
+  options: CalibrateOptions & {
+    homeTactics?: FootballTactics;
+    awayTactics?: FootballTactics;
+    homeTacticsLabel?: string;
+    awayTacticsLabel?: string;
+  } = {},
+): Level2CalibrationReport {
+  const matches = options.matches ?? 10_000;
+  const seed = options.seed ?? 42;
+  const params = options.params ?? DEFAULT_LEVEL1_PARAMS;
+  const engine = createFootballLevel2Engine(params);
+  const home = participantId("home");
+  const away = participantId("away");
+  const sheet: FootballMatchSheet = {
+    home: createBalancedLineup("home"),
+    away: createBalancedLineup("away", options.awayAttributeValue ?? 10),
+    homeTactics: options.homeTactics ?? DEFAULT_FOOTBALL_TACTICS,
+    awayTactics: options.awayTactics ?? DEFAULT_FOOTBALL_TACTICS,
+  };
+  const input: MatchInput<FootballMatchSheet> = {
+    participants: [home, away],
+    sheet,
+  };
+
+  let goals = 0;
+  let homeWins = 0;
+  let draws = 0;
+  let awayWins = 0;
+
+  for (let i = 0; i < matches; i += 1) {
+    const rng = createRng((seed + i * 9973) >>> 0);
+    const result = engine.simulate(input, rng);
+    goals += (result.scores[home] ?? 0) + (result.scores[away] ?? 0);
+    if (result.winner === home) homeWins += 1;
+    else if (result.winner === away) awayWins += 1;
+    else draws += 1;
+  }
+
+  return {
+    matches,
+    averageGoals: goals / matches,
+    homeWinRate: homeWins / matches,
+    drawRate: draws / matches,
+    awayWinRate: awayWins / matches,
+    params,
+    engineId: "football-level-2",
+    homeTacticsLabel: options.homeTacticsLabel ?? "balanced",
+    awayTacticsLabel: options.awayTacticsLabel ?? "balanced",
+  };
+}
+
+export function formatLevel2CalibrationReport(report: Level2CalibrationReport): string {
+  return [
+    formatCalibrationReport(report),
+    `engine=${report.engineId}`,
+    `tactics=${report.homeTacticsLabel}-vs-${report.awayTacticsLabel}`,
+  ].join(" ");
+}
+
+/** Convenience: attacking vs defensive Level-2 contrast batch. */
+export function calibrateLevel2AttackingVsDefensive(
+  options: CalibrateOptions = {},
+): Level2CalibrationReport {
+  return calibrateLevel2({
+    ...options,
+    homeTactics: FOOTBALL_STRATEGY_PRESETS.attacking,
+    awayTactics: FOOTBALL_STRATEGY_PRESETS.defensive,
+    homeTacticsLabel: "attacking",
+    awayTacticsLabel: "defensive",
+  });
 }

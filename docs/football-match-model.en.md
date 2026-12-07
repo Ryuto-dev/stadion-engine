@@ -73,7 +73,14 @@ Axes 0–100 (50 = balanced): `mentality`, `pressing`, `defensiveLine`, `width`.
 
 Presets: `balanced`, `attacking`, `defensive`, `counter` (`tacticsFromStrategyId`).
 
-Modest multiplicative factors on `atk`/`def` (`computeTacticalModifiers`) before Poisson. The default sport pack uses `football-level-2`.
+Modest multiplicative factors on `atk`/`def` (`computeTacticalModifiers`) before Poisson. The default sport pack uses `football-level-2`. High pressing also increases starter fatigue after the match.
+
+Calibration:
+
+```bash
+pnpm calibrate:football      # level 1
+pnpm calibrate:football:l2   # level 2 (balanced + attacking-vs-defensive)
+```
 
 ## Level 3 — 2D ticks
 
