@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo, useState } from "react";
+import { formatMarketEventDetail } from "@stadion-engine/football";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatMoney } from "../state/types";
 import type { ClubView, MarketEventView, SeasonView } from "../worker/messages";
@@ -105,8 +106,8 @@ export function MarketScreen({
         <ul className="market-list">
           {events.map((event, index) => (
             <li key={`${event.kind}-${event.athleteId}-${index}`} className="market-row">
-              <span className="pos">{event.kind}</span>
-              <span>{event.detail}</span>
+              <span className="pos">{t(`desktop.inbox.kind.${event.kind}`)}</span>
+              <span>{formatMarketEventDetail(event, t)}</span>
               {event.fee !== undefined ? (
                 <span className="pts">{formatMoney(event.fee, locale)}</span>
               ) : event.wage !== undefined ? (

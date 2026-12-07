@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useLocale } from "../i18n/LocaleProvider";
+import { formatFixtureDate } from "../state/types";
 import type { ClubView, FixtureView, SeasonView } from "../worker/messages";
 
 interface HomeScreenProps {
@@ -27,7 +28,7 @@ export function HomeScreen({
   onOpenMatch,
   onOpenInbox,
 }: HomeScreenProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const preview = nextFixtures.slice(0, 6);
   const standing = focusedClub
     ? season.standings.find((row) => row.participantId === focusedClub.id)
@@ -59,6 +60,9 @@ export function HomeScreen({
             <ul className="fixtures-list">
               {preview.map((fixture) => (
                 <li className="fixture-row" key={fixture.id}>
+                  <span className="muted fixture-date">
+                    {formatFixtureDate(fixture.scheduledOn, locale)}
+                  </span>
                   <span className="muted">R{fixture.round}</span>
                   <span className="fixture-home">{fixture.homeName}</span>
                   <span className="fixture-vs muted">vs</span>
@@ -107,6 +111,9 @@ export function HomeScreen({
             <ul className="results-list">
               {latestFixtures.map((fixture) => (
                 <li className="result-row" key={fixture.id}>
+                  <span className="muted fixture-date">
+                    {formatFixtureDate(fixture.scheduledOn, locale)}
+                  </span>
                   <span className="muted">R{fixture.round}</span>
                   <span>{fixture.homeName}</span>
                   <strong>

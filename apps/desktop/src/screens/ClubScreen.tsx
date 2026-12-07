@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { tacticsFromStrategyId } from "@stadion-engine/football";
+import { FOOTBALL_STRATEGY_PRESETS, tacticsFromStrategyId } from "@stadion-engine/football";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatMoney, type ClubSubId } from "../state/types";
 import type { ClubView, SeasonView } from "../worker/messages";
@@ -12,6 +12,8 @@ interface ClubScreenProps {
   sub: ClubSubId;
   onSub: (id: ClubSubId) => void;
   strategyId: string;
+  onSetTactics: (clubId: string, strategyId: string) => void;
+  busy: boolean;
 }
 
 const SUB_KEYS: { id: ClubSubId; key: string }[] = [
@@ -19,6 +21,8 @@ const SUB_KEYS: { id: ClubSubId; key: string }[] = [
   { id: "tactics", key: "desktop.club.tactics" },
   { id: "finances", key: "desktop.club.finances" },
 ];
+
+const PRESET_IDS = Object.keys(FOOTBALL_STRATEGY_PRESETS);
 
 export function ClubScreen({
   season,
@@ -28,6 +32,8 @@ export function ClubScreen({
   sub,
   onSub,
   strategyId,
+  onSetTactics,
+  busy,
 }: ClubScreenProps) {
   const { t, locale } = useLocale();
   const tactics = tacticsFromStrategyId(strategyId);
@@ -89,7 +95,24 @@ export function ClubScreen({
 
           {sub === "tactics" ? (
             <div className="tactics-card">
-              <p className="status">{t("desktop.club.tacticsReadonly")}</p>
+              <p className="status">{t("desktop.club.tacticsEditable")}</p>
+              <div className="field">
+                <label htmlFor="club-tactic-preset">{t("desktop.club.preset")}</label>
+                <select
+                  id="club-tactic-preset"
+                  value={strategyId}
+                  disabled={busy || !focusedClubId}
+                  onChange={(event) => {
+                    if (focusedClubId) onSetTactics(focusedClubId, event.target.value);
+                  }}
+                >
+                  {PRESET_IDS.map((id) => (
+                    <option key={id} value={id}>
+                      {id}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div className="tactics-meters">
                 {(
                   [

@@ -1,6 +1,8 @@
 /// <reference lib="webworker" />
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
+  advanceFootballDay,
+  advanceFootballDays,
   advanceFootballMatchday,
   advanceFootballMatchdays,
   createFootballCampaign,
@@ -10,6 +12,7 @@ import {
   footballCampaignSnapshot,
   footballSavePayloadFromCampaign,
   playFootballCampaignToEnd,
+  playFootballCampaignToEndByDay,
   rehydrateFootballPayload,
   selectStartingEleven,
   type FootballCampaign,
@@ -32,6 +35,8 @@ function toMarketEventViews(
     detail: event.detail,
     ...(event.fromId === undefined ? {} : { fromId: event.fromId }),
     ...(event.toId === undefined ? {} : { toId: event.toId }),
+    ...(event.fromName === undefined ? {} : { fromName: event.fromName }),
+    ...(event.toName === undefined ? {} : { toName: event.toName }),
     ...(event.fee === undefined ? {} : { fee: event.fee }),
     ...(event.wage === undefined ? {} : { wage: event.wage }),
   }));
@@ -103,6 +108,7 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
       awayName: nameById[awayId] ?? awayId,
       homeScore: fixture.result?.scores[homeId] ?? null,
       awayScore: fixture.result?.scores[awayId] ?? null,
+      ...(fixture.scheduledOn === undefined ? {} : { scheduledOn: fixture.scheduledOn }),
     };
   });
 
@@ -128,6 +134,9 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
     nextRound: campaign.nextRound,
     totalRounds: campaign.totalRounds,
     lastPlayedRound: lastPlayedRound(campaign.fixtures),
+    currentDate: campaign.currentDate,
+    seasonStartDate: campaign.seasonStartDate,
+    winterDate: campaign.winterDate,
     ...(activePackMeta ? { packId: activePackMeta.id, packName: activePackMeta.name } : {}),
   };
 }
@@ -189,16 +198,21 @@ function seasonViewFromEndedPayload(
       awayName: nameById[awayId] ?? awayId,
       homeScore: fixture.result?.scores[homeId] ?? null,
       awayScore: fixture.result?.scores[awayId] ?? null,
+      ...(fixture.scheduledOn === undefined ? {} : { scheduledOn: fixture.scheduledOn }),
     };
   });
 
   const totalRounds = Math.max(...hydrated.fixtures.map((fixture) => fixture.round), 0);
+  const year = hydrated.universe.seasonYear;
+  const seasonStartDate = hydrated.seasonStartDate ?? `${year}-08-10`;
+  const currentDate = hydrated.currentDate ?? seasonStartDate;
+  const winterDate = hydrated.winterDate ?? seasonStartDate;
 
   return {
     season: {
       seed,
       teams,
-      seasonYear: hydrated.universe.seasonYear,
+      seasonYear: year,
       standings: hydrated.standings.map((row) => ({
         participantId: row.participantId,
         name: nameById[row.participantId] ?? row.participantId,
@@ -217,6 +231,9 @@ function seasonViewFromEndedPayload(
       nextRound: totalRounds + 1,
       totalRounds,
       lastPlayedRound: lastPlayedRound(hydrated.fixtures),
+      currentDate,
+      seasonStartDate,
+      winterDate,
     },
     savePayload: {
       ...hydrated,
@@ -257,6 +274,28 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       return;
     }
 
+    if (message.type === "advanceDay") {
+      if (!activeCampaign) {
+        throw new Error("No active campaign — start or load one first");
+      }
+      advanceFootballDay(activeCampaign);
+      self.postMessage(respondCampaign(activeCampaign));
+      return;
+    }
+
+    if (message.type === "advanceDays") {
+      if (!activeCampaign) {
+        throw new Error("No active campaign — start or load one first");
+      }
+      if (message.count >= activeCampaign.totalRounds * 7 + 14) {
+        playFootballCampaignToEndByDay(activeCampaign);
+      } else {
+        advanceFootballDays(activeCampaign, message.count);
+      }
+      self.postMessage(respondCampaign(activeCampaign));
+      return;
+    }
+
     if (message.type === "advanceMatchday") {
       if (!activeCampaign) {
         throw new Error("No active campaign — start or load one first");
@@ -275,6 +314,21 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       } else {
         advanceFootballMatchdays(activeCampaign, message.count);
       }
+      self.postMessage(respondCampaign(activeCampaign));
+      return;
+    }
+
+    if (message.type === "setClubTactics") {
+      if (!activeCampaign) {
+        throw new Error("No active campaign — start or load one first");
+      }
+      const club = activeCampaign.universe.participants.find(
+        (participant) => participant.id === message.clubId,
+      );
+      if (!club) {
+        throw new Error(`Club not found: ${message.clubId}`);
+      }
+      club.defaultStrategyId = message.strategyId;
       self.postMessage(respondCampaign(activeCampaign));
       return;
     }

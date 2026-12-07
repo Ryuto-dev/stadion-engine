@@ -25,6 +25,12 @@
     "pt": "Portuguese (Brazil)",
     "label": "Language"
   },
+  "market": {
+    "renewal": "{{club}} renewed {{athlete}}",
+    "listed": "{{club}} listed {{athlete}}",
+    "transfer": "{{buyer}} signed {{athlete}} from {{seller}} for {{fee}}",
+    "empty": "(no market activity)"
+  },
   "desktop": {
     "brand": "Stadion Engine",
     "lobbyTagline": "Watch the league unfold — or resume a saved campaign.",
@@ -48,12 +54,14 @@
     "delete": "Delete",
     "lobby": "Lobby",
     "working": "Working…",
-    "continue": "Continue",
+    "continue": "Continue day",
     "playToEnd": "Play to end",
     "save": "Save",
     "export": "Export",
     "focusClub": "Focus club",
-    "seasonMeta": "Season {{year}} · Round {{played}} / {{total}} · {{phase}}{{pack}}",
+    "seasonMeta": "Season {{year}} · {{date}} · Round {{played}} / {{total}} · {{phase}}{{pack}}",
+    "todayFixtures": "Fixtures today · {{date}}",
+    "upcomingFixtures": "Upcoming · from {{date}}",
     "tactics": {
       "mentality": "Mentality",
       "pressing": "Pressing",
@@ -105,6 +113,8 @@
       "finances": "Finances",
       "selectClub": "Select a club.",
       "tacticsReadonly": "Read-only observer view — tactics apply at campaign start only.",
+      "tacticsEditable": "Preset applies to this club’s upcoming matches.",
+      "preset": "Tactic preset",
       "activePreset": "Active preset: {{id}}",
       "balance": "Balance",
       "transferBudget": "Transfer budget",
@@ -134,7 +144,29 @@
     "inbox": {
       "title": "Inbox",
       "meta": "News derived from the campaign · session read marks only",
-      "empty": "No news yet."
+      "empty": "No news yet.",
+      "ariaList": "Inbox",
+      "kind": {
+        "round": "Matchday",
+        "transfer": "Transfer",
+        "renewal": "Renewal",
+        "listed": "Listed",
+        "season": "Season",
+        "window": "Window"
+      },
+      "seasonStartTitlePack": "{{packName}} campaign underway",
+      "seasonStartTitleYear": "Season {{year}} underway",
+      "seasonStartBody": "{{teams}} clubs · seed {{seed}} · observer mode",
+      "windowTitle": "Summer transfer window activity",
+      "windowBody": "{{count}} early market moves recorded before kickoff.",
+      "marketTitle": "{{kind}}: {{athleteName}}",
+      "roundTitle": "Matchday {{round}} complete",
+      "roundScore": "{{home}} {{homeScore}}–{{awayScore}} {{away}}",
+      "roundScoreSep": " · ",
+      "roundBodyFallback": "{{count}} fixtures played.",
+      "seasonEndTitle": "Season finished",
+      "seasonEndChampions": "Champions: {{name}} ({{points}} pts). Aging and budgets applied.",
+      "seasonEndBody": "End-of-season processing complete."
     },
     "status": {
       "dataPackReady": "Data pack ready: {{name}} ({{teams}} clubs)",

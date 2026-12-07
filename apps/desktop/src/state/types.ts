@@ -28,6 +28,17 @@ export function formatMoney(value: number, locale = "en"): string {
   return value.toLocaleString(tag);
 }
 
+/** Format an ISO fixture date for the UI (`YYYY-MM-DD` → localized short date). */
+export function formatFixtureDate(iso: string | undefined, locale = "en"): string {
+  if (!iso) return "—";
+  const tag = locale === "pt" ? "pt-BR" : "en-US";
+  return new Date(`${iso}T12:00:00.000Z`).toLocaleDateString(tag, {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 /** Interpolation values for `desktop.seasonMeta`. */
 export function seasonMetaParams(season: SeasonView): {
   year: number;
@@ -35,6 +46,7 @@ export function seasonMetaParams(season: SeasonView): {
   total: number;
   phase: string;
   pack: string;
+  date: string;
 } {
   const played = season.phase === "ended" ? season.totalRounds : season.lastPlayedRound;
   return {
@@ -43,13 +55,14 @@ export function seasonMetaParams(season: SeasonView): {
     total: season.totalRounds,
     phase: season.phase,
     pack: season.packName ? ` · ${season.packName}` : "",
+    date: season.currentDate,
   };
 }
 
 /** English fallback for save labels when no translator is available. */
 export function seasonMetaLabel(season: SeasonView): string {
   const p = seasonMetaParams(season);
-  return `Season ${p.year} · Round ${p.played} / ${p.total} · ${p.phase}${p.pack}`;
+  return `Season ${p.year} · ${p.date} · Round ${p.played} / ${p.total} · ${p.phase}${p.pack}`;
 }
 
 /**

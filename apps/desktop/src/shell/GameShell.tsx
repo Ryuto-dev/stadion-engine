@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo, useState } from "react";
+import { useLocale } from "../i18n/LocaleProvider";
 import { deriveInbox } from "../news/deriveInbox";
 import { ClubScreen } from "../screens/ClubScreen";
 import { HomeScreen } from "../screens/HomeScreen";
@@ -22,12 +23,13 @@ export interface GameShellProps {
   strategyByClubId: Record<string, string>;
   selectedFixtureId: string | null;
   onSelectFixture: (id: string) => void;
-  /** Temporal advance — today advanceMatchday; later process calendar day. */
+  /** Temporal advance — one calendar day. */
   onContinue: () => void;
   onPlayToEnd: () => void;
   onSave: () => void;
   onExport: () => void;
   onLobby: () => void;
+  onSetClubTactics: (clubId: string, strategyId: string) => void;
 }
 
 export function GameShell({
@@ -45,14 +47,16 @@ export function GameShell({
   onSave,
   onExport,
   onLobby,
+  onSetClubTactics,
 }: GameShellProps) {
+  const { t, locale } = useLocale();
   const [gameScreen, setGameScreen] = useState<GameScreenId>("home");
   const [leagueSub, setLeagueSub] = useState<LeagueSubId>("table");
   const [clubSub, setClubSub] = useState<ClubSubId>("squad");
 
   const canContinue = season.phase === "playing";
   const campaignEnded = season.phase === "ended";
-  const inbox = useMemo(() => deriveInbox(season), [season]);
+  const inbox = useMemo(() => deriveInbox(season, t), [season, t, locale]);
 
   const focusedClub = useMemo(
     () => season.clubs.find((club) => club.id === focusedClubId) ?? null,
@@ -71,7 +75,35 @@ export function GameShell({
 
   const nextFixtures = useMemo(() => {
     if (season.phase !== "playing") return [];
-    return season.fixtures.filter((fixture) => fixture.round === season.nextRound);
+    const today = season.fixtures.filter(
+      (fixture) =>
+        fixture.homeScore === null &&
+        (fixture.scheduledOn === season.currentDate || fixture.round === season.nextRound),
+    );
+    if (today.length > 0) return today;
+    return season.fixtures
+      .filter(
+        (fixture) =>
+          fixture.homeScore === null &&
+          fixture.scheduledOn !== undefined &&
+          fixture.scheduledOn >= season.currentDate,
+      )
+      .sort((a, b) => (a.scheduledOn ?? "").localeCompare(b.scheduledOn ?? "") || a.round - b.round)
+      .slice(0, Math.max(season.teams / 2, 1));
+  }, [season]);
+
+  /** Next few matchdays with dates — for League → Fixtures calendar view. */
+  const upcomingFixtures = useMemo(() => {
+    if (season.phase !== "playing") return [];
+    return season.fixtures
+      .filter(
+        (fixture) =>
+          fixture.homeScore === null &&
+          fixture.scheduledOn !== undefined &&
+          fixture.scheduledOn >= season.currentDate,
+      )
+      .sort((a, b) => (a.scheduledOn ?? "").localeCompare(b.scheduledOn ?? "") || a.round - b.round)
+      .slice(0, Math.max(season.teams, 6) * 2);
   }, [season]);
 
   const selectedFixture = useMemo(() => {
@@ -137,7 +169,7 @@ export function GameShell({
               season={season}
               sub={leagueSub}
               onSub={setLeagueSub}
-              nextFixtures={nextFixtures}
+              nextFixtures={upcomingFixtures}
               latestFixtures={latestFixtures}
               selectedFixture={selectedFixture}
               onSelectFixture={onSelectFixture}
@@ -157,6 +189,8 @@ export function GameShell({
               sub={clubSub}
               onSub={setClubSub}
               strategyId={strategyId}
+              onSetTactics={onSetClubTactics}
+              busy={busy}
             />
           ) : null}
 

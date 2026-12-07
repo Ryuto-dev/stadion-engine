@@ -208,7 +208,7 @@ async function main(): Promise<void> {
       }),
     );
     console.log(formatStandingsTable(result.standings, nameById));
-    console.log(formatMarketEvents(result.marketEvents));
+    console.log(formatMarketEvents(result.marketEvents, i18n.t.bind(i18n), nameById));
     repo.close();
     return;
   }
@@ -237,7 +237,7 @@ async function main(): Promise<void> {
         renewals: String(renewals),
       }),
     );
-    console.log(formatMarketEvents(result.marketEvents));
+    console.log(formatMarketEvents(result.marketEvents, i18n.t.bind(i18n), nameById));
 
     if (args.save) {
       const game = createFootballSaveGame({

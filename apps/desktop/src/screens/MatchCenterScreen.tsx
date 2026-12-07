@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useLocale } from "../i18n/LocaleProvider";
 import { PitchView } from "../PitchView";
+import { formatFixtureDate } from "../state/types";
 import type { ClubView, FixtureView, SeasonView } from "../worker/messages";
 
 interface MatchCenterScreenProps {
@@ -20,7 +21,7 @@ export function MatchCenterScreen({
   strategyByClubId,
   seed,
 }: MatchCenterScreenProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const selected =
     nextFixtures.find((fixture) => fixture.id === selectedFixtureId) ?? nextFixtures[0] ?? null;
 
@@ -41,6 +42,8 @@ export function MatchCenterScreen({
       ) : (
         <>
           <p className="meta">
+            {t("desktop.todayFixtures", { date: season.currentDate })}
+            {" · "}
             {t("desktop.match.preview", {
               round: season.nextRound,
               total: season.totalRounds,
@@ -56,6 +59,9 @@ export function MatchCenterScreen({
                     key={fixture.id}
                     onClick={() => onSelectFixture(fixture.id)}
                   >
+                    <span className="muted fixture-date">
+                      {formatFixtureDate(fixture.scheduledOn, locale)}
+                    </span>
                     <span className="muted">R{fixture.round}</span>
                     <span>{fixture.homeName}</span>
                     <strong className="muted">vs</strong>

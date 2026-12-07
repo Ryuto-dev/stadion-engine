@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { formatMarketEventDetail } from "@stadion-engine/football";
+import type { TFunction } from "@stadion-engine/i18n";
 import type { SeasonView } from "../worker/messages";
 
 export type InboxKind = "round" | "transfer" | "renewal" | "listed" | "season" | "window";
@@ -13,16 +15,19 @@ export interface InboxItem {
 }
 
 /** Build a read-only inbox from the current season snapshot (no engine changes). */
-export function deriveInbox(season: SeasonView): InboxItem[] {
+export function deriveInbox(season: SeasonView, t: TFunction): InboxItem[] {
   const items: InboxItem[] = [];
 
   items.push({
     id: "season-start",
     kind: "season",
     title: season.packName
-      ? `${season.packName} campaign underway`
-      : `Season ${season.seasonYear} underway`,
-    body: `${season.teams} clubs · seed ${season.seed} · observer mode`,
+      ? t("desktop.inbox.seasonStartTitlePack", { packName: season.packName })
+      : t("desktop.inbox.seasonStartTitleYear", { year: season.seasonYear }),
+    body: t("desktop.inbox.seasonStartBody", {
+      teams: season.teams,
+      seed: season.seed,
+    }),
     sortKey: 0,
   });
 
@@ -31,24 +36,23 @@ export function deriveInbox(season: SeasonView): InboxItem[] {
     items.push({
       id: "window-summer",
       kind: "window",
-      title: "Summer transfer window activity",
-      body: `${summerish.length} early market moves recorded before kickoff.`,
+      title: t("desktop.inbox.windowTitle"),
+      body: t("desktop.inbox.windowBody", { count: summerish.length }),
       sortKey: 1,
     });
   }
 
   for (let i = 0; i < season.marketEvents.length; i += 1) {
     const event = season.marketEvents[i]!;
+    const kindLabel = t(`desktop.inbox.kind.${event.kind}`);
     items.push({
       id: `market-${i}-${event.athleteId}`,
       kind: event.kind,
-      title:
-        event.kind === "transfer"
-          ? `Transfer: ${event.athleteName}`
-          : event.kind === "renewal"
-            ? `Renewal: ${event.athleteName}`
-            : `Listed: ${event.athleteName}`,
-      body: event.detail,
+      title: t("desktop.inbox.marketTitle", {
+        kind: kindLabel,
+        athleteName: event.athleteName,
+      }),
+      body: formatMarketEventDetail(event, t),
       sortKey: 1000 + i,
     });
   }
@@ -56,18 +60,22 @@ export function deriveInbox(season: SeasonView): InboxItem[] {
   if (season.lastPlayedRound > 0) {
     const round = season.lastPlayedRound;
     const fixtures = season.fixtures.filter((fixture) => fixture.round === round);
+    const sep = t("desktop.inbox.roundScoreSep");
     const scores = fixtures
-      .map((fixture) => {
-        const hs = fixture.homeScore ?? "-";
-        const as = fixture.awayScore ?? "-";
-        return `${fixture.homeName} ${hs}–${as} ${fixture.awayName}`;
-      })
-      .join(" · ");
+      .map((fixture) =>
+        t("desktop.inbox.roundScore", {
+          home: fixture.homeName,
+          homeScore: fixture.homeScore ?? "-",
+          awayScore: fixture.awayScore ?? "-",
+          away: fixture.awayName,
+        }),
+      )
+      .join(sep);
     items.push({
       id: `round-${round}`,
       kind: "round",
-      title: `Matchday ${round} complete`,
-      body: scores || `${fixtures.length} fixtures played.`,
+      title: t("desktop.inbox.roundTitle", { round }),
+      body: scores || t("desktop.inbox.roundBodyFallback", { count: fixtures.length }),
       sortKey: 10_000 + round,
     });
   }
@@ -77,10 +85,13 @@ export function deriveInbox(season: SeasonView): InboxItem[] {
     items.push({
       id: "season-end",
       kind: "season",
-      title: "Season finished",
+      title: t("desktop.inbox.seasonEndTitle"),
       body: champion
-        ? `Champions: ${champion.name} (${champion.points} pts). Aging and budgets applied.`
-        : "End-of-season processing complete.",
+        ? t("desktop.inbox.seasonEndChampions", {
+            name: champion.name,
+            points: champion.points,
+          })
+        : t("desktop.inbox.seasonEndBody"),
       sortKey: 50_000,
     });
   }

@@ -9,8 +9,8 @@ interface InboxScreenProps {
 }
 
 export function InboxScreen({ season }: InboxScreenProps) {
-  const { t } = useLocale();
-  const items = useMemo(() => deriveInbox(season), [season]);
+  const { t, locale } = useLocale();
+  const items = useMemo(() => deriveInbox(season, t), [season, t, locale]);
   const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -35,7 +35,7 @@ export function InboxScreen({ season }: InboxScreenProps) {
         <p className="empty">{t("desktop.inbox.empty")}</p>
       ) : (
         <div className="inbox-layout">
-          <ul className="inbox-list" aria-label="Inbox">
+          <ul className="inbox-list" aria-label={t("desktop.inbox.ariaList")}>
             {items.map((item) => {
               const unread = !readIds.has(item.id);
               return (
@@ -45,7 +45,7 @@ export function InboxScreen({ season }: InboxScreenProps) {
                     className={`inbox-row${selected?.id === item.id ? " selected" : ""}${unread ? " unread" : ""}`}
                     onClick={() => openItem(item.id)}
                   >
-                    <span className="pos">{item.kind}</span>
+                    <span className="pos">{t(`desktop.inbox.kind.${item.kind}`)}</span>
                     <span className="inbox-title">{item.title}</span>
                   </button>
                 </li>
@@ -54,7 +54,7 @@ export function InboxScreen({ season }: InboxScreenProps) {
           </ul>
           {selected ? (
             <article className="inbox-detail panel">
-              <p className="pos">{selected.kind}</p>
+              <p className="pos">{t(`desktop.inbox.kind.${selected.kind}`)}</p>
               <h3 className="inbox-detail-title">{selected.title}</h3>
               <p>{selected.body}</p>
             </article>
