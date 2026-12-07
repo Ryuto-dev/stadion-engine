@@ -2,8 +2,10 @@
   "cli": {
     "banner": "stadion-engine cli — pre-alpha",
     "help": "Run with --help for usage information.",
-    "usage": "Usage: pnpm sim --sport football --seed 42 [--teams 20] [--seasons 1] [--pack dir] [--validate-pack dir] [--save id] [--load id] [--list-saves] [--db path]",
+    "usage": "Usage: pnpm sim --sport football|basketball --seed 42 [--teams N] [--seasons 1] [--pack dir] [--validate-pack dir] [--save id] [--load id] [--list-saves] [--db path]",
     "seasonHeader": "Football league table (seed={{seed}}, teams={{teams}})",
+    "basketballSeasonHeader": "Basketball league table (seed={{seed}}, teams={{teams}})",
+    "basketballOvertimeSummary": "Overtime games: {{overtimeGames}}",
     "multiSeasonHeader": "Final table after {{seasons}} seasons (seed={{seed}}, {{ms}}ms)",
     "savedGame": "Saved game '{{id}}' to {{db}}",
     "loadedSave": "Loaded save '{{id}}'",
@@ -16,6 +18,7 @@
     "unsupportedLocale": "Unsupported locale: {{locale}}",
     "unsupportedSport": "Unsupported sport: {{sport}}",
     "saveNotFound": "Save not found: {{id}}",
-    "packInvalid": "Data Pack validation failed"
+    "packInvalid": "Data Pack validation failed",
+    "basketballCliLimited": "Basketball CLI currently supports season simulation only (no --pack/--save/--load yet)."
   }
 }

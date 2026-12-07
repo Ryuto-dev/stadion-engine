@@ -67,7 +67,7 @@ export interface MatchOutcome {
 
 New fidelity levels (Level 2, 3) are new `MatchEngine` implementations. New sports are new `SportPack`s.
 
-> The interfaces above are hypotheses. They must be **revisited in Milestone 6**, when the second sport stress-tests the design.
+> Interfaces validated in Milestone 6 with `sports/basketball`. Guide: [`sport-packs.en.md`](sport-packs.en.md). ADR: [`adr/0005-second-sport.en.md`](adr/0005-second-sport.en.md).
 
 ## Football model, Level 1 (draft)
 

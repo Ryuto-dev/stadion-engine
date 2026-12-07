@@ -51,17 +51,17 @@ Estimates assume part-time solo development and are a reference, not a promise.
 
 ## Milestone 5: Data Packs v1
 
-- [ ] Versioned schema (JSON/CSV) and validator with clear messages
-- [ ] Import/export and documentation for creators
+- [x] Versioned schema (JSON/CSV) and validator with clear messages
+- [x] Import/export and documentation for creators
 - [ ] Freeze the schema only after Milestones 2 and 3 are stable
 
 ## Milestone 6: Second sport (abstraction proof)
 
-- [ ] Pick a sport quite different from football (suggestion: basketball, for possession and high scores)
-- [ ] Implement `sports/basketball` using only the `SportPack` interface
-- [ ] Record in an ADR everything that had to change in the kernel
-- [ ] Refactor the kernel based on what the second sport revealed
-- [ ] Document the "How to create a sport pack" guide
+- [x] Pick a sport quite different from football (suggestion: basketball, for possession and high scores)
+- [x] Implement `sports/basketball` using only the `SportPack` interface
+- [x] Record in an ADR everything that had to change in the kernel
+- [x] Refactor the kernel based on what the second sport revealed
+- [x] Document the "How to create a sport pack" guide
 
 ## Milestone 7: Football tactical fidelity (optional)
 

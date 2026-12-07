@@ -67,7 +67,7 @@ export interface MatchOutcome {
 
 Novos níveis de fidelidade (Nível 2, 3) são novas implementações de `MatchEngine`. Novos esportes são novos `SportPack`.
 
-> As interfaces acima são hipóteses. Elas devem ser **revisadas no Marco 6**, quando o segundo esporte testar o desenho.
+> Interfaces validadas no Marco 6 com `sports/basketball`. Guia: [`sport-packs.md`](sport-packs.md). ADR: [`adr/0005-segundo-esporte.md`](adr/0005-segundo-esporte.md).
 
 ## Modelo do futebol, Nível 1 (rascunho)
 

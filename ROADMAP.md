@@ -51,17 +51,17 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 
 ## Marco 5: Data Packs v1
 
-- [ ] Schema versionado (JSON/CSV) e validador com mensagens claras
-- [ ] Importação/exportação e documentação para criadores
+- [x] Schema versionado (JSON/CSV) e validador com mensagens claras
+- [x] Importação/exportação e documentação para criadores
 - [ ] Congelar o schema só após estabilidade dos Marcos 2 e 3
 
 ## Marco 6: Segundo esporte (prova da abstração)
 
-- [ ] Escolher uma modalidade bem diferente do futebol (sugestão: basquete, por posse de bola e placares altos)
-- [ ] Implementar `sports/basketball` usando apenas a interface `SportPack`
-- [ ] Registrar em ADR tudo o que precisou mudar no kernel
-- [ ] Refatorar o kernel com base no que o segundo esporte revelou
-- [ ] Documentar o guia "Como criar um sport pack"
+- [x] Escolher uma modalidade bem diferente do futebol (sugestão: basquete, por posse de bola e placares altos)
+- [x] Implementar `sports/basketball` usando apenas a interface `SportPack`
+- [x] Registrar em ADR tudo o que precisou mudar no kernel
+- [x] Refatorar o kernel com base no que o segundo esporte revelou
+- [x] Documentar o guia "Como criar um sport pack"
 
 ## Marco 7: Fidelidade tática do futebol (opcional)
 

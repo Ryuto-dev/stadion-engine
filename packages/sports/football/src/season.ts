@@ -4,6 +4,7 @@ import {
   applyMatchdayRevenue,
   createEmptyStandings,
   createRng,
+  formatStandingsTable as formatKernelStandingsTable,
   generateRoundRobinFixtures,
   groupFixturesByRound,
   paySquadWages,
@@ -238,22 +239,9 @@ export function formatStandingsTable(
   standings: readonly StandingRow[],
   nameById: Readonly<Record<string, string>>,
 ): string {
-  const header = "Pos  Club                      P   W   D   L   GF  GA  GD   Pts";
-  const lines = standings.map((row, index) => {
-    const name = (nameById[row.participantId] ?? row.participantId).padEnd(24).slice(0, 24);
-    const gd = row.scoreFor - row.scoreAgainst;
-    return [
-      String(index + 1).padStart(3),
-      name,
-      String(row.played).padStart(3),
-      String(row.won).padStart(3),
-      String(row.drawn).padStart(3),
-      String(row.lost).padStart(3),
-      String(row.scoreFor).padStart(3),
-      String(row.scoreAgainst).padStart(3),
-      String(gd).padStart(4),
-      String(row.points).padStart(5),
-    ].join(" ");
+  return formatKernelStandingsTable(standings, nameById, {
+    scoreForLabel: "GF",
+    scoreAgainstLabel: "GA",
+    scoreDiffLabel: "GD",
   });
-  return [header, ...lines].join("\n");
 }

@@ -2,18 +2,26 @@
 
 > **Português** | [English](0005-second-sport.en.md)
 
-**Status:** adiado
+**Status:** aceito  
 **Data:** 2026-12-07
 
 ## Contexto
 
-O desenho do kernel (interfaces `SportPack` / `MatchEngine`) deve ser validado por um segundo esporte. A escolha concreta fica para o Marco 6.
+O desenho do kernel (interfaces `SportPack` / `MatchEngine`) precisa ser validado por um segundo esporte, suficientemente diferente do futebol (posse, placares altos, pouquíssimos empates).
 
 ## Decisão
 
-Adiar até o Marco 6. O primeiro sport pack permanece `football`.
+Adotar **basquete** (`packages/sports/basketball`) como segundo sport pack (Marco 6).
+
+## Consequências no kernel
+
+- `formatStandingsTable` e `samplePoisson` foram promovidos ao kernel (uso compartilhado).
+- Empates continuam modelados como opcionais: o motor de basquete resolve OT e não devolve `"draw"`.
+- `PointsRules` comporta ligas vitória/derrota (`win: 1, draw: 0, loss: 0`) sem mudança de tipo.
+- Guia: [`docs/sport-packs.md`](../sport-packs.md).
 
 ## Pendências
 
-- [ ] Listar candidatas e critérios (complexidade de partida, calendário, demanda)
-- [ ] Usar o segundo esporte para revisar as interfaces do kernel (ver ARCHITECTURE.md)
+- [x] Listar candidatas e critérios (complexidade de partida, calendário, demanda)
+- [x] Usar o segundo esporte para revisar as interfaces do kernel
+- [ ] Expandir basquete (mercado, Data Packs, UI) além da prova de abstração

@@ -55,7 +55,7 @@ export interface SportGenerators {
 
 /**
  * A complete sport module the kernel can host.
- * Revisit these shapes when a second sport lands (Milestone 6).
+ * Validated with football and basketball (Milestone 6); see docs/sport-packs.md.
  */
 export interface SportPack<
   TSheet = unknown,

@@ -43,6 +43,8 @@ export {
   type SortStandingsOptions,
   type StandingRow,
 } from "./table.js";
+export { formatStandingsTable, type FormatStandingsOptions } from "./format.js";
+export { samplePoisson } from "./poisson.js";
 export type { SaveGame, SaveGameRepository, SaveMeta } from "./repository.js";
 export {
   applyMatchdayRevenue,

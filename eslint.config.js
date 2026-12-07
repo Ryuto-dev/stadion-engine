@@ -22,9 +22,15 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ["@stadion-engine/football", "@stadion-engine/football/*"],
+              group: [
+                "@stadion-engine/football",
+                "@stadion-engine/football/*",
+                "@stadion-engine/basketball",
+                "@stadion-engine/basketball/*",
+              ],
               message: "The kernel must not import sport packs. See docs/ARCHITECTURE.md.",
             },
+
             {
               group: ["**/sports/**", "*/sports/*"],
               message: "The kernel must not import sport packs. See docs/ARCHITECTURE.md.",

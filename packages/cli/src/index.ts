@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import { formatBasketballStandingsTable, runBasketballSeason } from "@stadion-engine/basketball";
 import { formatValidationIssues, loadDataPackFromDirectory } from "@stadion-engine/data";
-import { createI18n } from "@stadion-engine/i18n";
 import {
   createFootballSaveGame,
   footballUniverseFromDataPack,
@@ -14,6 +14,7 @@ import {
   simulateFootballSeason,
   type FootballSavePayload,
 } from "@stadion-engine/football";
+import { createI18n } from "@stadion-engine/i18n";
 import { SqliteSaveGameRepository } from "@stadion-engine/persist";
 import { parseArgs } from "./args.js";
 
@@ -56,9 +57,39 @@ async function main(): Promise<void> {
     return;
   }
 
-  if (args.sport !== "football") {
+  if (args.sport !== "football" && args.sport !== "basketball") {
     console.error(i18n.t("errors.unsupportedSport", { sport: args.sport }));
     process.exitCode = 1;
+    return;
+  }
+
+  if (args.sport === "basketball") {
+    if (args.pack || args.save || args.load || args.listSaves) {
+      console.error(i18n.t("errors.basketballCliLimited"));
+      process.exitCode = 1;
+      return;
+    }
+
+    const result = runBasketballSeason({
+      seed: args.seed,
+      teams: args.teams,
+    });
+    const nameById: Record<string, string> = {};
+    for (const participant of result.universe.participants) {
+      nameById[participant.id] = participant.name;
+    }
+    console.log(
+      i18n.t("cli.basketballSeasonHeader", {
+        seed: String(args.seed),
+        teams: String(result.universe.participants.length),
+      }),
+    );
+    console.log(formatBasketballStandingsTable(result.standings, nameById));
+    console.log(
+      i18n.t("cli.basketballOvertimeSummary", {
+        overtimeGames: String(result.overtimeGames),
+      }),
+    );
     return;
   }
 
