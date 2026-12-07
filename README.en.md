@@ -79,8 +79,10 @@ Useful docs: [architecture](docs/ARCHITECTURE.en.md), [design system](docs/desig
 Native desktop:
 
 ```bash
-pnpm desktop:tauri dev    # needs Rust + WebKitGTK on Linux
+pnpm desktop:tauri dev    # needs Rust + WebKitGTK 4.1 on Linux
 ```
+
+System deps (Linux/macOS/Windows): [CONTRIBUTING.md](CONTRIBUTING.md#desktop-app-tauri).
 
 Packages live under the `@stadion-engine/*` scope (pnpm workspaces).
 

@@ -15,9 +15,22 @@ import type { FootballAttributes } from "./attributes.js";
 import type { FootballUniverse } from "./generate.js";
 import { createFootballSportPack } from "./sport-pack.js";
 import type { MarketEvent } from "./market-ai.js";
-import type { SeasonResult } from "./season.js";
+import type { CampaignPhase, FootballCampaign, SeasonResult } from "./season.js";
 
 export const FOOTBALL_ENGINE_VERSION = "0.0.0-dev";
+
+/** Mid-season fields — present when a campaign can still be advanced. */
+export interface FootballCampaignSaveFields {
+  seasonSeed: number;
+  teams: number;
+  nextRound: number;
+  totalRounds: number;
+  winterRound: number;
+  winterDone: boolean;
+  phase: CampaignPhase;
+  rngState: number;
+  rounds: number[];
+}
 
 export interface FootballSavePayload {
   universe: FootballUniverse;
@@ -25,6 +38,16 @@ export interface FootballSavePayload {
   fixtures: Fixture[];
   /** Transfer window log from the season that produced this save. */
   marketEvents?: MarketEvent[];
+  /** Observer campaign progress. Absent or `ended` = completed snapshot. */
+  seasonSeed?: number;
+  teams?: number;
+  nextRound?: number;
+  totalRounds?: number;
+  winterRound?: number;
+  winterDone?: boolean;
+  phase?: CampaignPhase;
+  rngState?: number;
+  rounds?: number[];
 }
 
 function rehydrateParticipant(raw: Participant): Participant {
@@ -82,12 +105,43 @@ function rehydrateStanding(raw: StandingRow): StandingRow {
   };
 }
 
+function campaignFieldsFromPayload(
+  payload: FootballSavePayload,
+): FootballCampaignSaveFields | undefined {
+  if (
+    payload.phase === undefined ||
+    payload.seasonSeed === undefined ||
+    payload.teams === undefined ||
+    payload.nextRound === undefined ||
+    payload.totalRounds === undefined ||
+    payload.winterRound === undefined ||
+    payload.winterDone === undefined ||
+    payload.rngState === undefined ||
+    payload.rounds === undefined
+  ) {
+    return undefined;
+  }
+  return {
+    seasonSeed: payload.seasonSeed,
+    teams: payload.teams,
+    nextRound: payload.nextRound,
+    totalRounds: payload.totalRounds,
+    winterRound: payload.winterRound,
+    winterDone: payload.winterDone,
+    phase: payload.phase,
+    rngState: payload.rngState,
+    rounds: [...payload.rounds],
+  };
+}
+
 /** Rebuild branded ids after JSON deserialization. */
 export function rehydrateFootballPayload(payload: FootballSavePayload): FootballSavePayload {
   const athletes: FootballUniverse["athletes"] = {};
   for (const [key, athlete] of Object.entries(payload.universe.athletes)) {
     athletes[key] = rehydrateAthlete(athlete);
   }
+
+  const campaign = campaignFieldsFromPayload(payload);
 
   return {
     universe: {
@@ -101,15 +155,78 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
     ...(payload.marketEvents === undefined
       ? {}
       : { marketEvents: payload.marketEvents.map((event) => ({ ...event })) }),
+    ...(campaign === undefined
+      ? {}
+      : {
+          seasonSeed: campaign.seasonSeed,
+          teams: campaign.teams,
+          nextRound: campaign.nextRound,
+          totalRounds: campaign.totalRounds,
+          winterRound: campaign.winterRound,
+          winterDone: campaign.winterDone,
+          phase: campaign.phase,
+          rngState: campaign.rngState,
+          rounds: campaign.rounds,
+        }),
+  };
+}
+
+export function footballSavePayloadFromCampaign(campaign: FootballCampaign): FootballSavePayload {
+  return {
+    universe: campaign.universe,
+    standings: campaign.standings,
+    fixtures: campaign.fixtures,
+    marketEvents: campaign.marketEvents.map((event) => ({ ...event })),
+    seasonSeed: campaign.seasonSeed,
+    teams: campaign.teams,
+    nextRound: campaign.nextRound,
+    totalRounds: campaign.totalRounds,
+    winterRound: campaign.winterRound,
+    winterDone: campaign.winterDone,
+    phase: campaign.phase,
+    rngState: campaign.rngState,
+    rounds: [...campaign.rounds],
+  };
+}
+
+/** Restore a pausable campaign from a save payload, or null if the save is a completed snapshot only. */
+export function footballCampaignFromSavePayload(
+  payload: FootballSavePayload,
+  seed: number,
+): FootballCampaign | null {
+  const hydrated = rehydrateFootballPayload(payload);
+  const fields = campaignFieldsFromPayload(hydrated);
+  if (!fields || fields.phase === "ended") return null;
+
+  return {
+    universe: hydrated.universe,
+    fixtures: hydrated.fixtures,
+    standings: hydrated.standings,
+    marketEvents: hydrated.marketEvents ?? [],
+    seed,
+    seasonSeed: fields.seasonSeed,
+    teams: fields.teams,
+    nextRound: fields.nextRound,
+    totalRounds: fields.totalRounds,
+    winterRound: fields.winterRound,
+    winterDone: fields.winterDone,
+    phase: fields.phase,
+    rngState: fields.rngState,
+    rounds: fields.rounds,
   };
 }
 
 export function createFootballSaveGame(options: {
   id: string;
   seed: number;
-  result: SeasonResult;
   label?: string;
   createdAt?: string;
+  /** Completed (or partial) season snapshot. Required unless `payload` / `campaign` is set. */
+  result?: SeasonResult;
+  /** When set, persists observer mid-campaign fields for resume. */
+  campaign?: FootballCampaign;
+  /** Raw payload (e.g. from the desktop worker). */
+  payload?: FootballSavePayload;
 }): SaveGame<FootballSavePayload> {
   const pack = createFootballSportPack();
   const meta = {
@@ -122,6 +239,21 @@ export function createFootballSaveGame(options: {
     ...(options.label === undefined ? {} : { label: options.label }),
   };
 
+  if (options.payload) {
+    return { meta, payload: options.payload };
+  }
+
+  if (options.campaign) {
+    return {
+      meta,
+      payload: footballSavePayloadFromCampaign(options.campaign),
+    };
+  }
+
+  if (!options.result) {
+    throw new Error("createFootballSaveGame requires result, campaign, or payload");
+  }
+
   return {
     meta,
     payload: {
@@ -129,6 +261,7 @@ export function createFootballSaveGame(options: {
       standings: options.result.standings,
       fixtures: options.result.fixtures,
       marketEvents: options.result.marketEvents.map((event) => ({ ...event })),
+      phase: "ended",
     },
   };
 }

@@ -29,4 +29,4 @@ Adopt **Tauri 2** + React (Vite) as the desktop shell.
 ## Open items
 
 - [x] Record the decision
-- [ ] Document system deps (WebKitGTK on Linux) in CONTRIBUTING
+- [x] Document system deps (WebKitGTK on Linux) in CONTRIBUTING

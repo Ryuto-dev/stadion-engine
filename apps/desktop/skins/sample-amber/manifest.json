@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-amber",
+  "name": "Sample Amber",
+  "author": "Stadion Engine",
+  "license": "CC-BY-SA-4.0",
+  "description": "Example skin pack — warmer chalk and amber accent.",
+  "files": {
+    "tokens": "tokens.css"
+  }
+}

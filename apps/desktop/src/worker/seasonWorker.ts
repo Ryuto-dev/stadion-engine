@@ -1,13 +1,26 @@
 /// <reference lib="webworker" />
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
+  advanceFootballMatchday,
+  advanceFootballMatchdays,
+  createFootballCampaign,
+  createFootballCampaignFromDataPack,
+  createFootballSportPack,
+  footballCampaignFromSavePayload,
+  footballCampaignSnapshot,
+  footballSavePayloadFromCampaign,
+  playFootballCampaignToEnd,
   rehydrateFootballPayload,
-  runFootballSeason,
   selectStartingEleven,
+  type FootballCampaign,
   type FootballSavePayload,
   type SeasonResult,
 } from "@stadion-engine/football";
+import { sortStandings, type StandingRow } from "@stadion-engine/kernel";
 import type { MarketEventView, SeasonView, WorkerRequest, WorkerResponse } from "./messages";
+
+let activeCampaign: FootballCampaign | null = null;
+let activePackMeta: { id: string; name: string } | null = null;
 
 function toMarketEventViews(
   events: SeasonResult["marketEvents"] | FootballSavePayload["marketEvents"],
@@ -24,15 +37,38 @@ function toMarketEventViews(
   }));
 }
 
-function seasonViewFromResult(result: SeasonResult, seed: number, teams: number): SeasonView {
+function displayStandings(campaign: FootballCampaign): StandingRow[] {
+  if (campaign.phase === "ended") {
+    return campaign.standings;
+  }
+  const pack = createFootballSportPack();
+  return sortStandings({
+    standings: campaign.standings.map((row) => ({ ...row })),
+    tieBreakers: pack.competitionRules.tieBreakers,
+    points: pack.competitionRules.points,
+    fixtures: campaign.fixtures,
+  });
+}
+
+function lastPlayedRound(fixtures: FootballCampaign["fixtures"]): number {
+  let max = 0;
+  for (const fixture of fixtures) {
+    if (fixture.result && fixture.round > max) max = fixture.round;
+  }
+  return max;
+}
+
+function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
+  const snapshot = footballCampaignSnapshot(campaign);
+  const standings = displayStandings(campaign);
   const nameById: Record<string, string> = {};
-  for (const participant of result.universe.participants) {
+  for (const participant of campaign.universe.participants) {
     nameById[participant.id] = participant.name;
   }
 
-  const clubs = result.universe.participants.map((participant) => {
-    const lineup = selectStartingEleven(participant, result.universe.athletes).map((player) => {
-      const athlete = result.universe.athletes[player.athleteId];
+  const clubs = campaign.universe.participants.map((participant) => {
+    const lineup = selectStartingEleven(participant, campaign.universe.athletes).map((player) => {
+      const athlete = campaign.universe.athletes[player.athleteId];
       return {
         athleteId: player.athleteId,
         name: athlete?.name ?? player.athleteId,
@@ -55,7 +91,7 @@ function seasonViewFromResult(result: SeasonResult, seed: number, teams: number)
     };
   });
 
-  const fixtures = result.fixtures.map((fixture) => {
+  const fixtures = campaign.fixtures.map((fixture) => {
     const homeId = fixture.participantIds[0] ?? "";
     const awayId = fixture.participantIds[1] ?? "";
     return {
@@ -71,10 +107,10 @@ function seasonViewFromResult(result: SeasonResult, seed: number, teams: number)
   });
 
   return {
-    seed,
-    teams,
-    seasonYear: result.universe.seasonYear,
-    standings: result.standings.map((row) => ({
+    seed: campaign.seed,
+    teams: campaign.teams,
+    seasonYear: campaign.universe.seasonYear,
+    standings: standings.map((row) => ({
       participantId: row.participantId,
       name: nameById[row.participantId] ?? row.participantId,
       played: row.played,
@@ -87,59 +123,183 @@ function seasonViewFromResult(result: SeasonResult, seed: number, teams: number)
     })),
     clubs,
     fixtures,
-    marketEvents: toMarketEventViews(result.marketEvents),
+    marketEvents: toMarketEventViews(snapshot.marketEvents),
+    phase: campaign.phase,
+    nextRound: campaign.nextRound,
+    totalRounds: campaign.totalRounds,
+    lastPlayedRound: lastPlayedRound(campaign.fixtures),
+    ...(activePackMeta ? { packId: activePackMeta.id, packName: activePackMeta.name } : {}),
   };
 }
 
-function savePayloadFromResult(result: SeasonResult): FootballSavePayload {
+function respondCampaign(campaign: FootballCampaign): WorkerResponse {
+  activeCampaign = campaign;
   return {
-    universe: result.universe,
-    standings: result.standings,
-    fixtures: result.fixtures,
-    marketEvents: result.marketEvents.map((event) => ({ ...event })),
+    type: "ok",
+    season: seasonViewFromCampaign(campaign),
+    savePayload: footballSavePayloadFromCampaign(campaign),
   };
 }
 
-function seasonViewFromPayload(
+function seasonViewFromEndedPayload(
   payload: FootballSavePayload,
   seed: number,
   teams: number,
 ): { season: SeasonView; savePayload: FootballSavePayload } {
   const hydrated = rehydrateFootballPayload(payload);
-  const result: SeasonResult = {
-    universe: hydrated.universe,
-    fixtures: hydrated.fixtures,
-    standings: hydrated.standings,
-    averageCurrentAbility: 0,
-    marketEvents: hydrated.marketEvents ?? [],
-  };
+  const nameById: Record<string, string> = {};
+  for (const participant of hydrated.universe.participants) {
+    nameById[participant.id] = participant.name;
+  }
+
+  const clubs = hydrated.universe.participants.map((participant) => {
+    const lineup = selectStartingEleven(participant, hydrated.universe.athletes).map((player) => {
+      const athlete = hydrated.universe.athletes[player.athleteId];
+      return {
+        athleteId: player.athleteId,
+        name: athlete?.name ?? player.athleteId,
+        position: player.position,
+        currentAbility: athlete?.currentAbility ?? 0,
+        form: player.form ?? 1,
+        attributes: { ...(athlete?.attributes ?? player.attributes) },
+      };
+    });
+
+    return {
+      id: participant.id,
+      name: participant.name,
+      reputation: participant.reputation,
+      strategyId: participant.defaultStrategyId ?? "balanced",
+      lineup,
+      balance: participant.finances.balance,
+      transferBudget: participant.finances.transferBudget,
+      wageBudget: participant.finances.wageBudget,
+    };
+  });
+
+  const fixtures = hydrated.fixtures.map((fixture) => {
+    const homeId = fixture.participantIds[0] ?? "";
+    const awayId = fixture.participantIds[1] ?? "";
+    return {
+      id: fixture.id,
+      round: fixture.round,
+      homeId,
+      awayId,
+      homeName: nameById[homeId] ?? homeId,
+      awayName: nameById[awayId] ?? awayId,
+      homeScore: fixture.result?.scores[homeId] ?? null,
+      awayScore: fixture.result?.scores[awayId] ?? null,
+    };
+  });
+
+  const totalRounds = Math.max(...hydrated.fixtures.map((fixture) => fixture.round), 0);
+
   return {
-    season: seasonViewFromResult(result, seed, teams),
-    savePayload: hydrated,
+    season: {
+      seed,
+      teams,
+      seasonYear: hydrated.universe.seasonYear,
+      standings: hydrated.standings.map((row) => ({
+        participantId: row.participantId,
+        name: nameById[row.participantId] ?? row.participantId,
+        played: row.played,
+        won: row.won,
+        drawn: row.drawn,
+        lost: row.lost,
+        scoreFor: row.scoreFor,
+        scoreAgainst: row.scoreAgainst,
+        points: row.points,
+      })),
+      clubs,
+      fixtures,
+      marketEvents: toMarketEventViews(hydrated.marketEvents),
+      phase: "ended",
+      nextRound: totalRounds + 1,
+      totalRounds,
+      lastPlayedRound: lastPlayedRound(hydrated.fixtures),
+    },
+    savePayload: {
+      ...hydrated,
+      phase: hydrated.phase ?? "ended",
+    },
   };
 }
 
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const message = event.data;
   try {
-    if (message.type === "simulate") {
-      const result = runFootballSeason({
+    if (message.type === "startCampaign") {
+      if (message.pack) {
+        if (message.pack.manifest.sport !== "football") {
+          throw new Error(
+            `Desktop observer supports football packs only (got "${message.pack.manifest.sport}")`,
+          );
+        }
+        activePackMeta = {
+          id: message.pack.manifest.id,
+          name: message.pack.manifest.name,
+        };
+        const campaign = createFootballCampaignFromDataPack(message.pack, {
+          seed: message.seed,
+          ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
+        });
+        self.postMessage(respondCampaign(campaign));
+        return;
+      }
+
+      activePackMeta = null;
+      const campaign = createFootballCampaign({
         seed: message.seed,
         teams: message.teams,
         ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
       });
-      const season = seasonViewFromResult(result, message.seed, message.teams);
-      const response: WorkerResponse = {
-        type: "ok",
-        season,
-        savePayload: savePayloadFromResult(result),
-      };
-      self.postMessage(response);
+      self.postMessage(respondCampaign(campaign));
+      return;
+    }
+
+    if (message.type === "advanceMatchday") {
+      if (!activeCampaign) {
+        throw new Error("No active campaign — start or load one first");
+      }
+      advanceFootballMatchday(activeCampaign);
+      self.postMessage(respondCampaign(activeCampaign));
+      return;
+    }
+
+    if (message.type === "advanceMatchdays") {
+      if (!activeCampaign) {
+        throw new Error("No active campaign — start or load one first");
+      }
+      if (message.count >= activeCampaign.totalRounds * 2) {
+        playFootballCampaignToEnd(activeCampaign);
+      } else {
+        advanceFootballMatchdays(activeCampaign, message.count);
+      }
+      self.postMessage(respondCampaign(activeCampaign));
+      return;
+    }
+
+    if (message.type === "simulate") {
+      activePackMeta = null;
+      const campaign = createFootballCampaign({
+        seed: message.seed,
+        teams: message.teams,
+        ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
+      });
+      playFootballCampaignToEnd(campaign);
+      self.postMessage(respondCampaign(campaign));
       return;
     }
 
     if (message.type === "load") {
-      const { season, savePayload } = seasonViewFromPayload(
+      activePackMeta = null;
+      const resumed = footballCampaignFromSavePayload(message.payload, message.seed);
+      if (resumed) {
+        self.postMessage(respondCampaign(resumed));
+        return;
+      }
+      activeCampaign = null;
+      const { season, savePayload } = seasonViewFromEndedPayload(
         message.payload,
         message.seed,
         message.teams,

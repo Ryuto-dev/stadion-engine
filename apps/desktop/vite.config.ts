@@ -27,6 +27,6 @@ export default defineConfig(() => ({
     format: "es" as const,
   },
   optimizeDeps: {
-    exclude: ["@stadion-engine/football", "@stadion-engine/kernel"],
+    exclude: ["@stadion-engine/data", "@stadion-engine/football", "@stadion-engine/kernel"],
   },
 }));

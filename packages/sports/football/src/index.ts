@@ -60,10 +60,20 @@ export {
   recoverBetweenMatchdays,
 } from "./progression.js";
 export {
+  advanceFootballMatchday,
+  advanceFootballMatchdays,
+  createFootballCampaign,
+  createFootballCampaignFromDataPack,
+  createFootballCampaignFromUniverse,
+  finishFootballSeason,
+  footballCampaignSnapshot,
   formatStandingsTable,
+  playFootballCampaignToEnd,
   runFootballSeason,
   runFootballSeasons,
   simulateFootballSeason,
+  type CampaignPhase,
+  type FootballCampaign,
   type MultiSeasonReport,
   type RunSeasonOptions,
   type SeasonResult,
@@ -73,7 +83,10 @@ export { createFootballSportPack } from "./sport-pack.js";
 export {
   createFootballSaveGame,
   FOOTBALL_ENGINE_VERSION,
+  footballCampaignFromSavePayload,
+  footballSavePayloadFromCampaign,
   rehydrateFootballPayload,
+  type FootballCampaignSaveFields,
   type FootballSavePayload,
 } from "./save.js";
 export {

@@ -53,11 +53,84 @@ Husky runs `lint-staged` then full `pnpm lint` on pre-commit (commit is blocked 
 
 ## Desktop app (Tauri)
 
-- UI: `apps/desktop` (React + Vite). Simulation runs in a **Worker Thread**.
-- Dev without native shell: `pnpm desktop:dev` (browser on port 1420).
-- Native window: `pnpm desktop:tauri dev` (needs Rust + OS WebView deps).
-- Linux prerequisites: see [Tauri Linux prerequisites](https://tauri.app/start/prerequisites/) (WebKitGTK 4.1, rsvg2, etc.).
-- Decision record: `docs/adr/0004-desktop-shell.md`.
+Shell decision: `docs/adr/0004-desktop-shell.md` (Tauri 2 + React). UI lives in `apps/desktop`; the simulation runs in a **Worker Thread** so the window stays responsive.
+
+| Goal                             | Command                                           |
+| :------------------------------- | :------------------------------------------------ |
+| Browser-only UI (no native deps) | `pnpm desktop:dev` (Vite on port 1420)            |
+| Native window                    | `pnpm desktop:tauri dev`                          |
+| Typecheck desktop                | `pnpm --filter @stadion-engine/desktop typecheck` |
+
+Native builds need **Rust** plus the OS WebView stack. Upstream reference: [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+### Rust
+
+Install via [rustup](https://rustup.rs/) (Linux/macOS):
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+On Windows, use the rustup installer from that site. After install, ensure `cargo` and `rustc` are on `PATH` (restart the shell if needed).
+
+### Linux (WebKitGTK 4.1)
+
+Tauri 2 needs **WebKit2GTK 4.1** (not the older 4.0 packages). Distros older than Ubuntu 22.04 / Debian 12 often lack it.
+
+**Debian / Ubuntu** (22.04+):
+
+```bash
+sudo apt update
+sudo apt install \
+  libwebkit2gtk-4.1-dev \
+  build-essential \
+  curl wget file \
+  libxdo-dev \
+  libssl-dev \
+  libayatana-appindicator3-dev \
+  librsvg2-dev
+```
+
+**Fedora**:
+
+```bash
+sudo dnf install \
+  webkit2gtk4.1-devel \
+  openssl-devel \
+  curl wget file \
+  libappindicator-gtk3-devel \
+  librsvg2-devel \
+  libxdo-devel
+sudo dnf group install c-development
+```
+
+**Arch / Manjaro**:
+
+```bash
+sudo pacman -Syu --needed \
+  webkit2gtk-4.1 \
+  base-devel \
+  curl wget file \
+  openssl \
+  appmenu-gtk-module \
+  libappindicator-gtk3 \
+  librsvg \
+  xdotool
+```
+
+Other distros: follow the Linux section of the Tauri prerequisites page above.
+
+### macOS
+
+- macOS **Catalina (10.15)** or later
+- Xcode Command Line Tools: `xcode-select --install`
+- No extra WebView package (uses system WebKit)
+
+### Windows
+
+- Windows **7** or later (Windows 10+ recommended)
+- [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) (or Visual Studio with the “Desktop development with C++” workload)
+- WebView2 is usually present on modern Windows; if the native app fails to start, install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)
 
 ## Core rules
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { loadDataPackFromDirectory } from "@stadion-engine/data";
+import { loadDataPackFromDirectory } from "@stadion-engine/data/node";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { footballUniverseFromDataPack } from "./from-datapack.js";

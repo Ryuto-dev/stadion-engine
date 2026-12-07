@@ -1,0 +1,18 @@
+:root {
+  --pitch: #1a1510;
+  --pitch-deep: #100e0b;
+  --turf: #6b5a2e;
+  --chalk: #f3ebe0;
+  --mute: #b5a894;
+  --accent: #e8b84a;
+  --line: rgba(243, 235, 224, 0.16);
+  --danger: #ff8f7a;
+  --panel: rgba(28, 22, 16, 0.94);
+  --color-bg: var(--pitch-deep);
+  --color-fg: var(--chalk);
+  --color-muted: var(--mute);
+  --color-accent: var(--accent);
+  --color-border: var(--line);
+  --color-danger: var(--danger);
+  --color-surface: var(--panel);
+}
