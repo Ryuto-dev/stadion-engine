@@ -1,6 +1,9 @@
 # Checklist para iniciar o repositório
 
+> **Português** | [English](SETUP-REPOSITORY.en.md)
+
 ## 0. Reservar o nome (antes de tudo)
+
 - [ ] Organização no GitHub: `stadion-engine`
 - [ ] Escopo no npm: `@stadion-engine`
 - [ ] Domínio: `stadion-engine.org` / `.dev` (ou similar)
@@ -8,6 +11,7 @@
 - [ ] Verificar se o uso do nome se sobrepõe à atividade da empresa de tecnologia esportiva Stadion (ver ADR 0001)
 
 ## 1. Criar e configurar
+
 Pré-requisitos: Node.js 22+ e pnpm (via Corepack: `corepack enable`).
 
 ```bash
@@ -78,6 +82,7 @@ pnpm add -D <pkg> --filter @stadion-engine/kernel
 ```
 
 ## 2. Arquivos da raiz
+
 - Copiar `README.md`, `ROADMAP.md`, `CONTRIBUTING.md`
 - Mover `ARCHITECTURE.md` e `docs/adr/` para `docs/`
 - Baixar o texto oficial da AGPL-3.0 em `LICENSE` (https://www.gnu.org/licenses/agpl-3.0.txt)
@@ -85,11 +90,13 @@ pnpm add -D <pkg> --filter @stadion-engine/kernel
 - `.gitignore` (node_modules, dist, saves locais); **não** ignore o `pnpm-lock.yaml`
 
 ## 3. Cabeçalho SPDX nos arquivos de código
+
 ```ts
 // SPDX-License-Identifier: AGPL-3.0-or-later
 ```
 
 ## 4. CI mínimo (`.github/workflows/ci.yml`)
+
 ```yaml
 name: CI
 on: [push, pull_request]
@@ -98,7 +105,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4        # usa a versão de "packageManager"
+      - uses: pnpm/action-setup@v4 # usa a versão de "packageManager"
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
@@ -110,6 +117,7 @@ jobs:
 Versione o `pnpm-lock.yaml` no Git.
 
 ## 5. Primeiros commits sugeridos
+
 1. `chore: scaffold monorepo`
 2. `feat(kernel): rng determinístico com seed`
 3. `feat(kernel): tipos base agnósticos`
@@ -118,15 +126,18 @@ Versione o `pnpm-lock.yaml` no Git.
 6. `feat(cli): relatório de calibração em lote`
 
 ## 6. Primeira tarefa concreta
+
 Implementar `createRng(seed)` em `packages/kernel/src/rng.ts` com testes: mesma seed gera a mesma sequência; seeds diferentes divergem; distribuição aproximadamente uniforme em 100 mil amostras.
 
 ## 7. Dicas para trabalhar com agentes de IA
+
 - Uma tarefa pequena por vez, sempre com interface e testes definidos antes.
 - Delimite o escopo: "não altere arquivos fora de `packages/sports/football/src/match/`".
 - Proíba imports do kernel para `sports/*` (use uma regra de ESLint para garantir).
 - Revise o diff e rode a calibração antes de aceitar mudanças em fórmulas.
 
 ## 8. Decisões pendentes (registrar como ADRs)
+
 - Licença dos Data Packs oficiais (CC BY-SA 4.0 sugerida)
 - DCO vs CLA (DCO adotado por padrão; CLA permitiria relicenciar no futuro)
 - Tauri vs Electron (decidir só no Marco 3)

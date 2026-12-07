@@ -1,5 +1,7 @@
 # Arquitetura
 
+> **Português** | [English](ARCHITECTURE.en.md)
+
 ## Camadas
 
 ```text
@@ -13,22 +15,23 @@ Persistência (SQLite) + Data Packs (JSON/CSV)
 ```
 
 Regras de dependência:
+
 - `sports/*` depende de `kernel`; **o kernel nunca importa um sport pack**.
 - Nenhum pacote do núcleo importa UI nem acessa disco diretamente. Persistência entra por interfaces de repositório.
 
 ## O que vive onde
 
-| Kernel (agnóstico) | Sport pack (específico) |
-| :-- | :-- |
-| RNG com seed | Atributos dos atletas |
-| Calendário, competições, desempates | Posições e escalação |
-| Entidades: participante, atleta, partida | Táticas |
-| Evolução, declínio, lesões (parametrizáveis) | Modelo de partida (`MatchEngine`) |
-| Contratos, finanças, mercado | Calibração e estatísticas do esporte |
-| Geração procedural (estrutura) | Distribuições do esporte (nomes, perfis) |
-| Persistência e Data Packs | Schema extra do esporte nos Data Packs |
+| Kernel (agnóstico)                           | Sport pack (específico)                  |
+| :------------------------------------------- | :--------------------------------------- |
+| RNG com seed                                 | Atributos dos atletas                    |
+| Calendário, competições, desempates          | Posições e escalação                     |
+| Entidades: participante, atleta, partida     | Táticas                                  |
+| Evolução, declínio, lesões (parametrizáveis) | Modelo de partida (`MatchEngine`)        |
+| Contratos, finanças, mercado                 | Calibração e estatísticas do esporte     |
+| Geração procedural (estrutura)               | Distribuições do esporte (nomes, perfis) |
+| Persistência e Data Packs                    | Schema extra do esporte nos Data Packs   |
 
-Vocabulário do kernel: *participante*, *atleta*, *partida*, *pontuação*, *rodada*. Termos como "gol", "escalação" e "tempo regulamentar" só existem dentro do sport pack.
+Vocabulário do kernel: _participante_, _atleta_, _partida_, _pontuação_, _rodada_. Termos como "gol", "escalação" e "tempo regulamentar" só existem dentro do sport pack.
 
 ## Convenções do núcleo
 
@@ -41,12 +44,12 @@ Vocabulário do kernel: *participante*, *atleta*, *partida*, *pontuação*, *rod
 
 ```ts
 export interface SportPack<TSheet = unknown, TResult extends MatchOutcome = MatchOutcome> {
-  readonly id: string;               // "football"
+  readonly id: string; // "football"
   readonly version: string;
   readonly matchEngine: MatchEngine<TSheet, TResult>;
-  readonly competitionRules: CompetitionRules;   // pontos por vitória, desempates, etc.
-  readonly athleteModel: AthleteModel;           // atributos, evolução, posições
-  generators: SportGenerators;                   // geração procedural do esporte
+  readonly competitionRules: CompetitionRules; // pontos por vitória, desempates, etc.
+  readonly athleteModel: AthleteModel; // atributos, evolução, posições
+  generators: SportGenerators; // geração procedural do esporte
 }
 
 export interface MatchEngine<TSheet, TResult extends MatchOutcome> {
@@ -76,9 +79,10 @@ Novos níveis de fidelidade (Nível 2, 3) são novas implementações de `MatchE
 λ_fora = G_base * exp(k * (atk_fora - def_casa)) / H
 ```
 
-   - `G_base` ≈ 1,3 gols por time (calibrável)
-   - `k` controla a sensibilidade à diferença de força
-   - `H` ≈ 1,10 a 1,15 (vantagem de mandante)
+- `G_base` ≈ 1,3 gols por time (calibrável)
+- `k` controla a sensibilidade à diferença de força
+- `H` ≈ 1,10 a 1,15 (vantagem de mandante)
+
 3. Amostrar gols por Poisson usando o `Rng`.
 4. Distribuir gols e demais eventos (chutes, cartões) nos minutos com pesos realistas.
 5. Calibrar `G_base`, `k` e `H` com o script de lote até bater as métricas do Marco 1.
@@ -87,12 +91,12 @@ Detalhamento final em `docs/football-match-model.md`.
 
 ## Modelo de dados mínimo
 
-| Entidade | Campos principais |
-| :-- | :-- |
-| Athlete | id, nome, nascimento, posições, atributos (definidos pelo sport pack), CA, PA, contrato, forma, fadiga |
-| Participant (clube) | id, nome, reputação, elenco, estratégia padrão, finanças |
-| Competition | id, formato, participantes, regras de desempate |
-| Fixture | id, competição, rodada, participantes, resultado |
+| Entidade            | Campos principais                                                                                      |
+| :------------------ | :----------------------------------------------------------------------------------------------------- |
+| Athlete             | id, nome, nascimento, posições, atributos (definidos pelo sport pack), CA, PA, contrato, forma, fadiga |
+| Participant (clube) | id, nome, reputação, elenco, estratégia padrão, finanças                                               |
+| Competition         | id, formato, participantes, regras de desempate                                                        |
+| Fixture             | id, competição, rodada, participantes, resultado                                                       |
 
 Atributos ocultos (consistência, jogos importantes) entram após o Marco 2.
 

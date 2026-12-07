@@ -1,5 +1,7 @@
 # Stadion Engine
 
+> **Português** | [English](README.en.md)
+
 Motor open-source de **simulação de gerenciamento esportivo**: determinístico, headless e extensível por _sport packs_. O futebol é a primeira modalidade.
 
 > **Status:** pré-alfa. Ainda sem versão jogável. Veja o [ROADMAP](ROADMAP.md).

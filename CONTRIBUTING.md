@@ -6,7 +6,8 @@ Thanks for your interest! The project is pre-alpha, so large changes should be d
 
 - **Source code** (identifiers, comments, tests, log keys): **English only**.
 - **Git commits**: [Conventional Commits](https://www.conventionalcommits.org/) in **English only** (enforced by commitlint + husky).
-- **User-facing strings**: go through `@stadion-engine/i18n` (never hard-code in kernel or sport packs). Docs for contributors may be written in Portuguese or English.
+- **User-facing strings**: go through `@stadion-engine/i18n` (never hard-code in kernel or sport packs).
+- **Docs**: Portuguese originals plus English counterparts (`*.en.md`). Keep both in sync when you change either.
 
 ### Commit format
 
