@@ -43,3 +43,4 @@ export {
   type SortStandingsOptions,
   type StandingRow,
 } from "./table.js";
+export type { SaveGame, SaveGameRepository, SaveMeta } from "./repository.js";

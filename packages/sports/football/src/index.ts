@@ -45,6 +45,12 @@ export {
 export { type FootballLineupPlayer, type FootballMatchSheet } from "./sheet.js";
 export { createFootballSportPack } from "./sport-pack.js";
 export {
+  createFootballSaveGame,
+  FOOTBALL_ENGINE_VERSION,
+  rehydrateFootballPayload,
+  type FootballSavePayload,
+} from "./save.js";
+export {
   computeExpectedGoals,
   computeTeamStrength,
   DEFAULT_LEVEL1_PARAMS,

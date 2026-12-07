@@ -1,11 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { createI18n } from "@stadion-engine/i18n";
 import {
+  createFootballSaveGame,
   formatStandingsTable,
+  rehydrateFootballPayload,
   runFootballSeason,
   runFootballSeasons,
+  type FootballSavePayload,
 } from "@stadion-engine/football";
+import { SqliteSaveGameRepository } from "@stadion-engine/persist";
 import { parseArgs } from "./args.js";
+
+function ensureDbDir(dbPath: string): void {
+  if (dbPath === ":memory:") return;
+  mkdirSync(dirname(dbPath), { recursive: true });
+}
 
 async function main(): Promise<void> {
   const locale = process.env.LANG?.slice(0, 2);
@@ -26,6 +37,42 @@ async function main(): Promise<void> {
     return;
   }
 
+  ensureDbDir(args.db);
+  const repo = new SqliteSaveGameRepository(args.db);
+
+  if (args.listSaves) {
+    const saves = repo.list();
+    if (saves.length === 0) {
+      console.log(i18n.t("cli.noSaves"));
+      repo.close();
+      return;
+    }
+    for (const meta of saves) {
+      console.log(`${meta.id}  seed=${meta.seed}  ${meta.createdAt}  ${meta.label ?? ""}`.trim());
+    }
+    repo.close();
+    return;
+  }
+
+  if (args.load) {
+    const loaded = repo.load<FootballSavePayload>(args.load);
+    if (!loaded) {
+      console.error(i18n.t("errors.saveNotFound", { id: args.load }));
+      process.exitCode = 1;
+      repo.close();
+      return;
+    }
+    const payload = rehydrateFootballPayload(loaded.payload);
+    const nameById: Record<string, string> = {};
+    for (const participant of payload.universe.participants) {
+      nameById[participant.id] = participant.name;
+    }
+    console.log(i18n.t("cli.loadedSave", { id: loaded.meta.id }));
+    console.log(formatStandingsTable(payload.standings, nameById));
+    repo.close();
+    return;
+  }
+
   if (args.seasons === 1) {
     const result = runFootballSeason({
       seed: args.seed,
@@ -42,6 +89,18 @@ async function main(): Promise<void> {
       }),
     );
     console.log(formatStandingsTable(result.standings, nameById));
+
+    if (args.save) {
+      const game = createFootballSaveGame({
+        id: args.save,
+        seed: args.seed,
+        result,
+        label: `football-${args.teams}t-seed${args.seed}`,
+      });
+      repo.save(game);
+      console.log(i18n.t("cli.savedGame", { id: game.meta.id, db: args.db }));
+    }
+    repo.close();
     return;
   }
 
@@ -58,6 +117,7 @@ async function main(): Promise<void> {
     }),
   );
   console.log(formatStandingsTable(report.finalStandings, report.nameById));
+  repo.close();
 }
 
 await main();

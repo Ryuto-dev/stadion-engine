@@ -6,6 +6,10 @@ export interface SimArgs {
   teams: number;
   seasons: number;
   help: boolean;
+  save?: string;
+  load?: string;
+  listSaves: boolean;
+  db: string;
 }
 
 export function parseArgs(argv: string[]): SimArgs {
@@ -15,6 +19,8 @@ export function parseArgs(argv: string[]): SimArgs {
     teams: 20,
     seasons: 1,
     help: false,
+    listSaves: false,
+    db: "saves/stadion.sqlite",
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -37,6 +43,22 @@ export function parseArgs(argv: string[]): SimArgs {
     }
     if (token === "--seasons") {
       args.seasons = Number(argv[++i] ?? args.seasons);
+      continue;
+    }
+    if (token === "--save") {
+      args.save = argv[++i] ?? "latest";
+      continue;
+    }
+    if (token === "--load") {
+      args.load = argv[++i] ?? "latest";
+      continue;
+    }
+    if (token === "--list-saves") {
+      args.listSaves = true;
+      continue;
+    }
+    if (token === "--db") {
+      args.db = argv[++i] ?? args.db;
       continue;
     }
   }

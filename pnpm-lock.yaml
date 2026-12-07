@@ -55,6 +55,9 @@ importers:
       "@stadion-engine/kernel":
         specifier: workspace:*
         version: link:../kernel
+      "@stadion-engine/persist":
+        specifier: workspace:*
+        version: link:../persist
 
   packages/data: {}
 
@@ -66,11 +69,20 @@ importers:
 
   packages/kernel: {}
 
+  packages/persist:
+    dependencies:
+      "@stadion-engine/kernel":
+        specifier: workspace:*
+        version: link:../kernel
+
   packages/sports/football:
     dependencies:
       "@stadion-engine/kernel":
         specifier: workspace:*
         version: link:../../kernel
+      "@stadion-engine/persist":
+        specifier: workspace:*
+        version: link:../../persist
 
 packages:
   "@babel/code-frame@7.29.17":

@@ -47,6 +47,7 @@ packages/
   sports/
     football/      # match engine, attributes, tactics, positions for football
   data/            # Data Pack schemas and validators
+  persist/         # SQLite save repository (node:sqlite)
   i18n/            # i18next + locales (en, pt) for presentation layers
   cli/             # terminal runner and calibration reports
 docs/              # architecture, math models, ADRs

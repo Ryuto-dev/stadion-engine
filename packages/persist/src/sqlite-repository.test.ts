@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { describe, expect, it } from "vitest";
+import { SqliteSaveGameRepository } from "./sqlite-repository.js";
+
+describe("SqliteSaveGameRepository", () => {
+  it("round-trips save metadata and payload", () => {
+    const repo = new SqliteSaveGameRepository(":memory:");
+    repo.save({
+      meta: {
+        id: "save-1",
+        createdAt: "2026-12-07T12:00:00.000Z",
+        engineVersion: "0.0.0-dev",
+        sportId: "football",
+        sportVersion: "0.2.0",
+        seed: 42,
+        label: "demo",
+      },
+      payload: { hello: "world", teams: 8 },
+    });
+
+    const loaded = repo.load<{ hello: string; teams: number }>("save-1");
+    expect(loaded?.meta.label).toBe("demo");
+    expect(loaded?.payload).toEqual({ hello: "world", teams: 8 });
+    expect(repo.list()).toHaveLength(1);
+
+    expect(repo.delete("save-1")).toBe(true);
+    expect(repo.load("save-1")).toBeNull();
+    repo.close();
+  });
+});
