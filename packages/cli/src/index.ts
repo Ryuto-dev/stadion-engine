@@ -209,6 +209,17 @@ async function main(): Promise<void> {
     }),
   );
   console.log(formatStandingsTable(report.finalStandings, report.nameById));
+
+  if (args.save) {
+    const game = createFootballSaveGame({
+      id: args.save,
+      seed: args.seed,
+      result: report.lastSeason,
+      label: `football-${args.teams}t-${args.seasons}s-seed${args.seed}`,
+    });
+    repo.save(game);
+    console.log(i18n.t("cli.savedGame", { id: game.meta.id, db: args.db }));
+  }
   repo.close();
 }
 

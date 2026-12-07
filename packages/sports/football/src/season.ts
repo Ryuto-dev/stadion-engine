@@ -182,6 +182,8 @@ export function runFootballSeason(options: RunSeasonOptions): SeasonResult {
 export interface MultiSeasonReport {
   seasons: number;
   finalStandings: StandingRow[];
+  /** Full last-season snapshot (for saves / inspection). */
+  lastSeason: SeasonResult;
   averageCurrentAbilitySeries: number[];
   championIds: string[];
   elapsedMs: number;
@@ -227,6 +229,7 @@ export function runFootballSeasons(options: {
   return {
     seasons: options.seasons,
     finalStandings: last.standings,
+    lastSeason: last,
     averageCurrentAbilitySeries,
     championIds,
     elapsedMs: Date.now() - started,
