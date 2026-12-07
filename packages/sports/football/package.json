@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run --config ../../../vitest.config.ts src"
+    "test": "cd ../../.. && vitest run packages/sports/football/src"
   },
   "dependencies": {
     "@stadion-engine/data": "workspace:*",
