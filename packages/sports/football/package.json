@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run --config ../../../vitest.config.ts"
+    "test": "vitest run --config ../../../vitest.config.ts src"
   },
   "dependencies": {
     "@stadion-engine/data": "workspace:*",
