@@ -1,18 +1,30 @@
 /// <reference lib="webworker" />
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { runFootballSeason, selectStartingEleven } from "@stadion-engine/football";
-import type { SeasonView, WorkerRequest, WorkerResponse } from "./messages";
+import {
+  rehydrateFootballPayload,
+  runFootballSeason,
+  selectStartingEleven,
+  type FootballSavePayload,
+  type SeasonResult,
+} from "@stadion-engine/football";
+import type { MarketEventView, SeasonView, WorkerRequest, WorkerResponse } from "./messages";
 
-function buildSeasonView(
-  seed: number,
-  teams: number,
-  strategyByClubId?: Record<string, string>,
-): SeasonView {
-  const result = runFootballSeason({
-    seed,
-    teams,
-    ...(strategyByClubId ? { strategyByClubId } : {}),
-  });
+function toMarketEventViews(
+  events: SeasonResult["marketEvents"] | FootballSavePayload["marketEvents"],
+): MarketEventView[] {
+  return (events ?? []).map((event) => ({
+    kind: event.kind,
+    athleteId: event.athleteId,
+    athleteName: event.athleteName,
+    detail: event.detail,
+    ...(event.fromId === undefined ? {} : { fromId: event.fromId }),
+    ...(event.toId === undefined ? {} : { toId: event.toId }),
+    ...(event.fee === undefined ? {} : { fee: event.fee }),
+    ...(event.wage === undefined ? {} : { wage: event.wage }),
+  }));
+}
+
+function seasonViewFromResult(result: SeasonResult, seed: number, teams: number): SeasonView {
   const nameById: Record<string, string> = {};
   for (const participant of result.universe.participants) {
     nameById[participant.id] = participant.name;
@@ -37,6 +49,9 @@ function buildSeasonView(
       reputation: participant.reputation,
       strategyId: participant.defaultStrategyId ?? "balanced",
       lineup,
+      balance: participant.finances.balance,
+      transferBudget: participant.finances.transferBudget,
+      wageBudget: participant.finances.wageBudget,
     };
   });
 
@@ -72,18 +87,69 @@ function buildSeasonView(
     })),
     clubs,
     fixtures,
+    marketEvents: toMarketEventViews(result.marketEvents),
+  };
+}
+
+function savePayloadFromResult(result: SeasonResult): FootballSavePayload {
+  return {
+    universe: result.universe,
+    standings: result.standings,
+    fixtures: result.fixtures,
+    marketEvents: result.marketEvents.map((event) => ({ ...event })),
+  };
+}
+
+function seasonViewFromPayload(
+  payload: FootballSavePayload,
+  seed: number,
+  teams: number,
+): { season: SeasonView; savePayload: FootballSavePayload } {
+  const hydrated = rehydrateFootballPayload(payload);
+  const result: SeasonResult = {
+    universe: hydrated.universe,
+    fixtures: hydrated.fixtures,
+    standings: hydrated.standings,
+    averageCurrentAbility: 0,
+    marketEvents: hydrated.marketEvents ?? [],
+  };
+  return {
+    season: seasonViewFromResult(result, seed, teams),
+    savePayload: hydrated,
   };
 }
 
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const message = event.data;
   try {
-    if (message.type !== "simulate") {
-      throw new Error(`unknown worker message: ${(message as { type: string }).type}`);
+    if (message.type === "simulate") {
+      const result = runFootballSeason({
+        seed: message.seed,
+        teams: message.teams,
+        ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
+      });
+      const season = seasonViewFromResult(result, message.seed, message.teams);
+      const response: WorkerResponse = {
+        type: "ok",
+        season,
+        savePayload: savePayloadFromResult(result),
+      };
+      self.postMessage(response);
+      return;
     }
-    const season = buildSeasonView(message.seed, message.teams, message.strategyByClubId);
-    const response: WorkerResponse = { type: "ok", season };
-    self.postMessage(response);
+
+    if (message.type === "load") {
+      const { season, savePayload } = seasonViewFromPayload(
+        message.payload,
+        message.seed,
+        message.teams,
+      );
+      const response: WorkerResponse = { type: "ok", season, savePayload };
+      self.postMessage(response);
+      return;
+    }
+
+    throw new Error(`unknown worker message: ${(message as { type: string }).type}`);
   } catch (error) {
     const response: WorkerResponse = {
       type: "error",
