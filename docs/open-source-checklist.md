@@ -20,12 +20,18 @@ Antes / ao tornar o GitHub público:
 
 ## Good first issues (paralelas ao desenvolvimento principal)
 
-Escopo deliberadamente longe do core (engine L2/L3, desktop de produto, mercado). Preferir docs, fixtures e testes em arquivos novos.
+Escopo deliberadamente longe do core de produto. Preferir docs, fixtures e testes em arquivos novos (ou diffs mínimos em validate/i18n JSON).
+
+### Abertas
 
 1. [#3](https://github.com/stadion-engine/stadion-engine/issues/3) — Fixture Data Pack fictícia extra
 2. [#4](https://github.com/stadion-engine/stadion-engine/issues/4) — Alinhar um par docs PT/EN
-3. [#5](https://github.com/stadion-engine/stadion-engine/issues/5) — Teste CLI de reprodutibilidade
+3. [#5](https://github.com/stadion-engine/stadion-engine/issues/5) — Teste CLI de reprodutibilidade (futebol)
 4. [#6](https://github.com/stadion-engine/stadion-engine/issues/6) — Mensagens de validação do Data Pack
-5. [#7](https://github.com/stadion-engine/stadion-engine/issues/7) — Expandir guia de testes / CI local
+5. [#7](https://github.com/stadion-engine/stadion-engine/issues/7) — Expandir guia de testes / CI local (+ Tauri deps)
+6. [#14](https://github.com/stadion-engine/stadion-engine/issues/14) — Documentar campanha dia a dia no guia de testes
+7. [#15](https://github.com/stadion-engine/stadion-engine/issues/15) — Documentar skin packs e `sample-amber`
+8. [#16](https://github.com/stadion-engine/stadion-engine/issues/16) — Testes de `assignRoundRobinDates` / dia de descanso
+9. [#17](https://github.com/stadion-engine/stadion-engine/issues/17) — Teste CLI de reprodutibilidade (basquete)
 
-**Fora de GFI por agora:** i18n desktop, football L2/L3, mercado, basketball engine, congelar schema.
+**Fora de GFI por agora:** modo manager, transferências manuais, calendário/competições multi-torneio, aprofundar L3 tick, congelar schema de Data Pack, refactors grandes do shell desktop.
