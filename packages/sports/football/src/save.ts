@@ -12,10 +12,11 @@ import {
   type StandingRow,
 } from "@stadion-engine/kernel";
 import type { FootballAttributes } from "./attributes.js";
+import { assignRoundRobinDates } from "./dates.js";
 import type { FootballUniverse } from "./generate.js";
-import { createFootballSportPack } from "./sport-pack.js";
 import type { MarketEvent } from "./market-ai.js";
 import type { CampaignPhase, FootballCampaign, SeasonResult } from "./season.js";
+import { createFootballSportPack } from "./sport-pack.js";
 
 export const FOOTBALL_ENGINE_VERSION = "0.0.0-dev";
 
@@ -30,6 +31,9 @@ export interface FootballCampaignSaveFields {
   phase: CampaignPhase;
   rngState: number;
   rounds: number[];
+  currentDate: string;
+  seasonStartDate: string;
+  winterDate: string;
 }
 
 export interface FootballSavePayload {
@@ -48,6 +52,9 @@ export interface FootballSavePayload {
   phase?: CampaignPhase;
   rngState?: number;
   rounds?: number[];
+  currentDate?: string;
+  seasonStartDate?: string;
+  winterDate?: string;
 }
 
 function rehydrateParticipant(raw: Participant): Participant {
@@ -105,6 +112,25 @@ function rehydrateStanding(raw: StandingRow): StandingRow {
   };
 }
 
+function synthesizeCalendarFields(
+  payload: FootballSavePayload,
+): Pick<FootballCampaignSaveFields, "currentDate" | "seasonStartDate" | "winterDate"> {
+  const year = payload.universe.seasonYear;
+  const seasonStartDate = payload.seasonStartDate ?? `${year}-08-10`;
+  const winterRound = payload.winterRound ?? 0;
+  const rounds = payload.rounds ?? [];
+  const winterIndex = Math.max(0, rounds.indexOf(winterRound));
+  const winterDate =
+    payload.winterDate ??
+    (() => {
+      const d = new Date(`${seasonStartDate}T12:00:00.000Z`);
+      d.setUTCDate(d.getUTCDate() + winterIndex * 7);
+      return d.toISOString().slice(0, 10);
+    })();
+  const currentDate = payload.currentDate ?? seasonStartDate;
+  return { currentDate, seasonStartDate, winterDate };
+}
+
 function campaignFieldsFromPayload(
   payload: FootballSavePayload,
 ): FootballCampaignSaveFields | undefined {
@@ -121,6 +147,7 @@ function campaignFieldsFromPayload(
   ) {
     return undefined;
   }
+  const calendar = synthesizeCalendarFields(payload);
   return {
     seasonSeed: payload.seasonSeed,
     teams: payload.teams,
@@ -131,6 +158,7 @@ function campaignFieldsFromPayload(
     phase: payload.phase,
     rngState: payload.rngState,
     rounds: [...payload.rounds],
+    ...calendar,
   };
 }
 
@@ -154,7 +182,13 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
     fixtures: payload.fixtures.map(rehydrateFixture),
     ...(payload.marketEvents === undefined
       ? {}
-      : { marketEvents: payload.marketEvents.map((event) => ({ ...event })) }),
+      : {
+          marketEvents: payload.marketEvents.map((event) => ({
+            ...event,
+            ...(event.fromName === undefined ? {} : { fromName: event.fromName }),
+            ...(event.toName === undefined ? {} : { toName: event.toName }),
+          })),
+        }),
     ...(campaign === undefined
       ? {}
       : {
@@ -167,6 +201,9 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
           phase: campaign.phase,
           rngState: campaign.rngState,
           rounds: campaign.rounds,
+          currentDate: campaign.currentDate,
+          seasonStartDate: campaign.seasonStartDate,
+          winterDate: campaign.winterDate,
         }),
   };
 }
@@ -186,6 +223,9 @@ export function footballSavePayloadFromCampaign(campaign: FootballCampaign): Foo
     phase: campaign.phase,
     rngState: campaign.rngState,
     rounds: [...campaign.rounds],
+    currentDate: campaign.currentDate,
+    seasonStartDate: campaign.seasonStartDate,
+    winterDate: campaign.winterDate,
   };
 }
 
@@ -197,6 +237,16 @@ export function footballCampaignFromSavePayload(
   const hydrated = rehydrateFootballPayload(payload);
   const fields = campaignFieldsFromPayload(hydrated);
   if (!fields || fields.phase === "ended") return null;
+
+  // Backfill scheduledOn on older saves that only had round indexes.
+  if (hydrated.fixtures.some((fixture) => !fixture.scheduledOn)) {
+    assignRoundRobinDates(
+      hydrated.fixtures,
+      hydrated.universe.seasonYear,
+      fields.rounds,
+      fields.winterRound,
+    );
+  }
 
   return {
     universe: hydrated.universe,
@@ -213,6 +263,9 @@ export function footballCampaignFromSavePayload(
     phase: fields.phase,
     rngState: fields.rngState,
     rounds: fields.rounds,
+    currentDate: fields.currentDate,
+    seasonStartDate: fields.seasonStartDate,
+    winterDate: fields.winterDate,
   };
 }
 

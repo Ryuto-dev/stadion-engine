@@ -106,6 +106,17 @@ export function recoverBetweenMatchdays(
   };
 }
 
+/** One calendar-day recovery tick (injuries, fatigue, slight form drift toward 1). */
+export function recoverDaily(athlete: Athlete<FootballAttributes>): Athlete<FootballAttributes> {
+  const formDrift = athlete.form < 1 ? 0.01 : athlete.form > 1 ? -0.01 : 0;
+  return {
+    ...athlete,
+    fatigue: clamp(athlete.fatigue - 1, 0, 100),
+    injuryDaysRemaining: Math.max(0, athlete.injuryDaysRemaining - 1),
+    form: clamp(athlete.form + formDrift, 0.8, 1.2),
+  };
+}
+
 export function isAvailable(athlete: Athlete<FootballAttributes>): boolean {
   return athlete.injuryDaysRemaining <= 0;
 }

@@ -17,7 +17,13 @@ import { footballUniverseFromDataPack } from "./from-datapack.js";
 import { generateFootballUniverse, type FootballUniverse } from "./generate.js";
 import { selectStartingEleven } from "./lineup.js";
 import { runFootballTransferWindow, type MarketEvent } from "./market-ai.js";
-import { applyMatchFatigue, developAthlete, recoverBetweenMatchdays } from "./progression.js";
+import { addDaysIso, assignRoundRobinDates, lastScheduledDate } from "./dates.js";
+import {
+  applyMatchFatigue,
+  developAthlete,
+  recoverBetweenMatchdays,
+  recoverDaily,
+} from "./progression.js";
 import { createFootballSportPack } from "./sport-pack.js";
 import { tacticsFromStrategyId } from "./tactics.js";
 
@@ -37,7 +43,7 @@ export interface RunSeasonOptions {
   strategyByClubId?: Readonly<Record<string, string>>;
 }
 
-/** Mid-season / observer campaign — advance one matchday at a time. */
+/** Mid-season / observer campaign — advance by calendar day (or matchday shortcut). */
 export type CampaignPhase = "playing" | "ended";
 
 export interface FootballCampaign {
@@ -59,6 +65,12 @@ export interface FootballCampaign {
   /** Mulberry32 state for the season RNG (windows + end-of-season aging). */
   rngState: number;
   rounds: number[];
+  /** ISO calendar date the campaign clock is on (YYYY-MM-DD). */
+  currentDate: string;
+  /** First matchday date / season kickoff (YYYY-MM-DD). */
+  seasonStartDate: string;
+  /** ISO date when the winter transfer window runs. */
+  winterDate: string;
 }
 
 function averageCa(universe: FootballUniverse): number {
@@ -95,71 +107,99 @@ function campaignToSeasonResult(campaign: FootballCampaign): SeasonResult {
   };
 }
 
-function simulateRound(campaign: FootballCampaign, round: number): void {
+function simulateFixture(campaign: FootballCampaign, fixture: Fixture): void {
+  if (fixture.result) return;
+
   const pack = createFootballSportPack();
-  const { universe, fixtures, standings, seasonSeed } = campaign;
+  const { universe, standings, seasonSeed } = campaign;
+  const homeId = fixture.participantIds[0];
+  const awayId = fixture.participantIds[1];
+  if (!homeId || !awayId) return;
+
+  const home = universe.participants.find((p) => p.id === homeId);
+  const away = universe.participants.find((p) => p.id === awayId);
+  if (!home || !away) return;
+
+  const sheet = {
+    home: selectStartingEleven(home, universe.athletes),
+    away: selectStartingEleven(away, universe.athletes),
+    homeTactics: tacticsFromStrategyId(home.defaultStrategyId),
+    awayTactics: tacticsFromStrategyId(away.defaultStrategyId),
+  };
+
+  const matchRng = createRng((seasonSeed ^ hashString(fixture.id) ^ (fixture.round * 7919)) >>> 0);
+  const result = pack.matchEngine.simulate({ participants: [homeId, awayId], sheet }, matchRng);
+
+  const outcome = {
+    scores: result.scores,
+    ...(result.winner === undefined ? {} : { winner: result.winner }),
+  };
+  fixture.result = outcome;
+  applyFixtureResult(standings, fixture, outcome, pack.competitionRules.points);
+
+  applyMatchdayRevenue(home, away);
+  paySquadWages(home, universe.athletes);
+  paySquadWages(away, universe.athletes);
+
+  const homeStarters = new Set(sheet.home.map((p) => p.athleteId));
+  const awayStarters = new Set(sheet.away.map((p) => p.athleteId));
+
+  for (const athleteId of home.squad) {
+    const athlete = universe.athletes[athleteId];
+    if (!athlete) continue;
+    universe.athletes[athleteId] = applyMatchFatigue(
+      athlete,
+      homeStarters.has(athlete.id),
+      matchRng,
+      { pressing: sheet.homeTactics?.pressing },
+    );
+  }
+  for (const athleteId of away.squad) {
+    const athlete = universe.athletes[athleteId];
+    if (!athlete) continue;
+    universe.athletes[athleteId] = applyMatchFatigue(
+      athlete,
+      awayStarters.has(athlete.id),
+      matchRng,
+      { pressing: sheet.awayTactics?.pressing },
+    );
+  }
+}
+
+function simulateRound(campaign: FootballCampaign, round: number): void {
+  const { universe, fixtures } = campaign;
   const byRound = groupFixturesByRound(fixtures);
   const roundFixtures = byRound.get(round) ?? [];
 
   for (const fixture of roundFixtures) {
-    const homeId = fixture.participantIds[0];
-    const awayId = fixture.participantIds[1];
-    if (!homeId || !awayId) continue;
-
-    const home = universe.participants.find((p) => p.id === homeId);
-    const away = universe.participants.find((p) => p.id === awayId);
-    if (!home || !away) continue;
-
-    const sheet = {
-      home: selectStartingEleven(home, universe.athletes),
-      away: selectStartingEleven(away, universe.athletes),
-      homeTactics: tacticsFromStrategyId(home.defaultStrategyId),
-      awayTactics: tacticsFromStrategyId(away.defaultStrategyId),
-    };
-
-    const matchRng = createRng((seasonSeed ^ hashString(fixture.id) ^ (round * 7919)) >>> 0);
-    const result = pack.matchEngine.simulate({ participants: [homeId, awayId], sheet }, matchRng);
-
-    const outcome = {
-      scores: result.scores,
-      ...(result.winner === undefined ? {} : { winner: result.winner }),
-    };
-    fixture.result = outcome;
-    applyFixtureResult(standings, fixture, outcome, pack.competitionRules.points);
-
-    applyMatchdayRevenue(home, away);
-    paySquadWages(home, universe.athletes);
-    paySquadWages(away, universe.athletes);
-
-    const homeStarters = new Set(sheet.home.map((p) => p.athleteId));
-    const awayStarters = new Set(sheet.away.map((p) => p.athleteId));
-
-    for (const athleteId of home.squad) {
-      const athlete = universe.athletes[athleteId];
-      if (!athlete) continue;
-      universe.athletes[athleteId] = applyMatchFatigue(
-        athlete,
-        homeStarters.has(athlete.id),
-        matchRng,
-        { pressing: sheet.homeTactics?.pressing },
-      );
-    }
-    for (const athleteId of away.squad) {
-      const athlete = universe.athletes[athleteId];
-      if (!athlete) continue;
-      universe.athletes[athleteId] = applyMatchFatigue(
-        athlete,
-        awayStarters.has(athlete.id),
-        matchRng,
-        { pressing: sheet.awayTactics?.pressing },
-      );
-    }
+    simulateFixture(campaign, fixture);
   }
 
   for (const athleteId of Object.keys(universe.athletes)) {
     const athlete = universe.athletes[athleteId];
     if (!athlete) continue;
     universe.athletes[athleteId] = recoverBetweenMatchdays(athlete);
+  }
+}
+
+function syncNextRoundFromResults(campaign: FootballCampaign): void {
+  for (const round of campaign.rounds) {
+    const fixtures = campaign.fixtures.filter((fixture) => fixture.round === round);
+    const allPlayed = fixtures.length > 0 && fixtures.every((fixture) => fixture.result);
+    if (!allPlayed) {
+      campaign.nextRound = round;
+      return;
+    }
+  }
+  const last = campaign.rounds[campaign.rounds.length - 1];
+  campaign.nextRound = (last ?? 0) + 1;
+}
+
+function applyDailyRecovery(campaign: FootballCampaign): void {
+  for (const athleteId of Object.keys(campaign.universe.athletes)) {
+    const athlete = campaign.universe.athletes[athleteId];
+    if (!athlete) continue;
+    campaign.universe.athletes[athleteId] = recoverDaily(athlete);
   }
 }
 
@@ -230,6 +270,12 @@ export function createFootballCampaignFromUniverse(
   const rounds = [...byRound.keys()].sort((a, b) => a - b);
   const winterRound = rounds[Math.floor(rounds.length / 2)] ?? 0;
   const nextRound = rounds[0] ?? 1;
+  const { seasonStartDate, winterDate } = assignRoundRobinDates(
+    fixtures,
+    universe.seasonYear,
+    rounds,
+    winterRound,
+  );
 
   return {
     universe,
@@ -246,6 +292,9 @@ export function createFootballCampaignFromUniverse(
     phase: rounds.length === 0 ? "ended" : "playing",
     rngState: seasonRng.state(),
     rounds,
+    currentDate: seasonStartDate,
+    seasonStartDate,
+    winterDate,
   };
 }
 
@@ -290,7 +339,57 @@ export function createFootballCampaignFromDataPack(
   });
 }
 
-/** Plays the next scheduled round; finishes the season after the last round. */
+/**
+ * Advances one calendar day: daily recovery, optional winter window,
+ * fixtures scheduled for `currentDate`, then bump the clock.
+ */
+export function advanceFootballDay(campaign: FootballCampaign): FootballCampaign {
+  if (campaign.phase === "ended") return campaign;
+
+  applyDailyRecovery(campaign);
+
+  const seasonRng = createRng(campaign.rngState);
+
+  if (!campaign.winterDone && campaign.currentDate === campaign.winterDate) {
+    campaign.marketEvents.push(
+      ...runFootballTransferWindow(campaign.universe, seasonRng, { maxTransfers: 6 }),
+    );
+    campaign.winterDone = true;
+  }
+
+  const todays = campaign.fixtures.filter(
+    (fixture) => fixture.scheduledOn === campaign.currentDate && !fixture.result,
+  );
+  for (const fixture of todays) {
+    simulateFixture(campaign, fixture);
+  }
+
+  campaign.rngState = seasonRng.state();
+  syncNextRoundFromResults(campaign);
+
+  const unfinished = campaign.fixtures.some((fixture) => !fixture.result);
+  if (!unfinished) {
+    return finishFootballSeason(campaign);
+  }
+
+  campaign.currentDate = addDaysIso(campaign.currentDate, 1);
+  return campaign;
+}
+
+/** Advance up to `count` calendar days (or until the season ends). */
+export function advanceFootballDays(campaign: FootballCampaign, count: number): FootballCampaign {
+  const n = Math.max(0, Math.floor(count));
+  for (let i = 0; i < n; i += 1) {
+    if (campaign.phase === "ended") break;
+    advanceFootballDay(campaign);
+  }
+  return campaign;
+}
+
+/**
+ * Compatibility shortcut: play the next scheduled round in one step
+ * (legacy recovery semantics — used for seed-parity tests / CLI).
+ */
 export function advanceFootballMatchday(campaign: FootballCampaign): FootballCampaign {
   if (campaign.phase === "ended") return campaign;
 
@@ -310,6 +409,12 @@ export function advanceFootballMatchday(campaign: FootballCampaign): FootballCam
 
   simulateRound(campaign, campaign.nextRound);
   campaign.rngState = seasonRng.state();
+
+  // Keep the calendar clock aligned with the round just played.
+  const played = campaign.fixtures.find((fixture) => fixture.round === campaign.nextRound);
+  if (played?.scheduledOn) {
+    campaign.currentDate = addDaysIso(played.scheduledOn, 1);
+  }
 
   const nextIndex = roundIndex + 1;
   if (nextIndex >= campaign.rounds.length) {
@@ -334,10 +439,27 @@ export function advanceFootballMatchdays(
   return campaign;
 }
 
-/** Play the remaining matchdays through end-of-season. */
+/** Play the remaining schedule through end-of-season (matchday path for determinism). */
 export function playFootballCampaignToEnd(campaign: FootballCampaign): FootballCampaign {
   while (campaign.phase !== "ended") {
     advanceFootballMatchday(campaign);
+  }
+  return campaign;
+}
+
+/** Play remaining days through end-of-season (calendar path used by desktop). */
+export function playFootballCampaignToEndByDay(campaign: FootballCampaign): FootballCampaign {
+  let guard = 0;
+  const last = lastScheduledDate(campaign.fixtures);
+  const maxDays = last
+    ? Math.max(365, campaign.totalRounds * 7 + 30)
+    : campaign.totalRounds * 7 + 30;
+  while (campaign.phase !== "ended" && guard < maxDays) {
+    advanceFootballDay(campaign);
+    guard += 1;
+  }
+  if (campaign.phase !== "ended") {
+    finishFootballSeason(campaign);
   }
   return campaign;
 }

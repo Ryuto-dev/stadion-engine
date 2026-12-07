@@ -19,7 +19,12 @@ export {
   type CalibrationReport,
   type Level2CalibrationReport,
 } from "./calibrate.js";
-export { FOOTBALL_EVENT_KINDS, type FootballEventKind, type FootballMatchEvent } from "./events.js";
+export {
+  FOOTBALL_EVENT_KINDS,
+  computeEventRateModifiers,
+  type FootballEventKind,
+  type FootballMatchEvent,
+} from "./events.js";
 export {
   generateAthlete,
   generateClub,
@@ -30,11 +35,16 @@ export { footballUniverseFromDataPack } from "./from-datapack.js";
 export { selectStartingEleven } from "./lineup.js";
 export {
   estimateFootballMarketValue,
-  formatMarketEvents,
   runFootballTransferWindow,
   type MarketEvent,
   type MarketEventKind,
 } from "./market-ai.js";
+export {
+  formatMarketEventDetail,
+  formatMarketEvents,
+  marketEventMessage,
+  type MarketTranslate,
+} from "./market-message.js";
 export {
   createFootballLevel1Engine,
   createFootballLevel2Engine,
@@ -58,8 +68,12 @@ export {
   isAvailable,
   PEAK_AGE,
   recoverBetweenMatchdays,
+  recoverDaily,
 } from "./progression.js";
+export { addDaysIso, assignRoundRobinDates, compareIsoDates, lastScheduledDate } from "./dates.js";
 export {
+  advanceFootballDay,
+  advanceFootballDays,
   advanceFootballMatchday,
   advanceFootballMatchdays,
   createFootballCampaign,
@@ -69,6 +83,7 @@ export {
   footballCampaignSnapshot,
   formatStandingsTable,
   playFootballCampaignToEnd,
+  playFootballCampaignToEndByDay,
   runFootballSeason,
   runFootballSeasons,
   simulateFootballSeason,
@@ -91,6 +106,7 @@ export {
 } from "./save.js";
 export {
   applyTacticsToStrength,
+  averageLineupReadiness,
   computeExpectedGoals,
   computeTeamStrength,
   DEFAULT_LEVEL1_PARAMS,
