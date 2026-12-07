@@ -39,11 +39,17 @@ docs: clarify sport pack boundaries
 1. Look for issues labeled `good first issue` (ideas in `docs/open-source-checklist.en.md`).
 2. Fork and create a branch (`feat/...`, `fix/...`, `docs/...`).
 3. Install with `pnpm install` (pnpm only) and run: `pnpm lint && pnpm typecheck && pnpm test`.
-4. Open a **pull request targeting `main` only**. Direct pushes to `main` are blocked.
-5. The maintainer (`@adrianoanschau`) reviews and merges. Do not expect self-merge.
-6. Sign off every commit (`git commit -s`) for the DCO.
+4. If the PR changes user-facing behavior or a package API, add a Changeset: `pnpm changeset` (pick `patch` / `minor` / `major`, English summary). Commit the file under `.changeset/`. Conventional Commits alone do **not** bump versions.
+5. Open a **pull request targeting `main` only**. Direct pushes to `main` are blocked.
+6. The maintainer (`@adrianoanschau`) reviews and merges. Do not expect self-merge.
+7. Sign off every commit (`git commit -s`) for the DCO.
 
 Husky runs `lint-staged` then full `pnpm lint` on pre-commit (commit is blocked if lint fails), and `commitlint` on commit-msg.
+
+## Releases (SemVer)
+
+- Versioning uses [Changesets](https://github.com/changesets/changesets) with a **fixed** SemVer across the monorepo.
+- Merging to `main` with pending changesets opens a **Version Packages** PR. Merging that PR tags `vX.Y.Z` and creates a **GitHub Release** (changelog). There is **no npm publish** yet; packages stay `private`.
 
 ## Desktop app (Tauri)
 

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
+  "changelog": ["@changesets/changelog-github", { "repo": "stadion-engine/stadion-engine" }],
+  "commit": false,
+  "fixed": [
+    [
+      "@stadion-engine/kernel",
+      "@stadion-engine/football",
+      "@stadion-engine/basketball",
+      "@stadion-engine/data",
+      "@stadion-engine/persist",
+      "@stadion-engine/i18n",
+      "@stadion-engine/cli",
+      "@stadion-engine/desktop"
+    ]
+  ],
+  "linked": [],
+  "access": "restricted",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": [],
+  "privatePackages": {
+    "version": true,
+    "tag": true
+  }
+}
