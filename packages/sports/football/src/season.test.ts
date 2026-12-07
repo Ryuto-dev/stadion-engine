@@ -1,6 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { loadDataPackFromDirectory } from "@stadion-engine/data/node";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { runFootballSeason, runFootballSeasons } from "./season.js";
+import {
+  footballCampaignFromSavePayload,
+  footballSavePayloadFromCampaign,
+  rehydrateFootballPayload,
+} from "./save.js";
+import {
+  advanceFootballMatchday,
+  createFootballCampaign,
+  createFootballCampaignFromDataPack,
+  playFootballCampaignToEnd,
+  runFootballSeason,
+  runFootballSeasons,
+} from "./season.js";
+
+const samplePackDir = fileURLToPath(
+  new URL("../../../data/fixtures/sample-fictional", import.meta.url),
+);
 
 describe("runFootballSeason", () => {
   it("produces a complete deterministic table for 8 teams", () => {
@@ -13,6 +31,93 @@ describe("runFootballSeason", () => {
     expect(a.standings.every((row) => row.played === 14)).toBe(true);
     expect(a.standings[0]?.points).toBeGreaterThan(0);
     expect(a.marketEvents.length).toBeGreaterThan(0);
+  });
+});
+
+describe("observer campaign", () => {
+  it("matchday advances match a full runFootballSeason with the same seed", () => {
+    const full = runFootballSeason({ seed: 42, teams: 8 });
+    const campaign = createFootballCampaign({ seed: 42, teams: 8 });
+    expect(campaign.phase).toBe("playing");
+    expect(campaign.nextRound).toBe(1);
+    expect(campaign.fixtures.every((fixture) => fixture.result === undefined)).toBe(true);
+
+    playFootballCampaignToEnd(campaign);
+
+    expect(campaign.phase).toBe("ended");
+    expect(campaign.standings).toEqual(full.standings);
+    expect(campaign.marketEvents).toEqual(full.marketEvents);
+    expect(campaign.fixtures.map((fixture) => fixture.result)).toEqual(
+      full.fixtures.map((fixture) => fixture.result),
+    );
+  });
+
+  it("pauses mid-season with only k rounds played", () => {
+    const campaign = createFootballCampaign({ seed: 99, teams: 6 });
+    const k = 3;
+    for (let i = 0; i < k; i += 1) {
+      advanceFootballMatchday(campaign);
+    }
+
+    expect(campaign.phase).toBe("playing");
+    expect(campaign.nextRound).toBe(campaign.rounds[k]);
+    const played = campaign.standings.map((row) => row.played);
+    expect(played.every((value) => value === k)).toBe(true);
+    const finishedFixtures = campaign.fixtures.filter((fixture) => fixture.result !== undefined);
+    const expectedPerRound = campaign.teams / 2;
+    expect(finishedFixtures).toHaveLength(k * expectedPerRound);
+  });
+
+  it("runs the winter window once on the winter round", () => {
+    const campaign = createFootballCampaign({ seed: 7, teams: 6 });
+    const summerEvents = campaign.marketEvents.length;
+    expect(summerEvents).toBeGreaterThan(0);
+
+    while (campaign.phase === "playing" && campaign.nextRound !== campaign.winterRound) {
+      advanceFootballMatchday(campaign);
+    }
+    expect(campaign.winterDone).toBe(false);
+    expect(campaign.nextRound).toBe(campaign.winterRound);
+
+    advanceFootballMatchday(campaign);
+    expect(campaign.winterDone).toBe(true);
+    const afterWinter = campaign.marketEvents.length;
+    expect(afterWinter).toBeGreaterThan(summerEvents);
+
+    const beforeMore = campaign.marketEvents.length;
+    advanceFootballMatchday(campaign);
+    expect(campaign.marketEvents.length).toBe(beforeMore);
+  });
+
+  it("round-trips a mid-campaign save and continues from the same nextRound", () => {
+    const campaign = createFootballCampaign({ seed: 55, teams: 6 });
+    advanceFootballMatchday(campaign);
+    advanceFootballMatchday(campaign);
+    const nextRound = campaign.nextRound;
+    const payload = rehydrateFootballPayload(footballSavePayloadFromCampaign(campaign));
+    const resumed = footballCampaignFromSavePayload(payload, 55);
+    expect(resumed).not.toBeNull();
+    expect(resumed!.nextRound).toBe(nextRound);
+    expect(resumed!.phase).toBe("playing");
+
+    playFootballCampaignToEnd(resumed!);
+    const full = runFootballSeason({ seed: 55, teams: 6 });
+    expect(resumed!.standings).toEqual(full.standings);
+  });
+
+  it("starts a campaign from a football data pack", () => {
+    const loaded = loadDataPackFromDirectory(samplePackDir);
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) return;
+
+    const campaign = createFootballCampaignFromDataPack(loaded.pack, { seed: 42 });
+    expect(campaign.phase).toBe("playing");
+    expect(campaign.teams).toBe(4);
+    expect(campaign.universe.participants).toHaveLength(4);
+    expect(campaign.fixtures.every((fixture) => fixture.result === undefined)).toBe(true);
+
+    advanceFootballMatchday(campaign);
+    expect(campaign.standings.every((row) => row.played === 1)).toBe(true);
   });
 });
 
