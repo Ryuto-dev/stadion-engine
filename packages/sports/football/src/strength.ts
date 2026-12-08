@@ -4,6 +4,7 @@ import {
   DEFENSE_SECTOR_WEIGHT,
   type FootballAttributes,
 } from "./attributes.js";
+import { hiddenReadinessFactor } from "./hidden.js";
 import type { FootballLineupPlayer } from "./sheet.js";
 import {
   computeTacticalModifiers,
@@ -11,6 +12,19 @@ import {
   normalizeTactics,
   type FootballTactics,
 } from "./tactics.js";
+
+export interface StrengthOptions {
+  /** Big-occasion intensity 0–1. */
+  occasion?: number;
+}
+
+function playerReadiness(player: FootballLineupPlayer, occasion: number): number {
+  const form = player.form ?? 1;
+  const fatigue = Math.max(0, Math.min(100, player.fatigue ?? 0));
+  const freshness = 1 - (fatigue / 100) * 0.25;
+  const base = form * freshness;
+  return base * hiddenReadinessFactor(player.consistency, player.bigGame, occasion);
+}
 
 function attackRaw(attributes: FootballAttributes): number {
   return attributes.finishing * 0.45 + attributes.shooting * 0.35 + attributes.passing * 0.2;
@@ -26,22 +40,22 @@ export interface TeamStrength {
 }
 
 /** Weighted attack/defense ratings from the starting eleven. */
-export function computeTeamStrength(lineup: readonly FootballLineupPlayer[]): TeamStrength {
+export function computeTeamStrength(
+  lineup: readonly FootballLineupPlayer[],
+  options: StrengthOptions = {},
+): TeamStrength {
   if (lineup.length === 0) {
     return { atk: 0, def: 0 };
   }
 
+  const occasion = options.occasion ?? 0;
   let atkSum = 0;
   let atkWeight = 0;
   let defSum = 0;
   let defWeight = 0;
 
   for (const player of lineup) {
-    const form = player.form ?? 1;
-    const fatigue = Math.max(0, Math.min(100, player.fatigue ?? 0));
-    // Fatigue softens contribution without zeroing a player (0.75–1.0).
-    const freshness = 1 - (fatigue / 100) * 0.25;
-    const readiness = form * freshness;
+    const readiness = playerReadiness(player, occasion);
     const attackWeight = ATTACK_SECTOR_WEIGHT[player.position];
     const defenseWeight = DEFENSE_SECTOR_WEIGHT[player.position];
 
@@ -90,14 +104,16 @@ export function applyTacticsToStrength(
   };
 }
 
-/** Mean readiness (~1) from form and fatigue for event-volume dampening. */
-export function averageLineupReadiness(lineup: readonly FootballLineupPlayer[]): number {
+/** Mean readiness (~1) from form, fatigue, and hidden traits for event volume. */
+export function averageLineupReadiness(
+  lineup: readonly FootballLineupPlayer[],
+  options: StrengthOptions = {},
+): number {
   if (lineup.length === 0) return 1;
+  const occasion = options.occasion ?? 0;
   let sum = 0;
   for (const player of lineup) {
-    const form = player.form ?? 1;
-    const fatigue = Math.max(0, Math.min(100, player.fatigue ?? 0));
-    sum += form * (1 - (fatigue / 100) * 0.25);
+    sum += playerReadiness(player, occasion);
   }
   return sum / lineup.length;
 }

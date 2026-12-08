@@ -93,14 +93,14 @@ Detalhamento em [`football-match-model.md`](football-match-model.md).
 
 ## Modelo de dados mínimo
 
-| Entidade            | Campos principais                                                                                      |
-| :------------------ | :----------------------------------------------------------------------------------------------------- |
-| Athlete             | id, nome, nascimento, posições, atributos (definidos pelo sport pack), CA, PA, contrato, forma, fadiga |
-| Participant (clube) | id, nome, reputação, elenco, estratégia padrão, finanças                                               |
-| Competition         | id, formato, participantes, regras de desempate                                                        |
-| Fixture             | id, competição, rodada, participantes, resultado                                                       |
+| Entidade            | Campos principais                                                                                               |
+| :------------------ | :-------------------------------------------------------------------------------------------------------------- |
+| Athlete             | id, nome, nascimento, posições, atributos (sport pack), CA, PA, contrato, forma, fadiga, consistency?, bigGame? |
+| Participant (clube) | id, nome, reputação, elenco, estratégia padrão, finanças                                                        |
+| Competition         | id, formato, participantes, regras de desempate                                                                 |
+| Fixture             | id, competição, rodada, participantes, resultado                                                                |
 
-Atributos ocultos (consistência, jogos importantes) entram após o Marco 2.
+Atributos ocultos no atleta: `consistency` e `bigGame` (0–100, opcionais; default 50). No futebol, consistência amortece a deriva de forma; temperamentão de jogos grandes escala a readiness conforme a “ocasião” da partida (reputação + posição na tabela).
 
 ## Data Packs (esboço)
 

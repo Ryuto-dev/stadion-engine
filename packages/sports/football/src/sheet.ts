@@ -12,6 +12,10 @@ export interface FootballLineupPlayer {
   form?: number;
   /** Fatigue 0–100; high fatigue softens contribution. */
   fatigue?: number;
+  /** Hidden consistency 0–100. */
+  consistency?: number;
+  /** Hidden big-game temperament 0–100. */
+  bigGame?: number;
 }
 
 /**
@@ -23,4 +27,6 @@ export interface FootballMatchSheet {
   away: readonly FootballLineupPlayer[];
   homeTactics?: FootballTactics;
   awayTactics?: FootballTactics;
+  /** Big-occasion intensity 0–1 (derbies / top-table clashes). */
+  occasion?: number;
 }

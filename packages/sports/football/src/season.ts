@@ -13,11 +13,12 @@ import {
   type Fixture,
   type StandingRow,
 } from "@stadion-engine/kernel";
+import { addDaysIso, assignRoundRobinDates, lastScheduledDate } from "./dates.js";
 import { footballUniverseFromDataPack } from "./from-datapack.js";
 import { generateFootballUniverse, type FootballUniverse } from "./generate.js";
+import { computeMatchOccasion } from "./hidden.js";
 import { selectStartingEleven } from "./lineup.js";
 import { runFootballTransferWindow, type MarketEvent } from "./market-ai.js";
-import { addDaysIso, assignRoundRobinDates, lastScheduledDate } from "./dates.js";
 import {
   applyMatchFatigue,
   developAthlete,
@@ -120,11 +121,23 @@ function simulateFixture(campaign: FootballCampaign, fixture: Fixture): void {
   const away = universe.participants.find((p) => p.id === awayId);
   if (!home || !away) return;
 
+  const sorted = sortedStandings(standings, campaign.fixtures);
+  const homeRank = sorted.findIndex((row) => row.participantId === homeId) + 1 || undefined;
+  const awayRank = sorted.findIndex((row) => row.participantId === awayId) + 1 || undefined;
+  const occasion = computeMatchOccasion({
+    homeReputation: home.reputation,
+    awayReputation: away.reputation,
+    ...(homeRank ? { homeRank } : {}),
+    ...(awayRank ? { awayRank } : {}),
+    teamCount: universe.participants.length,
+  });
+
   const sheet = {
     home: selectStartingEleven(home, universe.athletes),
     away: selectStartingEleven(away, universe.athletes),
     homeTactics: tacticsFromStrategyId(home.defaultStrategyId),
     awayTactics: tacticsFromStrategyId(away.defaultStrategyId),
+    occasion,
   };
 
   const matchRng = createRng((seasonSeed ^ hashString(fixture.id) ^ (fixture.round * 7919)) >>> 0);

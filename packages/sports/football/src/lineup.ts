@@ -57,6 +57,8 @@ export function selectStartingEleven(
       attributes: candidate.attributes,
       form: candidate.form,
       fatigue: candidate.fatigue,
+      ...(candidate.consistency === undefined ? {} : { consistency: candidate.consistency }),
+      ...(candidate.bigGame === undefined ? {} : { bigGame: candidate.bigGame }),
     });
   }
 

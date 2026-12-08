@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Athlete, Rng } from "@stadion-engine/kernel";
 import { createDefaultFootballAttributes, type FootballAttributes } from "./attributes.js";
+import { consistencyFormDriftScale } from "./hidden.js";
 
 export const PEAK_AGE = 28;
 export const MAX_ATTRIBUTE = 20;
@@ -108,7 +109,8 @@ export function recoverBetweenMatchdays(
 
 /** One calendar-day recovery tick (injuries, fatigue, slight form drift toward 1). */
 export function recoverDaily(athlete: Athlete<FootballAttributes>): Athlete<FootballAttributes> {
-  const formDrift = athlete.form < 1 ? 0.01 : athlete.form > 1 ? -0.01 : 0;
+  const baseDrift = athlete.form < 1 ? 0.01 : athlete.form > 1 ? -0.01 : 0;
+  const formDrift = baseDrift * consistencyFormDriftScale(athlete.consistency);
   return {
     ...athlete,
     fatigue: clamp(athlete.fatigue - 1, 0, 100),

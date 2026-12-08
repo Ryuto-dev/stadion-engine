@@ -79,6 +79,8 @@ export function footballUniverseFromDataPack(
       form: 1,
       fatigue: 0,
       injuryDaysRemaining: 0,
+      consistency: 50,
+      bigGame: 50,
     };
   }
 

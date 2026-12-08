@@ -69,8 +69,9 @@ export function simulateFootballMatch(
   const [homeId, awayId] = requireTwoParticipants(input.participants);
   const { homeTactics, awayTactics } = resolveSheetTactics(input.sheet);
 
-  let homeStrength = computeTeamStrength(input.sheet.home);
-  let awayStrength = computeTeamStrength(input.sheet.away);
+  const occasion = input.sheet.occasion ?? 0;
+  let homeStrength = computeTeamStrength(input.sheet.home, { occasion });
+  let awayStrength = computeTeamStrength(input.sheet.away, { occasion });
   if (options.applyTactics) {
     homeStrength = applyTacticsToStrength(homeStrength, homeTactics);
     awayStrength = applyTacticsToStrength(awayStrength, awayTactics);
@@ -88,8 +89,8 @@ export function simulateFootballMatch(
       homeTactics,
       awayTactics,
       applyTactics: options.applyTactics,
-      homeReadiness: averageLineupReadiness(input.sheet.home),
-      awayReadiness: averageLineupReadiness(input.sheet.away),
+      homeReadiness: averageLineupReadiness(input.sheet.home, { occasion }),
+      awayReadiness: averageLineupReadiness(input.sheet.away, { occasion }),
     },
     rng,
   );

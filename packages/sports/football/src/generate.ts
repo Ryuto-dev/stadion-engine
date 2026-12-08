@@ -101,6 +101,8 @@ export function generateAthlete(
     form: 0.95 + rng.next() * 0.1,
     fatigue: 0,
     injuryDaysRemaining: 0,
+    consistency: randomInt(rng, 25, 85),
+    bigGame: randomInt(rng, 25, 85),
   };
 }
 
