@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import type { DataPackGraphicsEntry } from "@stadion-engine/data";
 import {
   advanceFootballDay,
   advanceFootballDays,
@@ -23,11 +24,56 @@ import {
   type FootballSavePayload,
   type SeasonResult,
 } from "@stadion-engine/football";
+import { resolveClubGraphics, type ClubGraphicsOverride } from "@stadion-engine/graphics";
 import { sortStandings, type StandingRow } from "@stadion-engine/kernel";
-import type { MarketEventView, SeasonView, WorkerRequest, WorkerResponse } from "./messages";
+import type {
+  ClubGraphicsView,
+  ClubView,
+  MarketEventView,
+  SeasonView,
+  WorkerRequest,
+  WorkerResponse,
+} from "./messages";
 
 let activeCampaign: FootballCampaign | null = null;
 let activePackMeta: { id: string; name: string } | null = null;
+let activeGraphicsOverrides: ReadonlyMap<string, ClubGraphicsOverride> = new Map();
+
+function packGraphicsToOverrides(
+  entries: readonly DataPackGraphicsEntry[] | undefined,
+): Map<string, ClubGraphicsOverride> {
+  const map = new Map<string, ClubGraphicsOverride>();
+  for (const entry of entries ?? []) {
+    const override: ClubGraphicsOverride = { teamId: entry.teamId };
+    if (entry.colors) override.colors = entry.colors;
+    if (entry.crest?.kind === "svg" && entry.crest.markup) {
+      override.crest = { kind: "svg", markup: entry.crest.markup };
+    } else if (entry.crest?.kind === "image" && entry.crest.src) {
+      override.crest = { kind: "image", src: entry.crest.src };
+    }
+    if (entry.kits) override.kits = entry.kits;
+    map.set(entry.teamId, override);
+  }
+  return map;
+}
+
+function clubGraphicsView(teamId: string, name: string): ClubGraphicsView {
+  const resolved = resolveClubGraphics(
+    { id: teamId, name },
+    activeGraphicsOverrides.get(teamId) ?? null,
+  );
+  return {
+    primary: resolved.colors.primary,
+    secondary: resolved.colors.secondary,
+    accent: resolved.colors.accent,
+    crest:
+      resolved.crest.kind === "image"
+        ? { kind: "image", src: resolved.crest.src }
+        : { kind: "svg", markup: resolved.crest.markup },
+    homeKitMarkup: resolved.kits.home.markup,
+    awayKitMarkup: resolved.kits.away.markup,
+  };
+}
 
 function toMarketEventViews(
   events: SeasonResult["marketEvents"] | FootballSavePayload["marketEvents"],
@@ -110,7 +156,8 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
       balance: participant.finances.balance,
       transferBudget: participant.finances.transferBudget,
       wageBudget: participant.finances.wageBudget,
-    };
+      graphics: clubGraphicsView(participant.id, participant.name),
+    } satisfies ClubView;
   });
 
   const fixtures = campaign.fixtures.map((fixture) => {
@@ -214,7 +261,8 @@ function seasonViewFromEndedPayload(
       balance: participant.finances.balance,
       transferBudget: participant.finances.transferBudget,
       wageBudget: participant.finances.wageBudget,
-    };
+      graphics: clubGraphicsView(participant.id, participant.name),
+    } satisfies ClubView;
   });
 
   const fixtures = hydrated.fixtures.map((fixture) => {
@@ -288,6 +336,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
           id: message.pack.manifest.id,
           name: message.pack.manifest.name,
         };
+        activeGraphicsOverrides = packGraphicsToOverrides(message.pack.graphics);
         const campaign = createFootballCampaignFromDataPack(message.pack, {
           seed: message.seed,
           ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
@@ -297,6 +346,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       }
 
       activePackMeta = null;
+      activeGraphicsOverrides = new Map();
       const campaign = createFootballCampaign({
         seed: message.seed,
         teams: message.teams,
@@ -397,6 +447,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
 
     if (message.type === "simulate") {
       activePackMeta = null;
+      activeGraphicsOverrides = new Map();
       const campaign = createFootballCampaign({
         seed: message.seed,
         teams: message.teams,
@@ -409,6 +460,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
 
     if (message.type === "load") {
       activePackMeta = null;
+      activeGraphicsOverrides = new Map();
       const resumed = footballCampaignFromSavePayload(message.payload, message.seed);
       if (resumed) {
         self.postMessage(respondCampaign(resumed));

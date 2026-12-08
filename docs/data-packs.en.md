@@ -20,22 +20,24 @@ my-pack/
   teams.csv
   athletes.csv
   competitions.json
+  graphics.json          # optional club colors / crests / kits
 ```
 
 ### `manifest.json`
 
-| Field                | Required | Notes                                |
-| :------------------- | :------- | :----------------------------------- |
-| `schemaVersion`      | yes      | `1`                                  |
-| `id`                 | yes      | stable slug                          |
-| `name`               | yes      | display name                         |
-| `sport`              | yes      | e.g. `football`                      |
-| `license`            | yes      | e.g. `CC-BY-SA-4.0` (official packs) |
-| `author`             | yes      |                                      |
-| `description`        | no       |                                      |
-| `files.teams`        | yes      | CSV path                             |
-| `files.athletes`     | yes      | CSV path                             |
-| `files.competitions` | yes      | JSON path                            |
+| Field                | Required | Notes                                                       |
+| :------------------- | :------- | :---------------------------------------------------------- |
+| `schemaVersion`      | yes      | `1`                                                         |
+| `id`                 | yes      | stable slug                                                 |
+| `name`               | yes      | display name                                                |
+| `sport`              | yes      | e.g. `football`                                             |
+| `license`            | yes      | e.g. `CC-BY-SA-4.0` (official packs)                        |
+| `author`             | yes      |                                                             |
+| `description`        | no       |                                                             |
+| `files.teams`        | yes      | CSV path                                                    |
+| `files.athletes`     | yes      | CSV path                                                    |
+| `files.competitions` | yes      | JSON path                                                   |
+| `files.graphics`     | no       | JSON path (defaults to `graphics.json` if that file exists) |
 
 ### `teams.csv`
 
@@ -51,6 +53,19 @@ Fixed columns: `id,teamId,name,birthDate,positions,currentAbility,potentialAbili
 ### `competitions.json`
 
 Array of objects with `id`, `name`, `format` (`roundRobin`), `legs` (`1` or `2`), `teamIds`, `tieBreakers`.
+
+### `graphics.json` (optional)
+
+Array of per-team branding overrides. Clubs without an entry (or packs without this file) get **procedural** colors, crests, and kits from `@stadion-engine/graphics`.
+
+| Field                             | Notes                                                                                                                                                                                              |
+| :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `teamId`                          | must match a team id (unknown ids warn)                                                                                                                                                            |
+| `colors.primary/secondary/accent` | optional `#RRGGBB`                                                                                                                                                                                 |
+| `crest`                           | `{ "kind": "svg", "markup": "..." }`, `{ "kind": "image", "path": "logos/club.png" }` (png/jpg/webp/gif → data URL on load), or `{ "kind": "ref", "path": "…" }` (`.svg` → svg, image ext → image) |
+| `kits.home` / `kits.away`         | optional `style` (`solid` \| `stripes` \| `hoops` \| `sash`), shirt/shorts/socks/trim hex, or full `markup` SVG                                                                                    |
+
+See `packages/data/fixtures/sample-fictional/graphics.json` for a two-club example.
 
 ## Commands
 

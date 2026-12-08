@@ -83,6 +83,19 @@ export interface SquadPlayerView {
   marketValue: number;
 }
 
+/** Crest rendered as inline SVG or an image URL / data URL from the pack. */
+export type ClubCrestView = { kind: "svg"; markup: string } | { kind: "image"; src: string };
+
+/** Presentation branding resolved from procedural graphics + optional pack overrides. */
+export interface ClubGraphicsView {
+  primary: string;
+  secondary: string;
+  accent: string;
+  crest: ClubCrestView;
+  homeKitMarkup: string;
+  awayKitMarkup: string;
+}
+
 export interface ClubView {
   id: string;
   name: string;
@@ -94,6 +107,7 @@ export interface ClubView {
   balance: number;
   transferBudget: number;
   wageBudget: number;
+  graphics: ClubGraphicsView;
 }
 
 export interface FixtureView {

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import {
+  bytesToDataUrl,
   formatValidationIssues,
+  isImageAssetPath,
   loadDataPackFromFileMap,
+  mimeForAssetPath,
   type DataPackV1,
 } from "@stadion-engine/data";
 
@@ -11,7 +14,7 @@ function isTauriRuntime(): boolean {
 
 async function readDirectoryAsFileMap(directory: string): Promise<Map<string, string>> {
   const { join } = await import("@tauri-apps/api/path");
-  const { readDir, readTextFile } = await import("@tauri-apps/plugin-fs");
+  const { readDir, readFile, readTextFile } = await import("@tauri-apps/plugin-fs");
   const map = new Map<string, string>();
 
   async function walk(current: string, relative: string): Promise<void> {
@@ -22,6 +25,12 @@ async function readDirectoryAsFileMap(directory: string): Promise<Map<string, st
       const rel = relative ? `${relative}/${entry.name}` : entry.name;
       if (entry.isDirectory) {
         await walk(absolute, rel);
+        continue;
+      }
+      if (isImageAssetPath(entry.name)) {
+        const mime = mimeForAssetPath(entry.name) ?? "application/octet-stream";
+        const bytes = await readFile(absolute);
+        map.set(rel, bytesToDataUrl(bytes, mime));
         continue;
       }
       map.set(rel, await readTextFile(absolute));
@@ -74,6 +83,15 @@ export async function packFromFileList(fileList: FileList): Promise<DataPackV1> 
   for (const file of fileList) {
     const relative =
       (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+    if (isImageAssetPath(file.name) || isImageAssetPath(relative)) {
+      const mime =
+        mimeForAssetPath(file.name) ??
+        mimeForAssetPath(relative) ??
+        (file.type || "application/octet-stream");
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      map.set(relative, bytesToDataUrl(bytes, mime));
+      continue;
+    }
     map.set(relative, await file.text());
   }
   return packFromFileMap(map);
