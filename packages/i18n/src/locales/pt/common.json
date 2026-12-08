@@ -79,7 +79,7 @@
       "aria": "Calendário de jogos",
       "today": "Hoje",
       "matches": "{{count}} jogos",
-      "empty": "Sem datas próximas."
+      "empty": "Sem datas de jogos."
     },
     "fixtureGrid": {
       "empty": "Nenhum jogo para mostrar.",
@@ -88,6 +88,7 @@
     "focusClub": "Clube em foco",
     "seasonMeta": "Temporada {{year}} · {{date}} · Rodada {{played}} / {{total}} · {{phase}}{{pack}}",
     "todayFixtures": "Jogos de hoje · {{date}}",
+    "fixturesOnDate": "Jogos · {{date}}",
     "upcomingFixtures": "Próximos · a partir de {{date}}",
     "tactics": {
       "mentality": "Mentalidade",

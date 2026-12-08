@@ -21,13 +21,13 @@ function dayLabel(iso: string, locale: string): string {
   });
 }
 
-/** Upcoming calendar days that have fixtures, with "today" highlighted. */
+/** Match days with fixtures (past + upcoming), windowed around the current date. */
 export function CalendarStrip({
   fixtures,
   currentDate,
   selectedDate,
   onSelectDate,
-  maxDays = 10,
+  maxDays = 14,
 }: CalendarStripProps) {
   const { locale, t } = useLocale();
 
@@ -35,18 +35,26 @@ export function CalendarStrip({
     const counts = new Map<string, number>();
     for (const fixture of fixtures) {
       const day = fixture.scheduledOn;
-      if (!day || day < currentDate) continue;
+      if (!day) continue;
       counts.set(day, (counts.get(day) ?? 0) + 1);
     }
     if (!counts.has(currentDate)) {
       // Keep today visible even on rest days.
       counts.set(currentDate, 0);
     }
-    return [...counts.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .slice(0, maxDays)
-      .map(([iso, count]) => ({ iso, count }));
-  }, [fixtures, currentDate, maxDays]);
+    const sorted = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
+    const focusIso = selectedDate && counts.has(selectedDate) ? selectedDate : currentDate;
+    let center = sorted.findIndex(([iso]) => iso >= focusIso);
+    if (center === -1) center = Math.max(0, sorted.length - 1);
+    const half = Math.floor(maxDays / 2);
+    let start = Math.max(0, center - half);
+    let end = start + maxDays;
+    if (end > sorted.length) {
+      end = sorted.length;
+      start = Math.max(0, end - maxDays);
+    }
+    return sorted.slice(start, end).map(([iso, count]) => ({ iso, count }));
+  }, [fixtures, currentDate, selectedDate, maxDays]);
 
   if (days.length === 0) {
     return <p className="empty">{t("desktop.calendar.empty")}</p>;

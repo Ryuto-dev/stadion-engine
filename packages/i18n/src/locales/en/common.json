@@ -79,7 +79,7 @@
       "aria": "Fixture calendar",
       "today": "Today",
       "matches": "{{count}} matches",
-      "empty": "No upcoming dates."
+      "empty": "No match dates."
     },
     "fixtureGrid": {
       "empty": "No fixtures to show.",
@@ -88,6 +88,7 @@
     "focusClub": "Focus club",
     "seasonMeta": "Season {{year}} · {{date}} · Round {{played}} / {{total}} · {{phase}}{{pack}}",
     "todayFixtures": "Fixtures today · {{date}}",
+    "fixturesOnDate": "Fixtures · {{date}}",
     "upcomingFixtures": "Upcoming · from {{date}}",
     "tactics": {
       "mentality": "Mentality",

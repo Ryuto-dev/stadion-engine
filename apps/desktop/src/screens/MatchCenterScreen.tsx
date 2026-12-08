@@ -44,15 +44,12 @@ export function MatchCenterScreen({
   const { t } = useLocale();
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  const unplayed = useMemo(
-    () => season.fixtures.filter((fixture) => fixture.homeScore === null),
-    [season.fixtures],
-  );
+  const day = selectedDate ?? season.currentDate;
 
-  const filtered = useMemo(() => {
-    const day = selectedDate ?? season.currentDate;
-    return unplayed.filter((fixture) => fixture.scheduledOn === day);
-  }, [unplayed, selectedDate, season.currentDate]);
+  const filtered = useMemo(
+    () => season.fixtures.filter((fixture) => fixture.scheduledOn === day),
+    [season.fixtures, day],
+  );
 
   const selected =
     filtered.find((fixture) => fixture.id === selectedFixtureId) ??
@@ -67,26 +64,21 @@ export function MatchCenterScreen({
     if (home && away) pitchClubs = { home, away };
   }
 
+  const selectedIsUpcoming = selected !== null && selected.homeScore === null;
   const involvesManaged =
     Boolean(managedClubId) &&
+    selectedIsUpcoming &&
     selected &&
     (selected.homeId === managedClubId || selected.awayId === managedClubId);
 
-  const day = selectedDate ?? season.currentDate;
-  const listState =
-    season.phase !== "playing"
-      ? "empty"
-      : unplayed.length === 0
-        ? "empty"
-        : filtered.length === 0
-          ? "empty"
-          : "normal";
   const emptyMessage =
-    season.phase !== "playing"
-      ? t("desktop.match.seasonFinished")
-      : unplayed.length === 0
-        ? t("desktop.match.noFixtures")
-        : t("desktop.match.noFixturesOnDay", { date: day });
+    season.fixtures.length === 0
+      ? t("desktop.match.noFixtures")
+      : t("desktop.match.noFixturesOnDay", { date: day });
+  const dayMeta =
+    day === season.currentDate
+      ? t("desktop.todayFixtures", { date: day })
+      : t("desktop.fixturesOnDate", { date: day });
 
   return (
     <div className="screen match-screen">
@@ -96,12 +88,12 @@ export function MatchCenterScreen({
         <Widget
           id="match.fixtures"
           title={t("desktop.match.title")}
-          state={listState === "empty" && season.phase !== "playing" ? "empty" : "normal"}
+          state={season.fixtures.length === 0 ? "empty" : "normal"}
           emptyMessage={emptyMessage}
           className="match-fixtures-widget"
         >
           <p className="meta">
-            {t("desktop.todayFixtures", { date: season.currentDate })}
+            {dayMeta}
             {" · "}
             {t("desktop.match.preview", {
               round: season.nextRound,
@@ -109,7 +101,7 @@ export function MatchCenterScreen({
             })}
           </p>
           <CalendarStrip
-            fixtures={unplayed}
+            fixtures={season.fixtures}
             currentDate={season.currentDate}
             selectedDate={day}
             onSelectDate={setSelectedDate}
@@ -125,6 +117,7 @@ export function MatchCenterScreen({
                   selectedId={selected?.id ?? null}
                   onSelect={onSelectFixture}
                   groupBy="round"
+                  showScores
                 />
               </div>
               {selected && pitchClubs ? (
