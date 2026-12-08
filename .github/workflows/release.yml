@@ -40,12 +40,62 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Create Release PR or GitHub Release
+        id: changesets
         uses: changesets/action@v1
         with:
           version: pnpm version-packages
           publish: pnpm release
-          createGithubReleases: true
+          # Package tags alone are not detected as npm publishes; we push tags +
+          # create one aggregated GitHub Release in the next step.
+          createGithubReleases: false
           title: "Version Packages"
           commit: "chore: version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push package tags and create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./packages/desktop/package.json').version")"
+          RELEASE_TAG="v${VERSION}"
+
+          mapfile -t LOCAL_TAGS < <(git tag -l "@stadion-engine/*@${VERSION}")
+          if [ "${#LOCAL_TAGS[@]}" -eq 0 ]; then
+            echo "No local package tags for ${VERSION}; skipping GitHub Release"
+            exit 0
+          fi
+
+          git push origin "${LOCAL_TAGS[@]}"
+
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            echo "GitHub Release ${RELEASE_TAG} already exists"
+            exit 0
+          fi
+
+          NOTES_FILE="$(mktemp)"
+          {
+            echo "## Stadion Engine ${RELEASE_TAG}"
+            echo
+            echo "Monorepo packages are private; this release tags \`@stadion-engine/*@${VERSION}\`."
+            echo
+            if [ -f packages/desktop/CHANGELOG.md ]; then
+              awk -v ver="${VERSION}" '
+                $0 ~ "^## " ver { p=1; print; next }
+                p && /^## / { exit }
+                p { print }
+              ' packages/desktop/CHANGELOG.md
+              echo
+            fi
+            echo "### Package tags"
+            for t in "${LOCAL_TAGS[@]}"; do
+              echo "- \`${t}\`"
+            done
+          } > "${NOTES_FILE}"
+
+          gh release create "${RELEASE_TAG}" \
+            --title "${RELEASE_TAG}" \
+            --notes-file "${NOTES_FILE}" \
+            --target "${GITHUB_SHA}"

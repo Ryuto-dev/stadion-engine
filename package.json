@@ -19,7 +19,7 @@
     "desktop:tauri": "pnpm --filter @stadion-engine/desktop tauri",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "changeset tag",
+    "release": "changeset git-tag",
     "prepare": "husky",
     "commitlint": "commitlint --edit"
   },
