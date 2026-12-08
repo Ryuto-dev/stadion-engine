@@ -8,7 +8,7 @@ Antes / ao tornar o GitHub público:
 - [x] CODE_OF_CONDUCT.md
 - [x] CONTRIBUTING.md (CLA, Conventional Commits, i18n)
 - [x] CLA publicado (`docs/CLA.md` + resumo PT)
-- [ ] Bot/checagem automática de CLA nos PRs
+- [x] Bot/checagem automática de CLA nos PRs (`.github/workflows/cla.yml`)
 - [x] CI (lint, typecheck, test)
 - [x] README bilingue com comandos reais
 - [x] ROADMAP com marcos 0–7 refletindo o código
@@ -34,6 +34,9 @@ Escopo deliberadamente longe do core de produto. Preferir docs, fixtures e teste
 6. [#14](https://github.com/stadion-engine/stadion-engine/issues/14) — Documentar campanha dia a dia no guia de testes
 7. [#15](https://github.com/stadion-engine/stadion-engine/issues/15) — Documentar skin packs e `sample-amber`
 8. [#16](https://github.com/stadion-engine/stadion-engine/issues/16) — Testes de `assignRoundRobinDates` / dia de descanso
-9. [#17](https://github.com/stadion-engine/stadion-engine/issues/17) — Teste CLI de reprodutibilidade (basquete)
 
-**Fora de GFI por agora:** modo manager, transferências manuais, calendário/competições multi-torneio, aprofundar L3 tick, congelar schema de Data Pack, refactors grandes do shell desktop.
+### Fechadas (recente)
+
+- [#17](https://github.com/stadion-engine/stadion-engine/issues/17) — Teste CLI de reprodutibilidade (basquete)
+
+**Fora de GFI por agora:** modo manager, calendário/competições multi-torneio, aprofundar L3 tick, congelar schema de Data Pack, refactors grandes do shell desktop.

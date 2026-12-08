@@ -12,7 +12,13 @@ External contributions require signing the project **CLA** before merge.
 
 You keep copyright; the CLA licenses your contribution to the project (including future relicensing rights described there). **DCO / `git commit -s` is not required.**
 
-When CLA checking is enabled on the repo, follow the bot prompt on your pull request (or maintainer instructions).
+Pull requests trigger the CLA Assistant workflow. When prompted, comment exactly:
+
+```text
+I have read the CLA Document and I hereby sign the CLA
+```
+
+Signatures are stored in `signatures/version1/cla.json`. Maintainers and bots on the workflow allowlist do not need to sign.
 
 ## Language
 
