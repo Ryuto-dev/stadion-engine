@@ -28,6 +28,8 @@ export interface GameShellProps {
   onSave: () => void;
   onExport: () => void;
   onLobby: () => void;
+  onBuyAthlete: (athleteId: string) => void;
+  onSellAthlete: (athleteId: string) => void;
 }
 
 export function GameShell({
@@ -45,6 +47,8 @@ export function GameShell({
   onSave,
   onExport,
   onLobby,
+  onBuyAthlete,
+  onSellAthlete,
 }: GameShellProps) {
   const [gameScreen, setGameScreen] = useState<GameScreenId>("home");
   const [leagueSub, setLeagueSub] = useState<LeagueSubId>("table");
@@ -177,6 +181,9 @@ export function GameShell({
               focusedClub={focusedClub}
               focusedClubId={focusedClubId}
               onFocusClub={onFocusClub}
+              busy={busy}
+              onBuyAthlete={onBuyAthlete}
+              onSellAthlete={onSellAthlete}
             />
           ) : null}
 

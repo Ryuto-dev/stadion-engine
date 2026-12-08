@@ -20,6 +20,7 @@ export function App() {
   const workerRef = useRef<Worker | null>(null);
   const saveRepoRef = useRef(new LocalSaveGameRepository());
   const pendingEnterGame = useRef(false);
+  const pendingMarketStatus = useRef<string | null>(null);
   const [screen, setScreen] = useState<AppScreenId>("lobby");
   const [seed, setSeed] = useState(42);
   const [teams, setTeams] = useState(12);
@@ -101,12 +102,16 @@ export function App() {
       const data = event.data;
       if (data.type === "error") {
         pendingEnterGame.current = false;
+        pendingMarketStatus.current = null;
         setError(data.message);
         return;
       }
       const entering = pendingEnterGame.current;
       pendingEnterGame.current = false;
+      const marketStatus = pendingMarketStatus.current;
+      pendingMarketStatus.current = null;
       applyWorkerOk(data, { resetSelection: entering });
+      if (marketStatus) setStatus(marketStatus);
       if (entering) setScreen("game");
     };
     worker.onerror = (event) => {
@@ -241,6 +246,39 @@ export function App() {
     workerRef.current.postMessage({
       type: "advanceMatchdays",
       count: Math.max(season.totalRounds, 1) * 2,
+    });
+  }
+
+  function buyAthlete(athleteId: string) {
+    if (!workerRef.current || busy || !season || !focusedClubId) return;
+    const name =
+      season.clubs.flatMap((club) => club.squad).find((player) => player.athleteId === athleteId)
+        ?.name ?? athleteId;
+    pendingMarketStatus.current = t("desktop.market.bought", { name });
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    workerRef.current.postMessage({
+      type: "buyAthlete",
+      buyerId: focusedClubId,
+      athleteId,
+    });
+  }
+
+  function sellAthlete(athleteId: string) {
+    if (!workerRef.current || busy || !season || !focusedClubId) return;
+    const name =
+      season.clubs
+        .find((club) => club.id === focusedClubId)
+        ?.squad.find((player) => player.athleteId === athleteId)?.name ?? athleteId;
+    pendingMarketStatus.current = t("desktop.market.sold", { name });
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    workerRef.current.postMessage({
+      type: "sellAthlete",
+      sellerId: focusedClubId,
+      athleteId,
     });
   }
 
@@ -392,6 +430,8 @@ export function App() {
       onSave={handleSave}
       onExport={() => void handleExport()}
       onLobby={returnToLobby}
+      onBuyAthlete={buyAthlete}
+      onSellAthlete={sellAthlete}
     />
   );
 }
