@@ -58,6 +58,27 @@
     "playToEnd": "Jogar até o fim",
     "save": "Salvar",
     "export": "Exportar",
+    "controlBar": {
+      "aria": "Barra de controle",
+      "phase": "Rodada {{round}} / {{total}} · {{phase}}",
+      "hint": "Espaço · Avançar dia",
+      "continueHint": "Espaço"
+    },
+    "palette": {
+      "title": "Paleta de comandos",
+      "placeholder": "Buscar comandos…",
+      "shortcut": "Ctrl+K",
+      "empty": "Nenhum comando encontrado."
+    },
+    "calendar": {
+      "aria": "Calendário de jogos",
+      "today": "Hoje",
+      "matches": "{{count}} jogos",
+      "empty": "Sem datas próximas."
+    },
+    "fixtureGrid": {
+      "empty": "Nenhum jogo para mostrar."
+    },
     "focusClub": "Clube em foco",
     "seasonMeta": "Temporada {{year}} · {{date}} · Rodada {{played}} / {{total}} · {{phase}}{{pack}}",
     "todayFixtures": "Jogos de hoje · {{date}}",
@@ -88,7 +109,7 @@
       "focusClub": "Clube em foco",
       "selectFocus": "Selecione um clube em foco na barra superior.",
       "latestResults": "Últimos resultados",
-      "noMatchesYet": "Nenhum jogo ainda — use Continuar.",
+      "noMatchesYet": "Nenhum jogo ainda — use Avançar na barra de controle.",
       "pulse": "Pulso",
       "marketLog": "Mercado: {{count}} eventos",
       "inboxItems": "Caixa de entrada: {{count}} itens",
@@ -101,7 +122,7 @@
       "results": "Resultados",
       "seasonFinishedFixtures": "Temporada encerrada — sem próxima rodada.",
       "nextMatchday": "Próxima rodada · Rodada {{round}} / {{total}}",
-      "noResultsYet": "Nenhum jogo ainda — Continuar na barra superior",
+      "noResultsYet": "Nenhum jogo ainda — Avançar na barra de controle",
       "roundPick": "Rodada {{round}}{{final}} — escolha um jogo",
       "final": " (final)"
     },

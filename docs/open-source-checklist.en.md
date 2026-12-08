@@ -39,4 +39,4 @@ Deliberately away from product core work. Prefer docs, fixtures, and tests in ne
 
 - [#17](https://github.com/stadion-engine/stadion-engine/issues/17) — CLI reproducibility test (basketball)
 
-**Out of GFI for now:** deep career/board systems beyond manager v1 (ownership + XI + matchday), multi-competition calendars, Data Pack schema freeze, large desktop shell refactors.
+**Out of GFI for now:** deep career/board systems beyond manager v1 (ownership + XI + matchday), multi-competition calendars, Data Pack schema freeze. Desktop shell: see [#37](https://github.com/stadion-engine/stadion-engine/issues/37) (UX vision slice 1).

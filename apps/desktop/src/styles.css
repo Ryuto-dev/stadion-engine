@@ -1,32 +1,42 @@
 :root {
   color-scheme: dark;
 
-  /* Identity palette — docs/design-system.md */
-  --pitch: #0f241c;
-  --pitch-deep: #0a1813;
-  --turf: #1f6b45;
-  --chalk: #e8f0e4;
-  --mute: #9bb3a6;
-  --accent: #d2f26b;
-  --line: rgba(232, 240, 228, 0.14);
-  --danger: #ff8f7a;
-  --panel: rgba(14, 32, 26, 0.92);
+  /* Azul Prancheta — docs/Visão de UX + design-system.md */
+  --bg-app: #0f1722;
+  --bg-surface: #182436;
+  --bg-surface-raised: #1e2c40;
+  --fg: #e8eef6;
+  --mute: #8b9bb0;
+  --accent: #3b9eff;
+  --positive: #34d399;
+  --negative: #f87171;
+  --warning: #fbbf24;
+  --line: rgba(232, 238, 246, 0.14);
+  --focus-ring: #3b9eff;
+
+  /* Legacy aliases (existing classes / older skins) */
+  --pitch: var(--bg-app);
+  --pitch-deep: var(--bg-app);
+  --turf: #2a4a6e;
+  --chalk: var(--fg);
+  --danger: var(--negative);
+  --panel: var(--bg-surface);
 
   /* Semantic aliases */
-  --color-bg: var(--pitch-deep);
-  --color-fg: var(--chalk);
+  --color-bg: var(--bg-app);
+  --color-fg: var(--fg);
   --color-muted: var(--mute);
   --color-accent: var(--accent);
   --color-border: var(--line);
-  --color-danger: var(--danger);
-  --color-surface: var(--panel);
+  --color-danger: var(--negative);
+  --color-surface: var(--bg-surface);
 
-  /* Pitch visualizer */
+  /* Pitch visualizer (domain — not app chrome) */
   --pitch-grass: #1f6b3a;
   --pitch-home: #f4d35e;
   --pitch-away: #4cc9f0;
 
-  /* Spacing scale */
+  /* Spacing scale (4px grid) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -40,8 +50,8 @@
   --font-ui: "IBM Plex Sans", "Segoe UI", sans-serif;
   --font-display: "Archivo Narrow", "Arial Narrow", sans-serif;
   font-family: var(--font-ui);
-  background: radial-gradient(circle at top, #163528 0%, var(--pitch-deep) 55%);
-  color: var(--chalk);
+  background: var(--bg-app);
+  color: var(--fg);
 }
 
 * {
@@ -78,7 +88,7 @@ select {
   padding: var(--space-5) var(--space-5) 1.75rem;
 }
 
-/* —— FM observer shell —— */
+/* —— Manager shell (visão UX §6.1 ajustada) —— */
 .app-shell {
   display: grid;
   grid-template-columns: 12.5rem minmax(0, 1fr);
@@ -96,7 +106,7 @@ select {
   gap: var(--space-3);
   padding: var(--space-4) var(--space-3);
   border-right: 1px solid var(--line);
-  background: color-mix(in oklab, var(--pitch) 88%, black);
+  background: color-mix(in oklab, var(--bg-app) 88%, black);
   height: 100%;
   max-height: 100vh;
   min-height: 0;
@@ -170,7 +180,7 @@ select {
 .sidebar-badge {
   font-variant-numeric: tabular-nums;
   font-size: 0.7rem;
-  color: #102018;
+  color: var(--bg-app);
   background: var(--accent);
   border-radius: 999px;
   min-width: 1.25rem;
@@ -187,23 +197,23 @@ select {
 .shell-main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 0;
   min-width: 0;
   min-height: 0;
   height: 100%;
   overflow: hidden;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: 0;
 }
 
 .title-bar {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-4);
-  align-items: end;
+  align-items: center;
   padding: var(--space-3) var(--space-4);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
   flex-shrink: 0;
 }
 
@@ -217,7 +227,7 @@ select {
   font-family: var(--font-display);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   line-height: 1;
 }
 
@@ -235,11 +245,77 @@ select {
   min-width: 9.5rem;
 }
 
-.title-bar-actions {
+.title-bar-search {
+  flex: 0 1 14rem;
+  min-width: 8rem;
+}
+
+.title-bar-search input {
+  width: 100%;
+  background: var(--bg-app);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.65rem;
+}
+
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.control-bar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.control-bar-date {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--fg);
+}
+
+.control-bar-phase {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.control-bar-status {
+  margin: 0;
+  font-size: 0.8rem;
+  max-width: 28rem;
+}
+
+.control-bar-status.error {
+  color: var(--negative);
+}
+
+.control-bar-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.control-bar-actions .btn:last-child {
+  min-width: 8.5rem;
 }
 
 .shell-content {
@@ -248,7 +324,237 @@ select {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
+  padding: var(--space-3) var(--space-4);
   animation: view-fade 180ms ease;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.shell-content.panel {
+  border: none;
+  background: transparent;
+  padding: var(--space-3) var(--space-4);
+}
+
+/* Widgets */
+.widget-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  align-content: start;
+}
+
+.widget {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  align-content: start;
+  min-height: 0;
+}
+
+.widget-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.widget-title {
+  margin: 0;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.95rem;
+  line-height: 1.1;
+}
+
+.widget-body {
+  min-height: 0;
+}
+
+.calendar-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.calendar-strip-day {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 4.5rem;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  color: var(--mute);
+  cursor: pointer;
+  text-align: left;
+}
+
+.calendar-strip-day:hover {
+  color: var(--fg);
+  border-color: color-mix(in oklab, var(--line) 60%, var(--accent));
+}
+
+.calendar-strip-day.is-today {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.calendar-strip-day.is-selected {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.calendar-strip-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.calendar-strip-count {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+}
+
+.fixture-grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fixture-grid-group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fixture-grid-group-title {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+}
+
+.fixture-grid-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.fixture-grid-row {
+  display: grid;
+  grid-template-columns: 5.5rem 2.25rem minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  color: var(--fg);
+  cursor: default;
+  font-size: 0.9rem;
+}
+
+button.fixture-grid-row {
+  cursor: pointer;
+}
+
+button.fixture-grid-row:hover {
+  border-color: color-mix(in oklab, var(--line) 60%, var(--accent));
+}
+
+.fixture-grid-row.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+
+.fixture-grid-score {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.fixture-grid-vs {
+  color: var(--mute);
+  font-size: 0.8rem;
+}
+
+.command-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in oklab, var(--bg-app) 55%, transparent);
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh var(--space-4) var(--space-4);
+}
+
+.command-palette {
+  width: min(32rem, 100%);
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: 0 16px 48px color-mix(in oklab, black 45%, transparent);
+  overflow: hidden;
+}
+
+.command-palette input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  padding: var(--space-3) var(--space-4);
+  font-size: 1rem;
+}
+
+.command-palette-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2);
+  max-height: 18rem;
+  overflow: auto;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.command-palette-item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.command-palette-item:hover,
+.command-palette-item.is-active {
+  border-color: var(--line);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+
+.command-palette-hint {
+  color: var(--mute);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .screen-title {
@@ -639,7 +945,7 @@ select {
   border-radius: var(--radius-sm);
   padding: 0.6rem 1rem;
   background: var(--accent);
-  color: #102018;
+  color: var(--bg-app);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -1018,6 +1324,17 @@ select {
 .title-bar-managed {
   margin: 0;
   font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.match-widget-grid {
+  grid-template-columns: 1fr;
+}
+
+.match-fixtures-widget .results-layout {
+  margin-top: var(--space-3);
 }
 
 .match-prep {

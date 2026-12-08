@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { useMemo, useState } from "react";
 import { FOOTBALL_STRATEGY_PRESETS } from "@stadion-engine/football";
 import { LineupEditor } from "../components/LineupEditor";
 import { useLocale } from "../i18n/LocaleProvider";
 import { PitchView } from "../PitchView";
-import { formatFixtureDate } from "../state/types";
+import { CalendarStrip } from "../widgets/CalendarStrip";
+import { FixtureGrid } from "../widgets/FixtureGrid";
+import { Widget, WidgetGrid } from "../widgets/Widget";
 import type { ClubView, FixtureView, LineupSlotView, SeasonView } from "../worker/messages";
 
 interface MatchCenterScreenProps {
@@ -41,9 +44,17 @@ export function MatchCenterScreen({
   onSetLineup,
   strategyId,
 }: MatchCenterScreenProps) {
-  const { t, locale } = useLocale();
+  const { t } = useLocale();
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+  const filtered = useMemo(() => {
+    const day = selectedDate ?? season.currentDate;
+    const onDay = nextFixtures.filter((fixture) => fixture.scheduledOn === day);
+    return onDay.length > 0 ? onDay : nextFixtures;
+  }, [nextFixtures, selectedDate, season.currentDate]);
+
   const selected =
-    nextFixtures.find((fixture) => fixture.id === selectedFixtureId) ?? nextFixtures[0] ?? null;
+    filtered.find((fixture) => fixture.id === selectedFixtureId) ?? filtered[0] ?? null;
 
   let pitchClubs: { home: ClubView; away: ClubView } | null = null;
   if (selected) {
@@ -57,15 +68,25 @@ export function MatchCenterScreen({
     selected &&
     (selected.homeId === managedClubId || selected.awayId === managedClubId);
 
+  const listState =
+    season.phase !== "playing" ? "empty" : nextFixtures.length === 0 ? "empty" : "normal";
+
   return (
     <div className="screen match-screen">
       <h2 className="screen-title">{t("desktop.match.title")}</h2>
-      {season.phase !== "playing" ? (
-        <p className="empty">{t("desktop.match.seasonFinished")}</p>
-      ) : nextFixtures.length === 0 ? (
-        <p className="empty">{t("desktop.match.noFixtures")}</p>
-      ) : (
-        <>
+
+      <WidgetGrid className="match-widget-grid">
+        <Widget
+          id="match.fixtures"
+          title={t("desktop.match.title")}
+          state={listState}
+          emptyMessage={
+            season.phase !== "playing"
+              ? t("desktop.match.seasonFinished")
+              : t("desktop.match.noFixtures")
+          }
+          className="match-fixtures-widget"
+        >
           <p className="meta">
             {t("desktop.todayFixtures", { date: season.currentDate })}
             {" · "}
@@ -74,26 +95,21 @@ export function MatchCenterScreen({
               total: season.totalRounds,
             })}
           </p>
+          <CalendarStrip
+            fixtures={season.fixtures.filter((fixture) => fixture.homeScore === null)}
+            currentDate={season.currentDate}
+            selectedDate={selectedDate ?? season.currentDate}
+            onSelectDate={setSelectedDate}
+          />
           <div className="results-layout">
             <div className="results-side">
-              <div className="results-list">
-                {nextFixtures.map((fixture) => (
-                  <button
-                    type="button"
-                    className={`result-row result-button${selected?.id === fixture.id ? " selected" : ""}`}
-                    key={fixture.id}
-                    onClick={() => onSelectFixture(fixture.id)}
-                  >
-                    <span className="muted fixture-date">
-                      {formatFixtureDate(fixture.scheduledOn, locale)}
-                    </span>
-                    <span className="muted">R{fixture.round}</span>
-                    <span>{fixture.homeName}</span>
-                    <strong className="muted">vs</strong>
-                    <span>{fixture.awayName}</span>
-                  </button>
-                ))}
-              </div>
+              <FixtureGrid
+                fixtures={filtered}
+                clubs={season.clubs}
+                selectedId={selected?.id ?? null}
+                onSelect={onSelectFixture}
+                groupBy="date"
+              />
             </div>
             {selected && pitchClubs ? (
               <PitchView
@@ -107,50 +123,50 @@ export function MatchCenterScreen({
               />
             ) : null}
           </div>
+        </Widget>
 
-          {involvesManaged && focusedClub && managedClubId ? (
-            <div className="match-prep panel-inset">
-              <p className="meta">{t("desktop.playMatchHint")}</p>
-              {!focusedClub.hasCustomLineup ? (
-                <p className="muted">{t("desktop.lineupAutoWarning")}</p>
-              ) : null}
-              <div className="field">
-                <label htmlFor="match-tactic-preset">{t("desktop.club.preset")}</label>
-                <select
-                  id="match-tactic-preset"
-                  value={strategyId}
-                  disabled={busy}
-                  onChange={(event) => onSetTactics(managedClubId, event.target.value)}
-                >
-                  {PRESET_IDS.map((id) => (
-                    <option key={id} value={id}>
-                      {id}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <LineupEditor
-                slots={focusedClub.preferredLineup}
-                squad={focusedClub.squad}
-                editable
-                busy={busy}
-                hasCustomLineup={focusedClub.hasCustomLineup}
-                onSave={(slots) => onSetLineup(managedClubId, slots)}
-              />
-              {onPlayMatch ? (
-                <button
-                  className="btn"
-                  type="button"
-                  disabled={busy || !canContinue}
-                  onClick={onPlayMatch}
-                >
-                  {busy ? t("desktop.working") : t("desktop.playMatch")}
-                </button>
-              ) : null}
+        {involvesManaged && focusedClub && managedClubId ? (
+          <Widget id="match.prep" title={t("desktop.playMatch")}>
+            <p className="meta">{t("desktop.playMatchHint")}</p>
+            {!focusedClub.hasCustomLineup ? (
+              <p className="muted">{t("desktop.lineupAutoWarning")}</p>
+            ) : null}
+            <div className="field">
+              <label htmlFor="match-tactic-preset">{t("desktop.club.preset")}</label>
+              <select
+                id="match-tactic-preset"
+                value={strategyId}
+                disabled={busy}
+                onChange={(event) => onSetTactics(managedClubId, event.target.value)}
+              >
+                {PRESET_IDS.map((id) => (
+                  <option key={id} value={id}>
+                    {id}
+                  </option>
+                ))}
+              </select>
             </div>
-          ) : null}
-        </>
-      )}
+            <LineupEditor
+              slots={focusedClub.preferredLineup}
+              squad={focusedClub.squad}
+              editable
+              busy={busy}
+              hasCustomLineup={focusedClub.hasCustomLineup}
+              onSave={(slots) => onSetLineup(managedClubId, slots)}
+            />
+            {onPlayMatch ? (
+              <button
+                className="btn"
+                type="button"
+                disabled={busy || !canContinue}
+                onClick={onPlayMatch}
+              >
+                {busy ? t("desktop.working") : t("desktop.playMatch")}
+              </button>
+            ) : null}
+          </Widget>
+        ) : null}
+      </WidgetGrid>
     </div>
   );
 }

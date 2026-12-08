@@ -4,6 +4,9 @@ import { useLocale } from "../i18n/LocaleProvider";
 import { PitchView } from "../PitchView";
 import type { LeagueSubId } from "../state/types";
 import { formatFixtureDate, seasonMetaParams } from "../state/types";
+import { CalendarStrip } from "../widgets/CalendarStrip";
+import { FixtureGrid } from "../widgets/FixtureGrid";
+import { Widget } from "../widgets/Widget";
 import type { ClubView, FixtureView, SeasonView } from "../worker/messages";
 
 interface LeagueScreenProps {
@@ -107,47 +110,27 @@ export function LeagueScreen({
         ) : null}
 
         {sub === "fixtures" ? (
-          <div className="fixtures-layout">
-            {campaignEnded ? (
-              <p className="empty">{t("desktop.league.seasonFinishedFixtures")}</p>
-            ) : (
-              <>
-                <p className="meta">
-                  {t("desktop.todayFixtures", { date: season.currentDate })}
-                  {" · "}
-                  {t("desktop.upcomingFixtures", {
-                    date: formatFixtureDate(nextMatchDate, locale),
-                  })}
-                  {" · "}
-                  {t("desktop.league.nextMatchday", {
-                    round: season.nextRound,
-                    total: season.totalRounds,
-                  })}
-                </p>
-                <ul className="fixtures-list" aria-label="Next matchday fixtures">
-                  {nextFixtures.map((fixture) => {
-                    const home = season.clubs.find((club) => club.id === fixture.homeId);
-                    const away = season.clubs.find((club) => club.id === fixture.awayId);
-                    return (
-                      <li className="fixture-row" key={fixture.id}>
-                        <span className="muted fixture-date">
-                          {formatFixtureDate(fixture.scheduledOn, locale)}
-                        </span>
-                        <span className="muted">R{fixture.round}</span>
-                        <span className="fixture-home">
-                          <ClubNameCell name={fixture.homeName} crest={home?.graphics.crest} />
-                        </span>
-                        <span className="fixture-vs muted">vs</span>
-                        <span className="fixture-away">
-                          <ClubNameCell name={fixture.awayName} crest={away?.graphics.crest} />
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            )}
-          </div>
+          <Widget
+            id="league.fixtures"
+            title={t("desktop.league.fixtures")}
+            state={campaignEnded ? "empty" : nextFixtures.length === 0 ? "empty" : "normal"}
+            emptyMessage={t("desktop.league.seasonFinishedFixtures")}
+          >
+            <p className="meta">
+              {t("desktop.todayFixtures", { date: season.currentDate })}
+              {" · "}
+              {t("desktop.upcomingFixtures", {
+                date: formatFixtureDate(nextMatchDate, locale),
+              })}
+              {" · "}
+              {t("desktop.league.nextMatchday", {
+                round: season.nextRound,
+                total: season.totalRounds,
+              })}
+            </p>
+            <CalendarStrip fixtures={nextFixtures} currentDate={season.currentDate} maxDays={8} />
+            <FixtureGrid fixtures={nextFixtures} clubs={season.clubs} groupBy="date" />
+          </Widget>
         ) : null}
 
         {sub === "results" ? (

@@ -58,6 +58,27 @@
     "playToEnd": "Play to end",
     "save": "Save",
     "export": "Export",
+    "controlBar": {
+      "aria": "Control bar",
+      "phase": "Round {{round}} / {{total}} · {{phase}}",
+      "hint": "Space · Continue day",
+      "continueHint": "Space"
+    },
+    "palette": {
+      "title": "Command palette",
+      "placeholder": "Search commands…",
+      "shortcut": "Ctrl+K",
+      "empty": "No commands match."
+    },
+    "calendar": {
+      "aria": "Fixture calendar",
+      "today": "Today",
+      "matches": "{{count}} matches",
+      "empty": "No upcoming dates."
+    },
+    "fixtureGrid": {
+      "empty": "No fixtures to show."
+    },
     "focusClub": "Focus club",
     "seasonMeta": "Season {{year}} · {{date}} · Round {{played}} / {{total}} · {{phase}}{{pack}}",
     "todayFixtures": "Fixtures today · {{date}}",
@@ -86,9 +107,9 @@
       "noFixtures": "No fixtures scheduled.",
       "moreFixtures": "+{{count}} more",
       "focusClub": "Focus club",
-      "selectFocus": "Select a focus club in the title bar.",
+      "selectFocus": "Select a focus club in the top bar.",
       "latestResults": "Latest results",
-      "noMatchesYet": "No matches played yet — hit Continue.",
+      "noMatchesYet": "No matches played yet — use Continue on the control bar.",
       "pulse": "Pulse",
       "marketLog": "Market log: {{count}} events",
       "inboxItems": "Inbox: {{count}} items",
@@ -101,7 +122,7 @@
       "results": "Results",
       "seasonFinishedFixtures": "Season finished — no upcoming matchday.",
       "nextMatchday": "Next matchday · Round {{round}} / {{total}}",
-      "noResultsYet": "No matches played yet — Continue from the title bar",
+      "noResultsYet": "No matches played yet — Continue from the control bar",
       "roundPick": "Round {{round}}{{final}} — pick a fixture",
       "final": " (final)"
     },

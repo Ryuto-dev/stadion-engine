@@ -14,18 +14,20 @@ O desktop (`apps/desktop`) já tem uma identidade informal — campo escuro, cha
 Adotar um **design system documentado + CSS custom properties** em `apps/desktop/src/styles.css`:
 
 - Doc canônica: [`docs/design-system.md`](../design-system.md)
-- Tokens de cor (pitch/chalk), aliases semânticos (`--color-*`), espaço, radius e pitch viz
-- Primitivos CSS existentes (`.btn`, `.panel`, `.tab`, `.field`, `.table`, …) como contrato visual
-- **Não** extrair `packages/ui` nem primitives React nesta fase
+- Visão de produto: [`docs/Visão de UX e Princípios da Interface.md`](../Visão%20de%20UX%20e%20Princípios%20da%20Interface.md)
+- Tokens **Azul Prancheta** (`--bg-app`, `--bg-surface`, `--accent`, …) + aliases legados (`--pitch`, `--chalk`, `--color-*`)
+- Espaço, radius e tokens de domínio do pitch viz (L3)
+- Primitivos CSS (`.btn`, `.panel`, `.control-bar`, `.widget`, …) como contrato visual
+- **Não** extrair `packages/ui` nesta fase (widgets React ficam em `apps/desktop`)
 
 ## Alternativas rejeitadas
 
 - **Tailwind agora:** muda a stack CSS sem ganho claro com uma única app desktop e tokens já nomeados
 - **Extrair `packages/ui` cedo:** sem segunda superfície UI, o pacote seria especulativo
-- **Redesign de marca:** a identidade pitch/chalk já diferencia o produto; polish vem depois da fundação
+- **Manter pitch/chalk como identidade de chrome:** a visão UX define Azul Prancheta; pitch fica no visualizador L3
 
 ## Consequências
 
-- Novos estilos do desktop devem usar tokens; hex soltos fora de `:root` são anti-padrão
-- Polish de layout/hierarquia pode seguir sem reabrir a paleta
+- Novos estilos do desktop devem usar tokens semânticos; hex soltos fora de `:root` são anti-padrão
+- Skins só sobrescrevem tokens allowlisted (ADR 0007), incluindo papéis Azul Prancheta
 - React components / pacote compartilhado só quando surgir outra superfície (ex.: web) ou o desktop crescer o suficiente

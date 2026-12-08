@@ -1,18 +1,26 @@
 :root {
-  --pitch: #1a1510;
+  --bg-app: #100e0b;
+  --bg-surface: #1c1610;
+  --bg-surface-raised: #261e16;
+  --fg: #f3ebe0;
+  --mute: #b5a894;
+  --accent: #e8b84a;
+  --positive: #34d399;
+  --negative: #ff8f7a;
+  --warning: #fbbf24;
+  --line: rgba(243, 235, 224, 0.16);
+  --focus-ring: #e8b84a;
+  --pitch: #100e0b;
   --pitch-deep: #100e0b;
   --turf: #6b5a2e;
   --chalk: #f3ebe0;
-  --mute: #b5a894;
-  --accent: #e8b84a;
-  --line: rgba(243, 235, 224, 0.16);
   --danger: #ff8f7a;
-  --panel: rgba(28, 22, 16, 0.94);
-  --color-bg: var(--pitch-deep);
-  --color-fg: var(--chalk);
-  --color-muted: var(--mute);
-  --color-accent: var(--accent);
-  --color-border: var(--line);
-  --color-danger: var(--danger);
-  --color-surface: var(--panel);
+  --panel: #1c1610;
+  --color-bg: #100e0b;
+  --color-fg: #f3ebe0;
+  --color-muted: #b5a894;
+  --color-accent: #e8b84a;
+  --color-border: rgba(243, 235, 224, 0.16);
+  --color-danger: #ff8f7a;
+  --color-surface: #1c1610;
 }

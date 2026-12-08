@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useLocale } from "../i18n/LocaleProvider";
-import { formatFixtureDate } from "../state/types";
+import { CalendarStrip } from "../widgets/CalendarStrip";
+import { FixtureGrid } from "../widgets/FixtureGrid";
+import { Widget, WidgetGrid } from "../widgets/Widget";
 import type { ClubView, FixtureView, SeasonView } from "../worker/messages";
 
 interface HomeScreenProps {
@@ -9,9 +11,6 @@ interface HomeScreenProps {
   nextFixtures: FixtureView[];
   latestFixtures: FixtureView[];
   inboxCount: number;
-  canContinue: boolean;
-  busy: boolean;
-  onContinue: () => void;
   onOpenMatch: () => void;
   onOpenInbox: () => void;
 }
@@ -22,17 +21,17 @@ export function HomeScreen({
   nextFixtures,
   latestFixtures,
   inboxCount,
-  canContinue,
-  busy,
-  onContinue,
   onOpenMatch,
   onOpenInbox,
 }: HomeScreenProps) {
-  const { t, locale } = useLocale();
-  const preview = nextFixtures.slice(0, 6);
+  const { t } = useLocale();
+  const preview = nextFixtures.slice(0, 8);
   const standing = focusedClub
     ? season.standings.find((row) => row.participantId === focusedClub.id)
     : undefined;
+
+  const nextState =
+    season.phase !== "playing" ? "empty" : preview.length === 0 ? "empty" : "normal";
 
   return (
     <div className="screen home-screen">
@@ -42,44 +41,39 @@ export function HomeScreen({
         {focusedClub ? t("desktop.home.focusing", { club: focusedClub.name }) : ""}
       </p>
 
-      <div className="home-grid">
-        <section className="home-panel" aria-label="Next matchday">
-          <div className="home-panel-head">
-            <h3 className="home-panel-title">{t("desktop.home.nextMatchday")}</h3>
-            {season.phase === "playing" ? (
+      <WidgetGrid>
+        <Widget
+          id="home.next-matchday"
+          title={t("desktop.home.nextMatchday")}
+          state={nextState}
+          emptyMessage={
+            season.phase !== "playing"
+              ? t("desktop.home.seasonFinished")
+              : t("desktop.home.noFixtures")
+          }
+          actions={
+            season.phase === "playing" ? (
               <button type="button" className="btn btn-compact btn-secondary" onClick={onOpenMatch}>
                 {t("desktop.home.matchCentre")}
               </button>
-            ) : null}
-          </div>
-          {season.phase !== "playing" ? (
-            <p className="empty">{t("desktop.home.seasonFinished")}</p>
-          ) : preview.length === 0 ? (
-            <p className="empty">{t("desktop.home.noFixtures")}</p>
-          ) : (
-            <ul className="fixtures-list">
-              {preview.map((fixture) => (
-                <li className="fixture-row" key={fixture.id}>
-                  <span className="muted fixture-date">
-                    {formatFixtureDate(fixture.scheduledOn, locale)}
-                  </span>
-                  <span className="muted">R{fixture.round}</span>
-                  <span className="fixture-home">{fixture.homeName}</span>
-                  <span className="fixture-vs muted">vs</span>
-                  <span className="fixture-away">{fixture.awayName}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+            ) : null
+          }
+        >
+          <CalendarStrip fixtures={season.fixtures} currentDate={season.currentDate} maxDays={6} />
+          <FixtureGrid fixtures={preview} clubs={season.clubs} />
           {nextFixtures.length > preview.length ? (
             <p className="muted fixtures-hint">
               {t("desktop.home.moreFixtures", { count: nextFixtures.length - preview.length })}
             </p>
           ) : null}
-        </section>
+        </Widget>
 
-        <section className="home-panel" aria-label="Focus club form">
-          <h3 className="home-panel-title">{t("desktop.home.focusClub")}</h3>
+        <Widget
+          id="home.focus-club"
+          title={t("desktop.home.focusClub")}
+          state={focusedClub && standing ? "normal" : "empty"}
+          emptyMessage={t("desktop.home.selectFocus")}
+        >
           {focusedClub && standing ? (
             <div className="home-club-stats">
               <p>
@@ -98,36 +92,19 @@ export function HomeScreen({
                 {t("desktop.home.strategy", { id: focusedClub.strategyId })}
               </p>
             </div>
-          ) : (
-            <p className="empty">{t("desktop.home.selectFocus")}</p>
-          )}
-        </section>
+          ) : null}
+        </Widget>
 
-        <section className="home-panel" aria-label="Latest results">
-          <h3 className="home-panel-title">{t("desktop.home.latestResults")}</h3>
-          {latestFixtures.length === 0 ? (
-            <p className="empty">{t("desktop.home.noMatchesYet")}</p>
-          ) : (
-            <ul className="results-list">
-              {latestFixtures.map((fixture) => (
-                <li className="result-row" key={fixture.id}>
-                  <span className="muted fixture-date">
-                    {formatFixtureDate(fixture.scheduledOn, locale)}
-                  </span>
-                  <span className="muted">R{fixture.round}</span>
-                  <span>{fixture.homeName}</span>
-                  <strong>
-                    {fixture.homeScore ?? "-"}–{fixture.awayScore ?? "-"}
-                  </strong>
-                  <span>{fixture.awayName}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <Widget
+          id="home.latest-results"
+          title={t("desktop.home.latestResults")}
+          state={latestFixtures.length === 0 ? "empty" : "normal"}
+          emptyMessage={t("desktop.home.noMatchesYet")}
+        >
+          <FixtureGrid fixtures={latestFixtures} clubs={season.clubs} groupBy="none" showScores />
+        </Widget>
 
-        <section className="home-panel" aria-label="Quick links">
-          <h3 className="home-panel-title">{t("desktop.home.pulse")}</h3>
+        <Widget id="home.pulse" title={t("desktop.home.pulse")}>
           <ul className="home-pulse">
             <li>{t("desktop.home.marketLog", { count: season.marketEvents.length })}</li>
             <li>
@@ -136,16 +113,8 @@ export function HomeScreen({
               </button>
             </li>
           </ul>
-          <button
-            className="btn"
-            type="button"
-            disabled={busy || !canContinue}
-            onClick={onContinue}
-          >
-            {busy ? t("desktop.working") : t("desktop.continue")}
-          </button>
-        </section>
-      </div>
+        </Widget>
+      </WidgetGrid>
     </div>
   );
 }

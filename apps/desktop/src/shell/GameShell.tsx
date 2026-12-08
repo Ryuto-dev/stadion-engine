@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CommandPalette } from "../commands/CommandPalette";
+import type { CommandId } from "../commands/registry";
 import { useLocale } from "../i18n/LocaleProvider";
 import { deriveInbox } from "../news/deriveInbox";
 import { ClubScreen } from "../screens/ClubScreen";
@@ -10,6 +12,7 @@ import { MarketScreen } from "../screens/MarketScreen";
 import { MatchCenterScreen } from "../screens/MatchCenterScreen";
 import type { ClubSubId, GameScreenId, LeagueSubId } from "../state/types";
 import type { LineupSlotView, SeasonView } from "../worker/messages";
+import { ControlBar } from "./ControlBar";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 
@@ -34,6 +37,21 @@ export interface GameShellProps {
   onSetClubLineup: (clubId: string, slots: LineupSlotView[]) => void;
   onBuyAthlete: (athleteId: string) => void;
   onSellAthlete: (athleteId: string) => void;
+}
+
+const NAV_BY_COMMAND: Partial<Record<CommandId, GameScreenId>> = {
+  "nav.home": "home",
+  "nav.league": "league",
+  "nav.club": "club",
+  "nav.match": "match",
+  "nav.market": "market",
+  "nav.inbox": "inbox",
+};
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
 export function GameShell({
@@ -61,6 +79,7 @@ export function GameShell({
   const [gameScreen, setGameScreen] = useState<GameScreenId>("home");
   const [leagueSub, setLeagueSub] = useState<LeagueSubId>("table");
   const [clubSub, setClubSub] = useState<ClubSubId>("squad");
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const canContinue = season.phase === "playing";
   const campaignEnded = season.phase === "ended";
@@ -130,6 +149,65 @@ export function GameShell({
     return { home, away };
   }, [season.clubs, selectedFixture]);
 
+  const runCommand = useCallback(
+    (id: CommandId) => {
+      switch (id) {
+        case "continue":
+          if (!busy && canContinue) onContinue();
+          return;
+        case "playMatch":
+          if (!busy && canContinue && onPlayMatch) onPlayMatch();
+          return;
+        case "playToEnd":
+          if (!busy && canContinue) onPlayToEnd();
+          return;
+        case "save":
+          if (!busy) onSave();
+          return;
+        case "export":
+          if (!busy) onExport();
+          return;
+        case "palette.open":
+          setPaletteOpen(true);
+          return;
+        case "lobby":
+          if (!busy) onLobby();
+          return;
+        default: {
+          const screen = NAV_BY_COMMAND[id];
+          if (screen) setGameScreen(screen);
+        }
+      }
+    },
+    [busy, canContinue, onContinue, onExport, onLobby, onPlayMatch, onPlayToEnd, onSave],
+  );
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const meta = event.ctrlKey || event.metaKey;
+      if (meta && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen(true);
+        return;
+      }
+      if (paletteOpen) return;
+      if (isTypingTarget(event.target)) return;
+
+      if (event.key === " " && !meta && !event.altKey) {
+        event.preventDefault();
+        runCommand("continue");
+        return;
+      }
+      if (meta && event.key === "Enter") {
+        event.preventDefault();
+        if (onPlayMatch && season.managedClubId) runCommand("playMatch");
+        else runCommand("continue");
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onPlayMatch, paletteOpen, runCommand, season.managedClubId]);
+
   return (
     <div className="app app-shell">
       <Sidebar
@@ -146,16 +224,8 @@ export function GameShell({
           clubs={season.clubs}
           onFocusClub={onFocusClub}
           busy={busy}
-          canContinue={canContinue}
-          onContinue={onContinue}
-          onPlayToEnd={onPlayToEnd}
-          {...(onPlayMatch ? { onPlayMatch } : {})}
-          onSave={onSave}
-          onExport={onExport}
+          onOpenPalette={() => setPaletteOpen(true)}
         />
-
-        {status ? <p className="status status-ok">{status}</p> : null}
-        {error ? <p className="status error">{error}</p> : null}
 
         <div className="shell-content panel" key={gameScreen}>
           {gameScreen === "home" ? (
@@ -165,9 +235,6 @@ export function GameShell({
               nextFixtures={nextFixtures}
               latestFixtures={latestFixtures}
               inboxCount={inbox.length}
-              canContinue={canContinue}
-              busy={busy}
-              onContinue={onContinue}
               onOpenMatch={() => setGameScreen("match")}
               onOpenInbox={() => setGameScreen("inbox")}
             />
@@ -239,7 +306,22 @@ export function GameShell({
 
           {gameScreen === "inbox" ? <InboxScreen season={season} /> : null}
         </div>
+
+        <ControlBar
+          season={season}
+          busy={busy}
+          error={error}
+          status={status}
+          canContinue={canContinue}
+          onContinue={onContinue}
+          onPlayToEnd={onPlayToEnd}
+          {...(onPlayMatch ? { onPlayMatch } : {})}
+          onSave={onSave}
+          onExport={onExport}
+        />
       </div>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onRun={runCommand} />
     </div>
   );
 }
