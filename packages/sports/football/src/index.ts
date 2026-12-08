@@ -50,6 +50,7 @@ export {
   type MarketEventKind,
 } from "./market-ai.js";
 export {
+  adaptMarketTranslate,
   formatMarketEventDetail,
   formatMarketEvents,
   marketEventMessage,

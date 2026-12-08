@@ -22,6 +22,7 @@ import {
   runFootballSeasons,
   simulateFootballSeason,
   type FootballSavePayload,
+  type MarketTranslate,
 } from "@stadion-engine/football";
 import { createI18n } from "@stadion-engine/i18n";
 import { SqliteSaveGameRepository } from "@stadion-engine/persist";
@@ -35,6 +36,8 @@ function ensureDbDir(dbPath: string): void {
 async function main(): Promise<void> {
   const locale = process.env.LANG?.slice(0, 2);
   const i18n = await createI18n(locale ? { locale } : {});
+  const marketT: MarketTranslate = (key, params) =>
+    params === undefined ? i18n.t(key) : i18n.t(key, params as Record<string, string>);
   const args = parseArgs(process.argv.slice(2));
 
   console.log(i18n.t("cli.banner"));
@@ -208,7 +211,7 @@ async function main(): Promise<void> {
       }),
     );
     console.log(formatStandingsTable(result.standings, nameById));
-    console.log(formatMarketEvents(result.marketEvents, i18n.t.bind(i18n), nameById));
+    console.log(formatMarketEvents(result.marketEvents, marketT, nameById));
     repo.close();
     return;
   }
@@ -237,7 +240,7 @@ async function main(): Promise<void> {
         renewals: String(renewals),
       }),
     );
-    console.log(formatMarketEvents(result.marketEvents, i18n.t.bind(i18n), nameById));
+    console.log(formatMarketEvents(result.marketEvents, marketT, nameById));
 
     if (args.save) {
       const game = createFootballSaveGame({

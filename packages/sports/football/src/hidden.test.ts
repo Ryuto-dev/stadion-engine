@@ -53,24 +53,20 @@ describe("hidden traits", () => {
   it("makes high consistency recover form more slowly toward baseline", () => {
     expect(consistencyFormDriftScale(100)).toBeLessThan(consistencyFormDriftScale(0));
 
-    const steady = generateAthlete(createRng(1), {
+    const base = generateAthlete(createRng(1), {
       id: "a-steady",
       clubId: participantId("club-1"),
       position: "mf",
       seasonYear: 2026,
       clubReputation: 5_000,
     });
-    steady.form = 0.85;
-    steady.consistency = 95;
-
-    const volatile = { ...steady, id: steady.id, consistency: 10 };
-    let s = steady;
-    let v = volatile;
-    for (let i = 0; i < 10; i += 1) {
-      s = recoverDaily(s);
-      v = recoverDaily(v);
+    let steady = recoverDaily({ ...base, form: 0.85, consistency: 95 });
+    let volatile = recoverDaily({ ...base, form: 0.85, consistency: 10 });
+    for (let i = 0; i < 9; i += 1) {
+      steady = recoverDaily(steady);
+      volatile = recoverDaily(volatile);
     }
     // Volatile drifts farther toward 1 from the same start.
-    expect(v.form - 0.85).toBeGreaterThan(s.form - 0.85);
+    expect(volatile.form - 0.85).toBeGreaterThan(steady.form - 0.85);
   });
 });
