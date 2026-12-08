@@ -35,6 +35,8 @@ export { footballUniverseFromDataPack } from "./from-datapack.js";
 export { selectStartingEleven } from "./lineup.js";
 export {
   estimateFootballMarketValue,
+  MARKET_VALUE_PER_CA,
+  MARKET_VALUE_PER_UPSIDE,
   runFootballTransferWindow,
   type MarketEvent,
   type MarketEventKind,
@@ -48,7 +50,6 @@ export {
 export {
   buyFootballAthlete,
   isFootballTransferWindowOpen,
-  MANUAL_FEE_SCALE,
   MIN_SQUAD_FOR_SALE,
   manualFootballTransferFee,
   sellFootballAthlete,
