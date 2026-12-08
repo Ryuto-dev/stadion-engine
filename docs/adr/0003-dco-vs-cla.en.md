@@ -31,5 +31,5 @@ DCO is no longer required. Commits do **not** need `git commit -s`.
 ## Open items
 
 - [x] Record the decision and publish `docs/CLA.md`
-- [ ] Enable automatic CLA checking on PRs (e.g. CLA Assistant / `contributor-assistant` GitHub Action) with signatures in-repo or a gist
+- [x] Enable automatic CLA checking on PRs (`contributor-assistant` in `.github/workflows/cla.yml`; signatures in `signatures/version1/cla.json`)
 - [ ] Publish a separate Corporate CLA if/when companies contribute regularly

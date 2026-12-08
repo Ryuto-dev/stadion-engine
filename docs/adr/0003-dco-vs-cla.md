@@ -31,5 +31,5 @@ O DCO deixa de ser exigido. Commits **não** precisam de `git commit -s`.
 ## Pendências
 
 - [x] Registrar a decisão e publicar `docs/CLA.md`
-- [ ] Habilitar verificação automática de CLA nos PRs (ex.: CLA Assistant / `contributor-assistant` GitHub Action) com signatures no repo ou gist
+- [x] Habilitar verificação automática de CLA nos PRs (`contributor-assistant` em `.github/workflows/cla.yml`; assinaturas em `signatures/version1/cla.json`)
 - [ ] Publicar CLA corporativo separado se/quando empresas contribuírem com frequência
