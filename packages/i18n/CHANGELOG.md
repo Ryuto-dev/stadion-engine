@@ -1,5 +1,11 @@
 # @stadion-engine/i18n
 
+## 0.5.0
+
+### Patch Changes
+
+- [#38](https://github.com/stadion-engine/stadion-engine/pull/38) [`b67c181`](https://github.com/stadion-engine/stadion-engine/commit/b67c181b2ab45df2c0a1a8cf957a893c72a4879fa5737e92d380a69a76a60f38) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Reform desktop shell toward UX vision: Azul Prancheta tokens, bottom control bar (date left, Continue right), shared fixture/calendar widgets, and a minimal command palette.
+
 ## 0.4.0
 
 No changes in this release.
