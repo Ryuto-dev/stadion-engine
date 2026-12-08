@@ -1,9 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import {
+  isImageAssetPath,
+  isSvgAssetPath,
+  looksLikeDataUrl,
+  looksLikeSvgMarkup,
+  mimeForAssetPath,
+} from "./assets.js";
 import { parseCsv } from "./csv.js";
-import type { ValidateDataPackResult, ValidationIssue } from "./schema.js";
+import type {
+  DataPackCrestAsset,
+  DataPackGraphicsEntry,
+  ValidateDataPackResult,
+  ValidationIssue,
+} from "./schema.js";
 import {
   parseAthleteRows,
   parseCompetitions,
+  parseGraphics,
   parseTeamRows,
   validateDataPack,
   validateManifest,
@@ -13,12 +26,95 @@ function issue(path: string, code: string, message: string): ValidationIssue {
   return { path, code, message };
 }
 
+function resolveCrestFile(
+  relativePath: string,
+  index: number,
+  readRelative: (relativePath: string) => string | undefined,
+  errors: ValidationIssue[],
+): DataPackCrestAsset | undefined {
+  const relative = normalizePath(relativePath);
+  const content = readRelative(relative);
+  if (content === undefined) {
+    errors.push(
+      issue(
+        `graphics[${index}].crest.path`,
+        "missing_file",
+        `Crest file not found: ${relativePath}`,
+      ),
+    );
+    return undefined;
+  }
+
+  if (looksLikeDataUrl(content) || isImageAssetPath(relative)) {
+    if (!looksLikeDataUrl(content) && isImageAssetPath(relative)) {
+      errors.push(
+        issue(
+          `graphics[${index}].crest.path`,
+          "unresolved_image",
+          `Image crest "${relativePath}" was not loaded as a data URL (binary read missing)`,
+        ),
+      );
+      return undefined;
+    }
+    return { kind: "image", src: content, path: relativePath };
+  }
+
+  if (isSvgAssetPath(relative) || looksLikeSvgMarkup(content)) {
+    return { kind: "svg", markup: content };
+  }
+
+  const mime = mimeForAssetPath(relative);
+  if (mime?.startsWith("image/") && looksLikeDataUrl(content)) {
+    return { kind: "image", src: content, path: relativePath };
+  }
+
+  errors.push(
+    issue(
+      `graphics[${index}].crest.path`,
+      "unsupported_crest_file",
+      `Unsupported crest file "${relativePath}" (use .svg or .png/.jpg/.webp/.gif)`,
+    ),
+  );
+  return undefined;
+}
+
+function resolveGraphicsRefs(
+  entries: DataPackGraphicsEntry[],
+  readRelative: (relativePath: string) => string | undefined,
+  errors: ValidationIssue[],
+): DataPackGraphicsEntry[] {
+  return entries.map((entry, index) => {
+    if (!entry.crest) return entry;
+
+    if (entry.crest.kind === "svg") return entry;
+    if (entry.crest.kind === "image" && entry.crest.src) return entry;
+
+    if (entry.crest.kind === "image" && entry.crest.path) {
+      const resolved = resolveCrestFile(entry.crest.path, index, readRelative, errors);
+      return resolved ? { ...entry, crest: resolved } : entry;
+    }
+
+    if (entry.crest.kind === "ref") {
+      const resolved = resolveCrestFile(entry.crest.path, index, readRelative, errors);
+      return resolved ? { ...entry, crest: resolved } : entry;
+    }
+
+    return entry;
+  });
+}
+
 /** Validates a Data Pack from already-read text/JSON contents (browser-safe). */
 export function loadDataPackFromContents(input: {
   manifestRaw: unknown;
   teamsCsv: string;
   athletesCsv: string;
   competitionsRaw: unknown;
+  graphicsRaw?: unknown;
+  /**
+   * Reader for crest paths relative to pack root.
+   * Image files should already be data URLs; SVG/text files are raw text.
+   */
+  readRelative?: (relativePath: string) => string | undefined;
 }): ValidateDataPackResult {
   const warnings: ValidationIssue[] = [];
   const manifestResult = validateManifest(input.manifestRaw);
@@ -33,6 +129,19 @@ export function loadDataPackFromContents(input: {
   const competitionsParsed = parseCompetitions(input.competitionsRaw);
   errors.push(...teamsParsed.errors, ...athletesParsed.errors, ...competitionsParsed.errors);
 
+  let graphics: DataPackGraphicsEntry[] | undefined;
+  if (input.graphicsRaw !== undefined) {
+    const graphicsParsed = parseGraphics(input.graphicsRaw);
+    errors.push(...graphicsParsed.errors);
+    if (graphicsParsed.errors.length === 0) {
+      graphics = resolveGraphicsRefs(
+        graphicsParsed.graphics,
+        input.readRelative ?? (() => undefined),
+        errors,
+      );
+    }
+  }
+
   if (errors.length > 0) {
     return { ok: false, errors, warnings };
   }
@@ -42,11 +151,12 @@ export function loadDataPackFromContents(input: {
     teams: teamsParsed.teams,
     athletes: athletesParsed.athletes,
     competitions: competitionsParsed.competitions,
+    ...(graphics === undefined ? {} : { graphics }),
   });
 }
 
 /**
- * Loads a pack from a map of relative paths → file text.
+ * Loads a pack from a map of relative paths → file text (or image data URLs).
  * Paths may include a single shared root folder (e.g. from a directory file picker).
  */
 export function loadDataPackFromFileMap(
@@ -124,11 +234,56 @@ export function loadDataPackFromFileMap(
     };
   }
 
+  let graphicsRaw: unknown | undefined;
+  const graphicsPath =
+    manifest.files.graphics !== undefined
+      ? normalizePath(manifest.files.graphics)
+      : normalized.has("graphics.json")
+        ? "graphics.json"
+        : undefined;
+
+  if (graphicsPath !== undefined) {
+    const graphicsText = normalized.get(graphicsPath);
+    if (graphicsText === undefined) {
+      if (manifest.files.graphics !== undefined) {
+        return {
+          ok: false,
+          errors: [
+            issue(
+              graphicsPath,
+              "missing_file",
+              `Graphics file listed in manifest but not found: ${graphicsPath}`,
+            ),
+          ],
+          warnings,
+        };
+      }
+    } else {
+      try {
+        graphicsRaw = JSON.parse(graphicsText);
+      } catch (error) {
+        return {
+          ok: false,
+          errors: [
+            issue(
+              graphicsPath,
+              "parse_failed",
+              `Could not parse graphics (${error instanceof Error ? error.message : String(error)})`,
+            ),
+          ],
+          warnings,
+        };
+      }
+    }
+  }
+
   return loadDataPackFromContents({
     manifestRaw,
     teamsCsv,
     athletesCsv,
     competitionsRaw,
+    ...(graphicsRaw === undefined ? {} : { graphicsRaw }),
+    readRelative: (relativePath) => normalized.get(normalizePath(relativePath)),
   });
 }
 

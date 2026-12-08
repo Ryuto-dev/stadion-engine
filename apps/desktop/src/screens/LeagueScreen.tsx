@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { ClubNameCell } from "../components/ClubNameCell";
 import { useLocale } from "../i18n/LocaleProvider";
 import { PitchView } from "../PitchView";
 import type { LeagueSubId } from "../state/types";
@@ -82,10 +83,13 @@ export function LeagueScreen({
               <tbody>
                 {season.standings.map((row, index) => {
                   const gd = row.scoreFor - row.scoreAgainst;
+                  const club = season.clubs.find((item) => item.id === row.participantId);
                   return (
                     <tr key={row.participantId}>
                       <td>{index + 1}</td>
-                      <td>{row.name}</td>
+                      <td>
+                        <ClubNameCell name={row.name} crest={club?.graphics.crest} />
+                      </td>
                       <td>{row.played}</td>
                       <td>{row.won}</td>
                       <td>{row.drawn}</td>
@@ -121,17 +125,25 @@ export function LeagueScreen({
                   })}
                 </p>
                 <ul className="fixtures-list" aria-label="Next matchday fixtures">
-                  {nextFixtures.map((fixture) => (
-                    <li className="fixture-row" key={fixture.id}>
-                      <span className="muted fixture-date">
-                        {formatFixtureDate(fixture.scheduledOn, locale)}
-                      </span>
-                      <span className="muted">R{fixture.round}</span>
-                      <span className="fixture-home">{fixture.homeName}</span>
-                      <span className="fixture-vs muted">vs</span>
-                      <span className="fixture-away">{fixture.awayName}</span>
-                    </li>
-                  ))}
+                  {nextFixtures.map((fixture) => {
+                    const home = season.clubs.find((club) => club.id === fixture.homeId);
+                    const away = season.clubs.find((club) => club.id === fixture.awayId);
+                    return (
+                      <li className="fixture-row" key={fixture.id}>
+                        <span className="muted fixture-date">
+                          {formatFixtureDate(fixture.scheduledOn, locale)}
+                        </span>
+                        <span className="muted">R{fixture.round}</span>
+                        <span className="fixture-home">
+                          <ClubNameCell name={fixture.homeName} crest={home?.graphics.crest} />
+                        </span>
+                        <span className="fixture-vs muted">vs</span>
+                        <span className="fixture-away">
+                          <ClubNameCell name={fixture.awayName} crest={away?.graphics.crest} />
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </>
             )}

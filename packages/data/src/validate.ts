@@ -3,6 +3,10 @@ import {
   DATA_PACK_SCHEMA_VERSION,
   type DataPackAthleteRow,
   type DataPackCompetitionV1,
+  type DataPackCrestAsset,
+  type DataPackGraphicsColors,
+  type DataPackGraphicsEntry,
+  type DataPackKitOverride,
   type DataPackManifestV1,
   type DataPackTeamRow,
   type DataPackV1,
@@ -12,6 +16,8 @@ import {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
+const HEX_COLOR = /^#?[0-9A-Fa-f]{6}$/;
+const KIT_STYLES = new Set(["solid", "stripes", "hoops", "sash"]);
 
 function issue(path: string, code: string, message: string): ValidationIssue {
   return { path, code, message };
@@ -109,6 +115,12 @@ export function validateManifest(raw: unknown): {
     return { errors };
   }
 
+  const files: DataPackManifestV1["files"] = { teams, athletes, competitions };
+  const graphicsPath = filesObj.graphics;
+  if (typeof graphicsPath === "string" && graphicsPath.trim()) {
+    files.graphics = graphicsPath.trim();
+  }
+
   const manifest: DataPackManifestV1 = {
     schemaVersion: DATA_PACK_SCHEMA_VERSION,
     id,
@@ -116,12 +128,178 @@ export function validateManifest(raw: unknown): {
     sport,
     license,
     author,
-    files: { teams, athletes, competitions },
+    files,
   };
   if (typeof obj.description === "string" && obj.description.trim()) {
     manifest.description = obj.description.trim();
   }
   return { manifest, errors };
+}
+
+function parseOptionalHex(
+  value: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): string | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  if (typeof value !== "string" || !HEX_COLOR.test(value.trim())) {
+    errors.push(issue(path, "invalid_hex", `Expected #RRGGBB color at ${path}`));
+    return undefined;
+  }
+  const trimmed = value.trim();
+  return trimmed.startsWith("#") ? trimmed.toUpperCase() : `#${trimmed.toUpperCase()}`;
+}
+
+function parseKitOverride(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): DataPackKitOverride | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!raw || typeof raw !== "object") {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const kit: DataPackKitOverride = {};
+  if (typeof obj.style === "string") {
+    if (!KIT_STYLES.has(obj.style)) {
+      errors.push(
+        issue(`${path}.style`, "invalid_kit_style", `Kit style must be solid|stripes|hoops|sash`),
+      );
+    } else {
+      kit.style = obj.style as NonNullable<DataPackKitOverride["style"]>;
+    }
+  }
+  const shirt = parseOptionalHex(obj.shirt, `${path}.shirt`, errors);
+  const shorts = parseOptionalHex(obj.shorts, `${path}.shorts`, errors);
+  const socks = parseOptionalHex(obj.socks, `${path}.socks`, errors);
+  const trim = parseOptionalHex(obj.trim, `${path}.trim`, errors);
+  if (shirt !== undefined) kit.shirt = shirt;
+  if (shorts !== undefined) kit.shorts = shorts;
+  if (socks !== undefined) kit.socks = socks;
+  if (trim !== undefined) kit.trim = trim;
+  if (typeof obj.markup === "string" && obj.markup.trim()) {
+    kit.markup = obj.markup;
+  }
+  return kit;
+}
+
+function parseCrest(
+  raw: unknown,
+  path: string,
+  errors: ValidationIssue[],
+): DataPackCrestAsset | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!raw || typeof raw !== "object") {
+    errors.push(issue(path, "invalid_object", `${path} must be an object`));
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const kind = requireString(obj.kind, `${path}.kind`, errors);
+  if (kind === "svg") {
+    const markup = requireString(obj.markup, `${path}.markup`, errors);
+    if (!markup) return undefined;
+    return { kind: "svg", markup };
+  }
+  if (kind === "ref") {
+    const crestPath = requireString(obj.path, `${path}.path`, errors);
+    if (!crestPath) return undefined;
+    return { kind: "ref", path: crestPath };
+  }
+  if (kind === "image") {
+    const src = typeof obj.src === "string" && obj.src.trim() ? obj.src.trim() : undefined;
+    const imagePath = typeof obj.path === "string" && obj.path.trim() ? obj.path.trim() : undefined;
+    if (!src && !imagePath) {
+      errors.push(issue(path, "invalid_image_crest", `${path} needs path or src for kind "image"`));
+      return undefined;
+    }
+    if (src && imagePath) {
+      return { kind: "image", path: imagePath, src };
+    }
+    if (src) return { kind: "image", src };
+    return { kind: "image", path: imagePath! };
+  }
+  if (kind) {
+    errors.push(
+      issue(`${path}.kind`, "invalid_crest_kind", `Crest kind must be svg, image, or ref`),
+    );
+  }
+  return undefined;
+}
+
+export function parseGraphics(raw: unknown): {
+  graphics: DataPackGraphicsEntry[];
+  errors: ValidationIssue[];
+} {
+  const errors: ValidationIssue[] = [];
+  if (!Array.isArray(raw)) {
+    return {
+      graphics: [],
+      errors: [issue("graphics", "invalid_array", "graphics.json must be an array")],
+    };
+  }
+
+  const graphics: DataPackGraphicsEntry[] = [];
+  const seen = new Set<string>();
+
+  raw.forEach((entry, index) => {
+    const path = `graphics[${index}]`;
+    if (!entry || typeof entry !== "object") {
+      errors.push(issue(path, "invalid_object", `${path} must be an object`));
+      return;
+    }
+    const obj = entry as Record<string, unknown>;
+    const teamId = requireString(obj.teamId, `${path}.teamId`, errors);
+    if (!teamId) return;
+    if (seen.has(teamId)) {
+      errors.push(
+        issue(`${path}.teamId`, "duplicate_team", `Duplicate graphics for team "${teamId}"`),
+      );
+      return;
+    }
+    seen.add(teamId);
+
+    let colors: DataPackGraphicsColors | undefined;
+    if (obj.colors !== undefined && obj.colors !== null) {
+      if (typeof obj.colors !== "object") {
+        errors.push(issue(`${path}.colors`, "invalid_object", `${path}.colors must be an object`));
+      } else {
+        const c = obj.colors as Record<string, unknown>;
+        const primary = parseOptionalHex(c.primary, `${path}.colors.primary`, errors);
+        const secondary = parseOptionalHex(c.secondary, `${path}.colors.secondary`, errors);
+        const accent = parseOptionalHex(c.accent, `${path}.colors.accent`, errors);
+        colors = {};
+        if (primary !== undefined) colors.primary = primary;
+        if (secondary !== undefined) colors.secondary = secondary;
+        if (accent !== undefined) colors.accent = accent;
+      }
+    }
+
+    const crest = parseCrest(obj.crest, `${path}.crest`, errors);
+
+    let kits: DataPackGraphicsEntry["kits"];
+    if (obj.kits !== undefined && obj.kits !== null) {
+      if (typeof obj.kits !== "object") {
+        errors.push(issue(`${path}.kits`, "invalid_object", `${path}.kits must be an object`));
+      } else {
+        const k = obj.kits as Record<string, unknown>;
+        const home = parseKitOverride(k.home, `${path}.kits.home`, errors);
+        const away = parseKitOverride(k.away, `${path}.kits.away`, errors);
+        kits = {};
+        if (home) kits.home = home;
+        if (away) kits.away = away;
+      }
+    }
+
+    const row: DataPackGraphicsEntry = { teamId };
+    if (colors && Object.keys(colors).length > 0) row.colors = colors;
+    if (crest) row.crest = crest;
+    if (kits && (kits.home || kits.away)) row.kits = kits;
+    graphics.push(row);
+  });
+
+  return { graphics, errors };
 }
 
 export function parseTeamRows(rows: Array<Record<string, string>>): {
@@ -403,6 +581,18 @@ export function validateDataPack(pack: DataPackV1): ValidateDataPackResult {
           ),
         );
       }
+    }
+  }
+
+  for (const entry of pack.graphics ?? []) {
+    if (!teamIds.has(entry.teamId)) {
+      warnings.push(
+        issue(
+          `graphics.${entry.teamId}`,
+          "unknown_team",
+          `Graphics entry references unknown team "${entry.teamId}"`,
+        ),
+      );
     }
   }
 

@@ -20,22 +20,24 @@ meu-pack/
   teams.csv
   athletes.csv
   competitions.json
+  graphics.json          # opcional: cores / brasões / kits
 ```
 
 ### `manifest.json`
 
-| Campo                | Obrigatório | Notas                                |
-| :------------------- | :---------- | :----------------------------------- |
-| `schemaVersion`      | sim         | `1`                                  |
-| `id`                 | sim         | slug estável                         |
-| `name`               | sim         | nome legível                         |
-| `sport`              | sim         | ex.: `football`                      |
-| `license`            | sim         | ex.: `CC-BY-SA-4.0` (packs oficiais) |
-| `author`             | sim         |                                      |
-| `description`        | não         |                                      |
-| `files.teams`        | sim         | caminho CSV                          |
-| `files.athletes`     | sim         | caminho CSV                          |
-| `files.competitions` | sim         | caminho JSON                         |
+| Campo                | Obrigatório | Notas                                                   |
+| :------------------- | :---------- | :------------------------------------------------------ |
+| `schemaVersion`      | sim         | `1`                                                     |
+| `id`                 | sim         | slug estável                                            |
+| `name`               | sim         | nome legível                                            |
+| `sport`              | sim         | ex.: `football`                                         |
+| `license`            | sim         | ex.: `CC-BY-SA-4.0` (packs oficiais)                    |
+| `author`             | sim         |                                                         |
+| `description`        | não         |                                                         |
+| `files.teams`        | sim         | caminho CSV                                             |
+| `files.athletes`     | sim         | caminho CSV                                             |
+| `files.competitions` | sim         | caminho JSON                                            |
+| `files.graphics`     | não         | caminho JSON (usa `graphics.json` se o arquivo existir) |
 
 ### `teams.csv`
 
@@ -51,6 +53,19 @@ Colunas fixas: `id,teamId,name,birthDate,positions,currentAbility,potentialAbili
 ### `competitions.json`
 
 Array de objetos com `id`, `name`, `format` (`roundRobin`), `legs` (`1` ou `2`), `teamIds`, `tieBreakers`.
+
+### `graphics.json` (opcional)
+
+Array de overrides de identidade visual por clube. Sem entrada (ou sem arquivo), o motor gera cores, brasão e kits de forma **procedural** via `@stadion-engine/graphics`.
+
+| Campo                             | Notas                                                                                                                                                                                            |
+| :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `teamId`                          | deve bater com um time (ids desconhecidos geram warning)                                                                                                                                         |
+| `colors.primary/secondary/accent` | `#RRGGBB` opcional                                                                                                                                                                               |
+| `crest`                           | `{ "kind": "svg", "markup": "..." }`, `{ "kind": "image", "path": "logos/clube.png" }` (png/jpg/webp/gif → data URL no load), ou `{ "kind": "ref", "path": "…" }` (`.svg` → svg; imagem → image) |
+| `kits.home` / `kits.away`         | `style` opcional (`solid` \| `stripes` \| `hoops` \| `sash`), hex de camisa/calção/meião/detalhe, ou `markup` SVG completo                                                                       |
+
+Exemplo: `packages/data/fixtures/sample-fictional/graphics.json`.
 
 ## Comandos
 

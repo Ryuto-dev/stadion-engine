@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { FOOTBALL_STRATEGY_PRESETS, tacticsFromStrategyId } from "@stadion-engine/football";
+import { ClubColorChips, ClubCrest } from "../components/ClubCrest";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatMoney, type ClubSubId } from "../state/types";
 import type { ClubView, SeasonView } from "../worker/messages";
@@ -80,6 +81,30 @@ export function ClubScreen({
         <p className="empty">{t("desktop.club.selectClub")}</p>
       ) : (
         <div className="view-body" key={sub}>
+          <div className="club-identity">
+            <ClubCrest crest={focusedClub.graphics.crest} name={focusedClub.name} size="lg" />
+            <div className="club-identity-meta">
+              <h3 className="club-identity-name">{focusedClub.name}</h3>
+              <ClubColorChips
+                primary={focusedClub.graphics.primary}
+                secondary={focusedClub.graphics.secondary}
+                accent={focusedClub.graphics.accent}
+              />
+              <div className="club-kit-preview" aria-hidden="true">
+                <span
+                  className="club-kit-thumb"
+                  dangerouslySetInnerHTML={{ __html: focusedClub.graphics.homeKitMarkup }}
+                  title="Home"
+                />
+                <span
+                  className="club-kit-thumb"
+                  dangerouslySetInnerHTML={{ __html: focusedClub.graphics.awayKitMarkup }}
+                  title="Away"
+                />
+              </div>
+            </div>
+          </div>
+
           {sub === "squad" ? (
             <div className="lineup-grid">
               {focusedClub.lineup.map((player) => (

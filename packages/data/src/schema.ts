@@ -19,6 +19,49 @@ export interface DataPackManifestV1 {
     teams: string;
     athletes: string;
     competitions: string;
+    /** Optional club branding sidecar (colors / crests / kits). */
+    graphics?: string;
+  };
+}
+
+/** `#RRGGBB` club palette fields (all optional in overrides). */
+export interface DataPackGraphicsColors {
+  primary?: string;
+  secondary?: string;
+  accent?: string;
+}
+
+/**
+ * Club crest / logo asset.
+ * - `svg` + `markup`: inline SVG
+ * - `image` + `path`: raster file in the pack (resolved to `src` data URL on load)
+ * - `image` + `src`: already-resolved URL / data URL
+ * - `ref` + `path`: file resolved by extension (`.svg` → svg, `.png`/… → image)
+ */
+export type DataPackCrestAsset =
+  | { kind: "svg"; markup: string }
+  | { kind: "image"; path: string; src?: string }
+  | { kind: "image"; src: string; path?: string }
+  | { kind: "ref"; path: string };
+
+export interface DataPackKitOverride {
+  style?: "solid" | "stripes" | "hoops" | "sash";
+  shirt?: string;
+  shorts?: string;
+  socks?: string;
+  trim?: string;
+  /** Optional full kit SVG override. */
+  markup?: string;
+}
+
+/** Per-team branding override in `graphics.json`. */
+export interface DataPackGraphicsEntry {
+  teamId: string;
+  colors?: DataPackGraphicsColors;
+  crest?: DataPackCrestAsset;
+  kits?: {
+    home?: DataPackKitOverride;
+    away?: DataPackKitOverride;
   };
 }
 
@@ -61,6 +104,8 @@ export interface DataPackV1 {
   teams: DataPackTeamRow[];
   athletes: DataPackAthleteRow[];
   competitions: DataPackCompetitionV1[];
+  /** Optional; missing file means all clubs use procedural graphics. */
+  graphics?: DataPackGraphicsEntry[];
 }
 
 export interface ValidationIssue {

@@ -9,6 +9,7 @@
   "files": {
     "teams": "teams.csv",
     "athletes": "athletes.csv",
-    "competitions": "competitions.json"
+    "competitions": "competitions.json",
+    "graphics": "graphics.json"
   }
 }

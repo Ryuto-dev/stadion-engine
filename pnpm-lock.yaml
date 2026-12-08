@@ -58,6 +58,9 @@ importers:
       "@stadion-engine/football":
         specifier: workspace:*
         version: link:../../packages/sports/football
+      "@stadion-engine/graphics":
+        specifier: workspace:*
+        version: link:../../packages/graphics
       "@stadion-engine/i18n":
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -121,6 +124,8 @@ importers:
         version: link:../persist
 
   packages/data: {}
+
+  packages/graphics: {}
 
   packages/i18n:
     dependencies:

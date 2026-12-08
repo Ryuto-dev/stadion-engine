@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { bytesToDataUrl, isImageAssetPath, mimeForAssetPath } from "./assets.js";
 import { toCsv } from "./csv.js";
 import { formatValidationIssues } from "./format.js";
 import { loadDataPackFromContents } from "./load-contents.js";
@@ -60,22 +61,72 @@ export function loadDataPackFromDirectory(directory: string): ValidateDataPackRe
     };
   }
 
+  let graphicsRaw: unknown | undefined;
+  const graphicsRelative =
+    manifest.files.graphics ?? (existsGraphicsDefault(directory) ? "graphics.json" : undefined);
+
+  if (graphicsRelative !== undefined) {
+    try {
+      graphicsRaw = JSON.parse(readFileSync(join(directory, graphicsRelative), "utf8"));
+    } catch (error) {
+      if (manifest.files.graphics !== undefined) {
+        return {
+          ok: false,
+          errors: [
+            {
+              path: graphicsRelative,
+              code: "read_failed",
+              message: `Could not read graphics file (${error instanceof Error ? error.message : String(error)})`,
+            },
+          ],
+          warnings,
+        };
+      }
+      graphicsRaw = undefined;
+    }
+  }
+
   return loadDataPackFromContents({
     manifestRaw,
     teamsCsv,
     athletesCsv,
     competitionsRaw,
+    ...(graphicsRaw === undefined ? {} : { graphicsRaw }),
+    readRelative: (relativePath) => {
+      try {
+        const absolute = join(directory, relativePath);
+        if (isImageAssetPath(relativePath)) {
+          const mime = mimeForAssetPath(relativePath) ?? "application/octet-stream";
+          const bytes = new Uint8Array(readFileSync(absolute));
+          return bytesToDataUrl(bytes, mime);
+        }
+        return readFileSync(absolute, "utf8");
+      } catch {
+        return undefined;
+      }
+    },
   });
+}
+
+function existsGraphicsDefault(directory: string): boolean {
+  try {
+    readFileSync(join(directory, "graphics.json"), "utf8");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Writes a validated Data Pack directory (manifest + CSV/JSON files). */
 export function exportDataPackToDirectory(pack: DataPackV1, directory: string): void {
   mkdirSync(directory, { recursive: true });
-  writeFileSync(
-    join(directory, "manifest.json"),
-    `${JSON.stringify(pack.manifest, null, 2)}\n`,
-    "utf8",
-  );
+
+  const manifest = { ...pack.manifest, files: { ...pack.manifest.files } };
+  if (pack.graphics && pack.graphics.length > 0 && !manifest.files.graphics) {
+    manifest.files.graphics = "graphics.json";
+  }
+
+  writeFileSync(join(directory, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
 
   const teamHeaders = [
     "id",
@@ -133,4 +184,10 @@ export function exportDataPackToDirectory(pack: DataPackV1, directory: string): 
   const competitionsPath = join(directory, pack.manifest.files.competitions);
   mkdirSync(dirname(competitionsPath), { recursive: true });
   writeFileSync(competitionsPath, `${JSON.stringify(pack.competitions, null, 2)}\n`, "utf8");
+
+  if (pack.graphics && pack.graphics.length > 0) {
+    const graphicsPath = join(directory, manifest.files.graphics ?? "graphics.json");
+    mkdirSync(dirname(graphicsPath), { recursive: true });
+    writeFileSync(graphicsPath, `${JSON.stringify(pack.graphics, null, 2)}\n`, "utf8");
+  }
 }
