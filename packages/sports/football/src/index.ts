@@ -145,6 +145,8 @@ export {
 } from "./tactics.js";
 export {
   createFootballLevel3Engine,
+  possessionPhase,
   type FootballTickMatchResult,
   type PitchFrame,
+  type PossessionPhase,
 } from "./tick-engine.js";

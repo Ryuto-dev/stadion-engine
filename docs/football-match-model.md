@@ -100,7 +100,13 @@ Referência L2 balanced (5k–10k partidas, seed 42, times iguais):
 
 ## Nível 3 — ticks 2D
 
-`createFootballLevel3Engine`: 90 ticks (1/minuto), bola em campo 105×68, posse, chances no terço final, frames para o visualizador desktop (`PitchView`).
+`createFootballLevel3Engine` (v0.3.0): 90 ticks (1/minuto) em campo 105×68 com fases de posse:
+
+1. **buildup** — próprio terço, avanço curto
+2. **progress** — meio-campo, avanço maior (mentalidade/amplitude)
+3. **final** — terço ofensivo; escada chance → chute → gol
+
+Turnovers respondem a pressing adversário vs capacidade de retenção. Readiness (forma/fadiga/traits) e ocasião entram na força e na taxa de chances. Frames incluem `phase` para o visualizador (`PitchView`).
 
 ## Extensão
 
