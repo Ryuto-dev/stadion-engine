@@ -51,6 +51,7 @@ function stubSeason(overrides: Partial<SeasonView> = {}): SeasonView {
     currentDate: "2026-08-10",
     seasonStartDate: "2026-08-10",
     winterDate: "2026-09-14",
+    transferWindowOpen: false,
     ...overrides,
   };
 }

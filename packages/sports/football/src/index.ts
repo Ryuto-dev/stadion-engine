@@ -46,6 +46,16 @@ export {
   type MarketTranslate,
 } from "./market-message.js";
 export {
+  buyFootballAthlete,
+  isFootballTransferWindowOpen,
+  MANUAL_FEE_SCALE,
+  MIN_SQUAD_FOR_SALE,
+  manualFootballTransferFee,
+  sellFootballAthlete,
+  type ManualTransferCampaign,
+  type ManualTransferResult,
+} from "./market-manual.js";
+export {
   createFootballLevel1Engine,
   createFootballLevel2Engine,
   simulateFootballMatch,

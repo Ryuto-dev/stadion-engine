@@ -30,6 +30,8 @@ export interface GameShellProps {
   onExport: () => void;
   onLobby: () => void;
   onSetClubTactics: (clubId: string, strategyId: string) => void;
+  onBuyAthlete: (athleteId: string) => void;
+  onSellAthlete: (athleteId: string) => void;
 }
 
 export function GameShell({
@@ -48,6 +50,8 @@ export function GameShell({
   onExport,
   onLobby,
   onSetClubTactics,
+  onBuyAthlete,
+  onSellAthlete,
 }: GameShellProps) {
   const { t, locale } = useLocale();
   const [gameScreen, setGameScreen] = useState<GameScreenId>("home");
@@ -211,6 +215,9 @@ export function GameShell({
               focusedClub={focusedClub}
               focusedClubId={focusedClubId}
               onFocusClub={onFocusClub}
+              busy={busy}
+              onBuyAthlete={onBuyAthlete}
+              onSellAthlete={onSellAthlete}
             />
           ) : null}
 
