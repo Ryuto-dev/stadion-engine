@@ -12,6 +12,7 @@ interface MarketScreenProps {
   focusedClub: ClubView | null;
   focusedClubId: string | null;
   onFocusClub: (id: string) => void;
+  managedClubId?: string | null;
   busy: boolean;
   onBuyAthlete: (athleteId: string) => void;
   onSellAthlete: (athleteId: string) => void;
@@ -22,6 +23,7 @@ export function MarketScreen({
   focusedClub,
   focusedClubId,
   onFocusClub,
+  managedClubId,
   busy,
   onBuyAthlete,
   onSellAthlete,
@@ -93,20 +95,22 @@ export function MarketScreen({
             <option value="listed">{t("desktop.market.listed")}</option>
           </select>
         </div>
-        <div className="field club-picker">
-          <label htmlFor="market-club">{t("desktop.market.focusClub")}</label>
-          <select
-            id="market-club"
-            value={focusedClubId ?? ""}
-            onChange={(event) => onFocusClub(event.target.value)}
-          >
-            {season.clubs.map((club) => (
-              <option key={club.id} value={club.id}>
-                {club.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        {managedClubId ? null : (
+          <div className="field club-picker">
+            <label htmlFor="market-club">{t("desktop.market.focusClub")}</label>
+            <select
+              id="market-club"
+              value={focusedClubId ?? ""}
+              onChange={(event) => onFocusClub(event.target.value)}
+            >
+              {season.clubs.map((club) => (
+                <option key={club.id} value={club.id}>
+                  {club.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {focusedClub ? (

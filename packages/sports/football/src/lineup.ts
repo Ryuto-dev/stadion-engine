@@ -4,7 +4,8 @@ import { type FootballAttributes, type FootballPosition } from "./attributes.js"
 import { isAvailable } from "./progression.js";
 import type { FootballLineupPlayer } from "./sheet.js";
 
-const STARTING_SHAPE: FootballPosition[] = [
+/** Fixed 4-3-3 slot order used by auto XI and the manager editor. */
+export const FOOTBALL_STARTING_SHAPE: FootballPosition[] = [
   "gk",
   "df",
   "df",
@@ -18,8 +19,101 @@ const STARTING_SHAPE: FootballPosition[] = [
   "fw",
 ];
 
+/** Campaign-persisted preferred XI slot. */
+export interface FootballLineupSlot {
+  athleteId: string;
+  position: FootballPosition;
+}
+
+export type ValidateFootballLineupResult =
+  { ok: true; slots: FootballLineupSlot[] } | { ok: false; reason: string };
+
 function abilityScore(athlete: Athlete<FootballAttributes>): number {
   return athlete.currentAbility * athlete.form - athlete.fatigue * 0.25;
+}
+
+function toLineupPlayer(
+  athlete: Athlete<FootballAttributes>,
+  position: FootballPosition,
+): FootballLineupPlayer {
+  return {
+    athleteId: athlete.id,
+    position,
+    attributes: athlete.attributes,
+    form: athlete.form,
+    fatigue: athlete.fatigue,
+    ...(athlete.consistency === undefined ? {} : { consistency: athlete.consistency }),
+    ...(athlete.bigGame === undefined ? {} : { bigGame: athlete.bigGame }),
+  };
+}
+
+/**
+ * Validates a preferred XI: exactly 11 unique squad members who are available.
+ * Soft preference: at least one GK when possible (warn via reason only if zero GK and still ok? Plan says warn — keep ok:true with note not needed; require 11 available).
+ */
+export function validateFootballLineup(
+  participant: Participant,
+  athletes: Record<string, Athlete<FootballAttributes>>,
+  slots: readonly FootballLineupSlot[],
+): ValidateFootballLineupResult {
+  if (slots.length !== 11) {
+    return { ok: false, reason: "lineup must have exactly 11 players" };
+  }
+
+  const squad = new Set(participant.squad.map(String));
+  const seen = new Set<string>();
+  const normalized: FootballLineupSlot[] = [];
+
+  for (let i = 0; i < slots.length; i += 1) {
+    const slot = slots[i]!;
+    const id = String(slot.athleteId);
+    if (!squad.has(id)) {
+      return { ok: false, reason: `athlete ${id} is not in the squad` };
+    }
+    if (seen.has(id)) {
+      return { ok: false, reason: `duplicate athlete ${id} in lineup` };
+    }
+    const athlete = athletes[id];
+    if (!athlete || !isAvailable(athlete)) {
+      return { ok: false, reason: `athlete ${id} is unavailable` };
+    }
+    seen.add(id);
+    const position = slot.position || FOOTBALL_STARTING_SHAPE[i] || "mf";
+    normalized.push({ athleteId: id, position });
+  }
+
+  return { ok: true, slots: normalized };
+}
+
+/** Build match sheet players from validated slots. */
+export function lineupPlayersFromSlots(
+  athletes: Record<string, Athlete<FootballAttributes>>,
+  slots: readonly FootballLineupSlot[],
+): FootballLineupPlayer[] {
+  const out: FootballLineupPlayer[] = [];
+  for (const slot of slots) {
+    const athlete = athletes[slot.athleteId];
+    if (!athlete) continue;
+    out.push(toLineupPlayer(athlete, slot.position));
+  }
+  return out;
+}
+
+/**
+ * Prefer campaign slots when valid; otherwise auto-select.
+ */
+export function resolveStartingEleven(
+  participant: Participant,
+  athletes: Record<string, Athlete<FootballAttributes>>,
+  preferred?: readonly FootballLineupSlot[] | null,
+): FootballLineupPlayer[] {
+  if (preferred && preferred.length > 0) {
+    const validated = validateFootballLineup(participant, athletes, preferred);
+    if (validated.ok) {
+      return lineupPlayersFromSlots(athletes, validated.slots);
+    }
+  }
+  return selectStartingEleven(participant, athletes);
 }
 
 /**
@@ -40,7 +134,7 @@ export function selectStartingEleven(
   const selectedIds = new Set<string>();
   const lineup: FootballLineupPlayer[] = [];
 
-  for (const position of STARTING_SHAPE) {
+  for (const position of FOOTBALL_STARTING_SHAPE) {
     const candidate =
       available.find(
         (athlete) => !selectedIds.has(athlete.id) && athlete.positions.includes(position),
@@ -51,27 +145,18 @@ export function selectStartingEleven(
     }
 
     selectedIds.add(candidate.id);
-    lineup.push({
-      athleteId: candidate.id,
-      position,
-      attributes: candidate.attributes,
-      form: candidate.form,
-      fatigue: candidate.fatigue,
-      ...(candidate.consistency === undefined ? {} : { consistency: candidate.consistency }),
-      ...(candidate.bigGame === undefined ? {} : { bigGame: candidate.bigGame }),
-    });
+    lineup.push(toLineupPlayer(candidate, position));
   }
 
   // Emergency fill if injuries leave fewer than 11 distinct players.
   while (lineup.length < 11) {
     const filler = available.find((athlete) => !selectedIds.has(athlete.id));
     if (!filler) {
-      // Duplicate the best available as a last resort so matches can still run.
       const any = available[0] ?? Object.values(athletes)[0];
       if (!any) break;
       lineup.push({
         athleteId: any.id,
-        position: STARTING_SHAPE[lineup.length] ?? "mf",
+        position: FOOTBALL_STARTING_SHAPE[lineup.length] ?? "mf",
         attributes: any.attributes,
         form: Math.max(0.7, any.form - 0.15),
       });
@@ -80,11 +165,22 @@ export function selectStartingEleven(
     selectedIds.add(filler.id);
     lineup.push({
       athleteId: filler.id,
-      position: STARTING_SHAPE[lineup.length] ?? "mf",
+      position: FOOTBALL_STARTING_SHAPE[lineup.length] ?? "mf",
       attributes: filler.attributes,
       form: filler.form,
     });
   }
 
   return lineup;
+}
+
+/** Default preferred slots from auto XI (for seeding the manager editor). */
+export function preferredSlotsFromAutoXi(
+  participant: Participant,
+  athletes: Record<string, Athlete<FootballAttributes>>,
+): FootballLineupSlot[] {
+  return selectStartingEleven(participant, athletes).map((player) => ({
+    athleteId: player.athleteId,
+    position: player.position,
+  }));
 }

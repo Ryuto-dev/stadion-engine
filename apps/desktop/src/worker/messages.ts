@@ -10,6 +10,8 @@ export interface StartCampaignRequest {
   strategyByClubId?: Record<string, string>;
   /** When set, starts from this validated football Data Pack instead of generated clubs. */
   pack?: DataPackV1;
+  /** Manager mode: human-controlled club id. */
+  managedClubId?: string;
 }
 
 export interface AdvanceDayRequest {
@@ -66,6 +68,16 @@ export interface SetClubTacticsRequest {
   strategyId: string;
 }
 
+export interface SetClubLineupRequest {
+  type: "setClubLineup";
+  clubId: string;
+  slots: { athleteId: string; position: string }[];
+}
+
+export interface AdvanceToManagedMatchdayRequest {
+  type: "advanceToManagedMatchday";
+}
+
 export interface LineupPlayerView {
   athleteId: string;
   name: string;
@@ -96,12 +108,21 @@ export interface ClubGraphicsView {
   awayKitMarkup: string;
 }
 
+export interface LineupSlotView {
+  athleteId: string;
+  position: string;
+}
+
 export interface ClubView {
   id: string;
   name: string;
   reputation: number;
   strategyId: string;
   lineup: LineupPlayerView[];
+  /** Preferred XI slots when set by the manager (else mirrors auto lineup). */
+  preferredLineup: LineupSlotView[];
+  /** True when preferredLineup came from a saved override (not pure auto). */
+  hasCustomLineup: boolean;
   /** Full squad for market actions (may be larger than lineup). */
   squad: SquadPlayerView[];
   balance: number;
@@ -168,6 +189,8 @@ export interface SeasonView {
   transferWindowOpen: boolean;
   packId?: string;
   packName?: string;
+  /** Present in manager-mode campaigns. */
+  managedClubId?: string;
 }
 
 export type WorkerRequest =
@@ -176,11 +199,13 @@ export type WorkerRequest =
   | AdvanceDaysRequest
   | AdvanceMatchdayRequest
   | AdvanceMatchdaysRequest
+  | AdvanceToManagedMatchdayRequest
   | BuyAthleteRequest
   | SellAthleteRequest
   | SimulateRequest
   | LoadRequest
-  | SetClubTacticsRequest;
+  | SetClubTacticsRequest
+  | SetClubLineupRequest;
 
 export type WorkerResponse =
   | { type: "ok"; season: SeasonView; savePayload: FootballSavePayload }

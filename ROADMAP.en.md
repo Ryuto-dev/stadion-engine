@@ -68,6 +68,13 @@ Estimates assume part-time solo development and are a reference, not a promise.
 - [x] Level 2: tactical modifiers (press, line, width, mentality)
 - [x] Level 3: discrete ticks with 2D positions and a visualizer
 
+## Manager mode v1 (post-M7)
+
+- [x] Lobby Observer | Manager; `managedClubId` on campaign/save
+- [x] Editable starting XI for the managed club (persisted sidecar)
+- [x] Matchday loop: prepare lineup/tactics → play managed fixture day → pause
+- [ ] Later: career/board objectives, contracts UI, training
+
 ## Sustainability
 
 - [ ] After Milestone 2/3: GitHub Sponsors / Open Collective with spending transparency

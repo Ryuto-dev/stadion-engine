@@ -17,7 +17,11 @@ import { addDaysIso, assignRoundRobinDates, lastScheduledDate } from "./dates.js
 import { footballUniverseFromDataPack } from "./from-datapack.js";
 import { generateFootballUniverse, type FootballUniverse } from "./generate.js";
 import { computeMatchOccasion } from "./hidden.js";
-import { selectStartingEleven } from "./lineup.js";
+import {
+  resolveStartingEleven,
+  type FootballLineupSlot,
+  validateFootballLineup,
+} from "./lineup.js";
 import { runFootballTransferWindow, type MarketEvent } from "./market-ai.js";
 import {
   applyMatchFatigue,
@@ -42,6 +46,8 @@ export interface RunSeasonOptions {
   seasonYear?: number;
   /** Optional per-club strategy overrides keyed by participant id. */
   strategyByClubId?: Readonly<Record<string, string>>;
+  /** When set, campaign is human-managed for this club. */
+  managedClubId?: string;
 }
 
 /** Mid-season / observer campaign — advance by calendar day (or matchday shortcut). */
@@ -72,6 +78,10 @@ export interface FootballCampaign {
   seasonStartDate: string;
   /** ISO date when the winter transfer window runs. */
   winterDate: string;
+  /** Human-managed club id (manager mode). */
+  managedClubId?: string;
+  /** Preferred XI slots keyed by club id (manager / future AI overrides). */
+  lineupByClubId?: Record<string, FootballLineupSlot[]>;
 }
 
 function averageCa(universe: FootballUniverse): number {
@@ -133,8 +143,8 @@ function simulateFixture(campaign: FootballCampaign, fixture: Fixture): void {
   });
 
   const sheet = {
-    home: selectStartingEleven(home, universe.athletes),
-    away: selectStartingEleven(away, universe.athletes),
+    home: resolveStartingEleven(home, universe.athletes, campaign.lineupByClubId?.[homeId]),
+    away: resolveStartingEleven(away, universe.athletes, campaign.lineupByClubId?.[awayId]),
     homeTactics: tacticsFromStrategyId(home.defaultStrategyId),
     awayTactics: tacticsFromStrategyId(away.defaultStrategyId),
     occasion,
@@ -265,7 +275,7 @@ export function finishFootballSeason(campaign: FootballCampaign): FootballCampai
 export function createFootballCampaignFromUniverse(
   universe: FootballUniverse,
   seasonSeed: number,
-  options: { seed: number; teams: number },
+  options: { seed: number; teams: number; managedClubId?: string },
 ): FootballCampaign {
   const seasonRng = createRng(seasonSeed);
   const marketEvents: MarketEvent[] = [
@@ -290,6 +300,11 @@ export function createFootballCampaignFromUniverse(
     winterRound,
   );
 
+  const managedClubId = options.managedClubId;
+  if (managedClubId && !universe.participants.some((p) => p.id === managedClubId)) {
+    throw new Error(`managedClubId "${managedClubId}" is not in the universe`);
+  }
+
   return {
     universe,
     fixtures,
@@ -308,6 +323,8 @@ export function createFootballCampaignFromUniverse(
     currentDate: seasonStartDate,
     seasonStartDate,
     winterDate,
+    ...(managedClubId === undefined ? {} : { managedClubId }),
+    lineupByClubId: {},
   };
 }
 
@@ -329,16 +346,21 @@ export function createFootballCampaign(options: RunSeasonOptions): FootballCampa
   const universe = generateFootballUniverse(rng, { teamCount: teams, seasonYear });
   applyStrategyOverrides(universe, options.strategyByClubId);
   const seasonSeed = (options.seed + 17) >>> 0;
-  return createFootballCampaignFromUniverse(universe, seasonSeed, { seed: options.seed, teams });
+  return createFootballCampaignFromUniverse(universe, seasonSeed, {
+    seed: options.seed,
+    teams,
+    ...(options.managedClubId === undefined ? {} : { managedClubId: options.managedClubId }),
+  });
 }
 
-/** Starts an observer campaign from a validated football Data Pack. */
+/** Starts a campaign from a validated football Data Pack (observer or manager). */
 export function createFootballCampaignFromDataPack(
   pack: DataPackV1,
   options: {
     seed: number;
     seasonYear?: number;
     strategyByClubId?: Readonly<Record<string, string>>;
+    managedClubId?: string;
   },
 ): FootballCampaign {
   const universe = footballUniverseFromDataPack(pack, {
@@ -349,7 +371,58 @@ export function createFootballCampaignFromDataPack(
   return createFootballCampaignFromUniverse(universe, seasonSeed, {
     seed: options.seed,
     teams: universe.participants.length,
+    ...(options.managedClubId === undefined ? {} : { managedClubId: options.managedClubId }),
   });
+}
+
+/** Persist a preferred XI for a club (manager mode). */
+export function setFootballClubLineup(
+  campaign: FootballCampaign,
+  clubId: string,
+  slots: readonly FootballLineupSlot[],
+): { ok: true } | { ok: false; reason: string } {
+  const club = campaign.universe.participants.find((participant) => participant.id === clubId);
+  if (!club) return { ok: false, reason: `club not found: ${clubId}` };
+  if (campaign.managedClubId && clubId !== campaign.managedClubId) {
+    return { ok: false, reason: "can only edit the managed club lineup" };
+  }
+  const validated = validateFootballLineup(club, campaign.universe.athletes, slots);
+  if (!validated.ok) return validated;
+  const map = { ...(campaign.lineupByClubId ?? {}) };
+  map[clubId] = validated.slots;
+  campaign.lineupByClubId = map;
+  return { ok: true };
+}
+
+/**
+ * Advance calendar days until the managed club's next fixture day is played, then pause.
+ */
+export function advanceToManagedMatchday(campaign: FootballCampaign): FootballCampaign {
+  if (!campaign.managedClubId) {
+    throw new Error("advanceToManagedMatchday requires managedClubId");
+  }
+  if (campaign.phase === "ended") return campaign;
+
+  const clubId = campaign.managedClubId;
+  let guard = 0;
+  while (campaign.phase === "playing" && guard < 500) {
+    guard += 1;
+    const day = campaign.currentDate;
+    const managedToday = campaign.fixtures.some(
+      (fixture) =>
+        fixture.scheduledOn === day &&
+        !fixture.result &&
+        fixture.participantIds.some((id) => id === clubId),
+    );
+    advanceFootballDay(campaign);
+    if (managedToday) break;
+
+    const remaining = campaign.fixtures.some(
+      (fixture) => !fixture.result && fixture.participantIds.some((id) => id === clubId),
+    );
+    if (!remaining) break;
+  }
+  return campaign;
 }
 
 /**

@@ -68,6 +68,13 @@ Estimativas assumem desenvolvimento solo em tempo parcial e servem como referên
 - [x] Nível 2: modificadores táticos (pressão, linha, largura, mentalidade)
 - [x] Nível 3: ticks discretos com posições 2D e visualizador
 
+## Modo manager v1 (pós-M7)
+
+- [x] Lobby Observador | Manager; `managedClubId` na campanha/save
+- [x] XI titular editável do clube gerenciado (sidecar persistido)
+- [x] Loop de matchday: preparar → jogar o dia do seu jogo → pausar
+- [ ] Depois: carreira/board, UI de contratos, treino
+
 ## Sustentabilidade
 
 - [ ] Após o Marco 2/3: GitHub Sponsors / Open Collective com transparência de gastos

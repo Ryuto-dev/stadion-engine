@@ -6,6 +6,7 @@ import {
   advanceFootballDays,
   advanceFootballMatchday,
   advanceFootballMatchdays,
+  advanceToManagedMatchday,
   buyFootballAthlete,
   createFootballCampaign,
   createFootballCampaignFromDataPack,
@@ -17,10 +18,14 @@ import {
   manualFootballTransferFee,
   playFootballCampaignToEnd,
   playFootballCampaignToEndByDay,
+  preferredSlotsFromAutoXi,
   rehydrateFootballPayload,
-  selectStartingEleven,
+  resolveStartingEleven,
   sellFootballAthlete,
+  setFootballClubLineup,
   type FootballCampaign,
+  type FootballLineupSlot,
+  type FootballPosition,
   type FootballSavePayload,
   type SeasonResult,
 } from "@stadion-engine/football";
@@ -55,6 +60,12 @@ function packGraphicsToOverrides(
     map.set(entry.teamId, override);
   }
   return map;
+}
+
+function assertManagedClubAction(campaign: FootballCampaign, clubId: string): void {
+  if (campaign.managedClubId && clubId !== campaign.managedClubId) {
+    throw new Error("Manager mode only allows actions on your club");
+  }
 }
 
 function clubGraphicsView(teamId: string, name: string): ClubGraphicsView {
@@ -123,17 +134,27 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
 
   const seasonYear = campaign.universe.seasonYear;
   const clubs = campaign.universe.participants.map((participant) => {
-    const lineup = selectStartingEleven(participant, campaign.universe.athletes).map((player) => {
-      const athlete = campaign.universe.athletes[player.athleteId];
-      return {
-        athleteId: player.athleteId,
-        name: athlete?.name ?? player.athleteId,
-        position: player.position,
-        currentAbility: athlete?.currentAbility ?? 0,
-        form: player.form ?? 1,
-        attributes: { ...(athlete?.attributes ?? player.attributes) },
-      };
-    });
+    const savedSlots = campaign.lineupByClubId?.[participant.id];
+    const hasCustomLineup = Boolean(savedSlots && savedSlots.length === 11);
+    const preferredLineup = (
+      hasCustomLineup
+        ? savedSlots!
+        : preferredSlotsFromAutoXi(participant, campaign.universe.athletes)
+    ).map((slot) => ({ athleteId: slot.athleteId, position: slot.position }));
+
+    const lineup = resolveStartingEleven(participant, campaign.universe.athletes, savedSlots).map(
+      (player) => {
+        const athlete = campaign.universe.athletes[player.athleteId];
+        return {
+          athleteId: player.athleteId,
+          name: athlete?.name ?? player.athleteId,
+          position: player.position,
+          currentAbility: athlete?.currentAbility ?? 0,
+          form: player.form ?? 1,
+          attributes: { ...(athlete?.attributes ?? player.attributes) },
+        };
+      },
+    );
 
     const squad = participant.squad.map((athleteId) => {
       const athlete = campaign.universe.athletes[athleteId];
@@ -152,6 +173,8 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
       reputation: participant.reputation,
       strategyId: participant.defaultStrategyId ?? "balanced",
       lineup,
+      preferredLineup,
+      hasCustomLineup,
       squad,
       balance: participant.finances.balance,
       transferBudget: participant.finances.transferBudget,
@@ -203,6 +226,7 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
     winterDate: campaign.winterDate,
     transferWindowOpen: isFootballTransferWindowOpen(campaign),
     ...(activePackMeta ? { packId: activePackMeta.id, packName: activePackMeta.name } : {}),
+    ...(campaign.managedClubId === undefined ? {} : { managedClubId: campaign.managedClubId }),
   };
 }
 
@@ -228,17 +252,27 @@ function seasonViewFromEndedPayload(
 
   const seasonYear = hydrated.universe.seasonYear;
   const clubs = hydrated.universe.participants.map((participant) => {
-    const lineup = selectStartingEleven(participant, hydrated.universe.athletes).map((player) => {
-      const athlete = hydrated.universe.athletes[player.athleteId];
-      return {
-        athleteId: player.athleteId,
-        name: athlete?.name ?? player.athleteId,
-        position: player.position,
-        currentAbility: athlete?.currentAbility ?? 0,
-        form: player.form ?? 1,
-        attributes: { ...(athlete?.attributes ?? player.attributes) },
-      };
-    });
+    const savedSlots = hydrated.lineupByClubId?.[participant.id];
+    const hasCustomLineup = Boolean(savedSlots && savedSlots.length === 11);
+    const preferredLineup = (
+      hasCustomLineup
+        ? savedSlots!
+        : preferredSlotsFromAutoXi(participant, hydrated.universe.athletes)
+    ).map((slot) => ({ athleteId: slot.athleteId, position: slot.position }));
+
+    const lineup = resolveStartingEleven(participant, hydrated.universe.athletes, savedSlots).map(
+      (player) => {
+        const athlete = hydrated.universe.athletes[player.athleteId];
+        return {
+          athleteId: player.athleteId,
+          name: athlete?.name ?? player.athleteId,
+          position: player.position,
+          currentAbility: athlete?.currentAbility ?? 0,
+          form: player.form ?? 1,
+          attributes: { ...(athlete?.attributes ?? player.attributes) },
+        };
+      },
+    );
 
     const squad = participant.squad.map((athleteId) => {
       const athlete = hydrated.universe.athletes[athleteId];
@@ -257,6 +291,8 @@ function seasonViewFromEndedPayload(
       reputation: participant.reputation,
       strategyId: participant.defaultStrategyId ?? "balanced",
       lineup,
+      preferredLineup,
+      hasCustomLineup,
       squad,
       balance: participant.finances.balance,
       transferBudget: participant.finances.transferBudget,
@@ -314,6 +350,7 @@ function seasonViewFromEndedPayload(
       seasonStartDate,
       winterDate,
       transferWindowOpen: false,
+      ...(hydrated.managedClubId === undefined ? {} : { managedClubId: hydrated.managedClubId }),
     },
     savePayload: {
       ...hydrated,
@@ -340,6 +377,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
         const campaign = createFootballCampaignFromDataPack(message.pack, {
           seed: message.seed,
           ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
+          ...(message.managedClubId === undefined ? {} : { managedClubId: message.managedClubId }),
         });
         self.postMessage(respondCampaign(campaign));
         return;
@@ -351,6 +389,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
         seed: message.seed,
         teams: message.teams,
         ...(message.strategyByClubId ? { strategyByClubId: message.strategyByClubId } : {}),
+        ...(message.managedClubId === undefined ? {} : { managedClubId: message.managedClubId }),
       });
       self.postMessage(respondCampaign(campaign));
       return;
@@ -404,6 +443,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       if (!activeCampaign) {
         throw new Error("No active campaign — start or load one first");
       }
+      assertManagedClubAction(activeCampaign, message.clubId);
       const club = activeCampaign.universe.participants.find(
         (participant) => participant.id === message.clubId,
       );
@@ -415,10 +455,37 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       return;
     }
 
+    if (message.type === "setClubLineup") {
+      if (!activeCampaign) {
+        throw new Error("No active campaign — start or load one first");
+      }
+      assertManagedClubAction(activeCampaign, message.clubId);
+      const slots: FootballLineupSlot[] = message.slots.map((slot) => ({
+        athleteId: slot.athleteId,
+        position: slot.position as FootballPosition,
+      }));
+      const result = setFootballClubLineup(activeCampaign, message.clubId, slots);
+      if (!result.ok) {
+        throw new Error(result.reason);
+      }
+      self.postMessage(respondCampaign(activeCampaign));
+      return;
+    }
+
+    if (message.type === "advanceToManagedMatchday") {
+      if (!activeCampaign) {
+        throw new Error("No active campaign — start or load one first");
+      }
+      advanceToManagedMatchday(activeCampaign);
+      self.postMessage(respondCampaign(activeCampaign));
+      return;
+    }
+
     if (message.type === "buyAthlete") {
       if (!activeCampaign) {
         throw new Error("No active campaign — start or load one first");
       }
+      assertManagedClubAction(activeCampaign, message.buyerId);
       const result = buyFootballAthlete(activeCampaign, {
         buyerId: message.buyerId,
         athleteId: message.athleteId,
@@ -434,6 +501,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       if (!activeCampaign) {
         throw new Error("No active campaign — start or load one first");
       }
+      assertManagedClubAction(activeCampaign, message.sellerId);
       const result = sellFootballAthlete(activeCampaign, {
         sellerId: message.sellerId,
         athleteId: message.athleteId,

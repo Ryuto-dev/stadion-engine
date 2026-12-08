@@ -66,11 +66,10 @@ export function seasonMetaLabel(season: SeasonView): string {
 }
 
 /**
- * Club context for observer UI.
- * `managedClubId` is reserved for a future human-manager mode (unused for now).
+ * Club context for observer / manager UI.
+ * In manager mode `managedClubId` is set and focus is locked to that club.
  */
 export interface ClubFocus {
   focusedClubId: string | null;
-  /** @reserved manager mode */
   managedClubId?: string | null;
 }

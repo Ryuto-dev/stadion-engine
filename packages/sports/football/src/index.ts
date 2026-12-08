@@ -40,7 +40,16 @@ export {
   DEFAULT_HIDDEN_TRAIT,
   hiddenReadinessFactor,
 } from "./hidden.js";
-export { selectStartingEleven } from "./lineup.js";
+export {
+  FOOTBALL_STARTING_SHAPE,
+  lineupPlayersFromSlots,
+  preferredSlotsFromAutoXi,
+  resolveStartingEleven,
+  selectStartingEleven,
+  validateFootballLineup,
+  type FootballLineupSlot,
+  type ValidateFootballLineupResult,
+} from "./lineup.js";
 export {
   estimateFootballMarketValue,
   MARKET_VALUE_PER_CA,
@@ -96,6 +105,7 @@ export {
   advanceFootballDays,
   advanceFootballMatchday,
   advanceFootballMatchdays,
+  advanceToManagedMatchday,
   createFootballCampaign,
   createFootballCampaignFromDataPack,
   createFootballCampaignFromUniverse,
@@ -106,6 +116,7 @@ export {
   playFootballCampaignToEndByDay,
   runFootballSeason,
   runFootballSeasons,
+  setFootballClubLineup,
   simulateFootballSeason,
   type CampaignPhase,
   type FootballCampaign,
