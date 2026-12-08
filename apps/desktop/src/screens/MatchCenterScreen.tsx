@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { FOOTBALL_STRATEGY_PRESETS } from "@stadion-engine/football";
 import { LineupEditor } from "../components/LineupEditor";
+import { Select } from "../components/Select";
 import { useLocale } from "../i18n/LocaleProvider";
 import { PitchView } from "../PitchView";
 import { CalendarStrip } from "../widgets/CalendarStrip";
@@ -43,14 +44,21 @@ export function MatchCenterScreen({
   const { t } = useLocale();
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
+  const unplayed = useMemo(
+    () => season.fixtures.filter((fixture) => fixture.homeScore === null),
+    [season.fixtures],
+  );
+
   const filtered = useMemo(() => {
     const day = selectedDate ?? season.currentDate;
-    const onDay = nextFixtures.filter((fixture) => fixture.scheduledOn === day);
-    return onDay.length > 0 ? onDay : nextFixtures;
-  }, [nextFixtures, selectedDate, season.currentDate]);
+    return unplayed.filter((fixture) => fixture.scheduledOn === day);
+  }, [unplayed, selectedDate, season.currentDate]);
 
   const selected =
-    filtered.find((fixture) => fixture.id === selectedFixtureId) ?? filtered[0] ?? null;
+    filtered.find((fixture) => fixture.id === selectedFixtureId) ??
+    filtered[0] ??
+    nextFixtures[0] ??
+    null;
 
   let pitchClubs: { home: ClubView; away: ClubView } | null = null;
   if (selected) {
@@ -64,8 +72,21 @@ export function MatchCenterScreen({
     selected &&
     (selected.homeId === managedClubId || selected.awayId === managedClubId);
 
+  const day = selectedDate ?? season.currentDate;
   const listState =
-    season.phase !== "playing" ? "empty" : nextFixtures.length === 0 ? "empty" : "normal";
+    season.phase !== "playing"
+      ? "empty"
+      : unplayed.length === 0
+        ? "empty"
+        : filtered.length === 0
+          ? "empty"
+          : "normal";
+  const emptyMessage =
+    season.phase !== "playing"
+      ? t("desktop.match.seasonFinished")
+      : unplayed.length === 0
+        ? t("desktop.match.noFixtures")
+        : t("desktop.match.noFixturesOnDay", { date: day });
 
   return (
     <div className="screen match-screen">
@@ -75,12 +96,8 @@ export function MatchCenterScreen({
         <Widget
           id="match.fixtures"
           title={t("desktop.match.title")}
-          state={listState}
-          emptyMessage={
-            season.phase !== "playing"
-              ? t("desktop.match.seasonFinished")
-              : t("desktop.match.noFixtures")
-          }
+          state={listState === "empty" && season.phase !== "playing" ? "empty" : "normal"}
+          emptyMessage={emptyMessage}
           className="match-fixtures-widget"
         >
           <p className="meta">
@@ -92,33 +109,37 @@ export function MatchCenterScreen({
             })}
           </p>
           <CalendarStrip
-            fixtures={season.fixtures.filter((fixture) => fixture.homeScore === null)}
+            fixtures={unplayed}
             currentDate={season.currentDate}
-            selectedDate={selectedDate ?? season.currentDate}
+            selectedDate={day}
             onSelectDate={setSelectedDate}
           />
-          <div className="results-layout">
-            <div className="results-side">
-              <FixtureGrid
-                fixtures={filtered}
-                clubs={season.clubs}
-                selectedId={selected?.id ?? null}
-                onSelect={onSelectFixture}
-                groupBy="date"
-              />
+          {filtered.length === 0 ? (
+            <p className="empty">{emptyMessage}</p>
+          ) : (
+            <div className="results-layout">
+              <div className="results-side">
+                <FixtureGrid
+                  fixtures={filtered}
+                  clubs={season.clubs}
+                  selectedId={selected?.id ?? null}
+                  onSelect={onSelectFixture}
+                  groupBy="round"
+                />
+              </div>
+              {selected && pitchClubs ? (
+                <PitchView
+                  homeName={selected.homeName}
+                  awayName={selected.awayName}
+                  homeStrategy={strategyByClubId[pitchClubs.home.id] ?? pitchClubs.home.strategyId}
+                  awayStrategy={strategyByClubId[pitchClubs.away.id] ?? pitchClubs.away.strategyId}
+                  homeLineup={pitchClubs.home.lineup}
+                  awayLineup={pitchClubs.away.lineup}
+                  seed={seed + selected.round * 97}
+                />
+              ) : null}
             </div>
-            {selected && pitchClubs ? (
-              <PitchView
-                homeName={selected.homeName}
-                awayName={selected.awayName}
-                homeStrategy={strategyByClubId[pitchClubs.home.id] ?? pitchClubs.home.strategyId}
-                awayStrategy={strategyByClubId[pitchClubs.away.id] ?? pitchClubs.away.strategyId}
-                homeLineup={pitchClubs.home.lineup}
-                awayLineup={pitchClubs.away.lineup}
-                seed={seed + selected.round * 97}
-              />
-            ) : null}
-          </div>
+          )}
         </Widget>
 
         {involvesManaged && focusedClub && managedClubId ? (
@@ -129,18 +150,13 @@ export function MatchCenterScreen({
             ) : null}
             <div className="field">
               <label htmlFor="match-tactic-preset">{t("desktop.club.preset")}</label>
-              <select
+              <Select
                 id="match-tactic-preset"
                 value={strategyId}
                 disabled={busy}
-                onChange={(event) => onSetTactics(managedClubId, event.target.value)}
-              >
-                {PRESET_IDS.map((id) => (
-                  <option key={id} value={id}>
-                    {id}
-                  </option>
-                ))}
-              </select>
+                options={PRESET_IDS.map((id) => ({ value: id, label: id }))}
+                onChange={(value) => onSetTactics(managedClubId, value)}
+              />
             </div>
             <LineupEditor
               slots={focusedClub.preferredLineup}

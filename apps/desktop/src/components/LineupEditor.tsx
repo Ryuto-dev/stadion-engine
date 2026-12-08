@@ -3,6 +3,7 @@ import { FOOTBALL_STARTING_SHAPE } from "@stadion-engine/football";
 import { useEffect, useState } from "react";
 import { useLocale } from "../i18n/LocaleProvider";
 import type { LineupSlotView, SquadPlayerView } from "../worker/messages";
+import { Select } from "./Select";
 
 interface LineupEditorProps {
   slots: LineupSlotView[];
@@ -60,22 +61,17 @@ export function LineupEditor({
               <label htmlFor={`lineup-slot-${index}`}>
                 {t("desktop.lineupSlot", { position: position.toUpperCase() })}
               </label>
-              <select
+              <Select
                 id={`lineup-slot-${index}`}
                 value={slot?.athleteId ?? ""}
                 disabled={!editable || busy}
-                onChange={(event) => setSlot(index, event.target.value)}
-              >
-                {squad.map((player) => (
-                  <option
-                    key={player.athleteId}
-                    value={player.athleteId}
-                    disabled={used.has(player.athleteId) && player.athleteId !== slot?.athleteId}
-                  >
-                    {player.position.toUpperCase()} · {player.name} · CA {player.currentAbility}
-                  </option>
-                ))}
-              </select>
+                options={squad.map((player) => ({
+                  value: player.athleteId,
+                  label: `${player.position.toUpperCase()} · ${player.name} · CA ${player.currentAbility}`,
+                  disabled: used.has(player.athleteId) && player.athleteId !== slot?.athleteId,
+                }))}
+                onChange={(value) => setSlot(index, value)}
+              />
             </div>
           );
         })}

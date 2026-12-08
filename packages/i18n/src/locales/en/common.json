@@ -82,7 +82,8 @@
       "empty": "No upcoming dates."
     },
     "fixtureGrid": {
-      "empty": "No fixtures to show."
+      "empty": "No fixtures to show.",
+      "round": "Round {{round}}"
     },
     "focusClub": "Focus club",
     "seasonMeta": "Season {{year}} · {{date}} · Round {{played}} / {{total}} · {{phase}}{{pack}}",
@@ -154,7 +155,8 @@
       "noFixtures": "No fixtures for the next matchday.",
       "preview": "Round {{round}} / {{total}} — prepare line-ups before match day",
       "prep": "Match prep",
-      "prepHint": "Set tactics and XI. Use Play match on the control bar when it is match day."
+      "prepHint": "Set tactics and XI. Use Play match on the control bar when it is match day.",
+      "noFixturesOnDay": "No fixtures on {{date}}."
     },
     "market": {
       "title": "Market",

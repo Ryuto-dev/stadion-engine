@@ -2,6 +2,7 @@
 import { FOOTBALL_STRATEGY_PRESETS, tacticsFromStrategyId } from "@stadion-engine/football";
 import { ClubColorChips, ClubCrest } from "../components/ClubCrest";
 import { LineupEditor } from "../components/LineupEditor";
+import { Select } from "../components/Select";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatMoney, type ClubSubId } from "../state/types";
 import type { ClubView, LineupSlotView, SeasonView } from "../worker/messages";
@@ -58,17 +59,12 @@ export function ClubScreen({
         ) : (
           <div className="field club-picker">
             <label htmlFor="club-focus">{t("desktop.club.club")}</label>
-            <select
+            <Select
               id="club-focus"
               value={focusedClubId ?? ""}
-              onChange={(event) => onFocusClub(event.target.value)}
-            >
-              {season.clubs.map((club) => (
-                <option key={club.id} value={club.id}>
-                  {club.name}
-                </option>
-              ))}
-            </select>
+              options={season.clubs.map((club) => ({ value: club.id, label: club.name }))}
+              onChange={onFocusClub}
+            />
           </div>
         )}
       </div>
@@ -146,20 +142,15 @@ export function ClubScreen({
               <p className="status">{t("desktop.club.tacticsEditable")}</p>
               <div className="field">
                 <label htmlFor="club-tactic-preset">{t("desktop.club.preset")}</label>
-                <select
+                <Select
                   id="club-tactic-preset"
                   value={strategyId}
                   disabled={busy || !focusedClubId}
-                  onChange={(event) => {
-                    if (focusedClubId) onSetTactics(focusedClubId, event.target.value);
+                  options={PRESET_IDS.map((id) => ({ value: id, label: id }))}
+                  onChange={(value) => {
+                    if (focusedClubId) onSetTactics(focusedClubId, value);
                   }}
-                >
-                  {PRESET_IDS.map((id) => (
-                    <option key={id} value={id}>
-                      {id}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
               <div className="tactics-meters">
                 {(

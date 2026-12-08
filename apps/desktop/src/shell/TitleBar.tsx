@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useLocale } from "../i18n/LocaleProvider";
 import { ClubCrest } from "../components/ClubCrest";
+import { Select } from "../components/Select";
+import { useLocale } from "../i18n/LocaleProvider";
 import { seasonMetaParams } from "../state/types";
 import type { ClubView, SeasonView } from "../worker/messages";
 import { SettingsMenu } from "./SettingsMenu";
@@ -57,18 +58,13 @@ export function TitleBar({
       ) : (
         <div className="field title-bar-club">
           <label htmlFor="focus-club">{t("desktop.focusClub")}</label>
-          <select
+          <Select
             id="focus-club"
             value={focusedClubId ?? ""}
             disabled={busy}
-            onChange={(event) => onFocusClub(event.target.value)}
-          >
-            {clubs.map((club) => (
-              <option key={club.id} value={club.id}>
-                {club.name}
-              </option>
-            ))}
-          </select>
+            options={clubs.map((club) => ({ value: club.id, label: club.name }))}
+            onChange={onFocusClub}
+          />
         </div>
       )}
 

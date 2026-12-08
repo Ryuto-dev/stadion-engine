@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useEffect, useMemo, useState } from "react";
+import { InboxKindIcon } from "../components/InboxKindIcon";
 import { useLocale } from "../i18n/LocaleProvider";
 import { deriveInbox, type InboxItem } from "../news/deriveInbox";
 import type { SeasonView } from "../worker/messages";
@@ -38,6 +39,7 @@ export function InboxScreen({ season }: InboxScreenProps) {
           <ul className="inbox-list" aria-label={t("desktop.inbox.ariaList")}>
             {items.map((item) => {
               const unread = !readIds.has(item.id);
+              const kindLabel = t(`desktop.inbox.kind.${item.kind}`);
               return (
                 <li key={item.id}>
                   <button
@@ -45,7 +47,7 @@ export function InboxScreen({ season }: InboxScreenProps) {
                     className={`inbox-row${selected?.id === item.id ? " selected" : ""}${unread ? " unread" : ""}`}
                     onClick={() => openItem(item.id)}
                   >
-                    <span className="pos">{t(`desktop.inbox.kind.${item.kind}`)}</span>
+                    <InboxKindIcon kind={item.kind} label={kindLabel} />
                     <span className="inbox-title">{item.title}</span>
                   </button>
                 </li>
@@ -54,7 +56,13 @@ export function InboxScreen({ season }: InboxScreenProps) {
           </ul>
           {selected ? (
             <article className="inbox-detail panel">
-              <p className="pos">{t(`desktop.inbox.kind.${selected.kind}`)}</p>
+              <p className="inbox-detail-kind">
+                <InboxKindIcon
+                  kind={selected.kind}
+                  label={t(`desktop.inbox.kind.${selected.kind}`)}
+                />
+                <span>{t(`desktop.inbox.kind.${selected.kind}`)}</span>
+              </p>
               <h3 className="inbox-detail-title">{selected.title}</h3>
               <p>{selected.body}</p>
             </article>

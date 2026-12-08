@@ -10,7 +10,8 @@ interface FixtureGridProps {
   clubs?: ClubView[];
   selectedId?: string | null;
   onSelect?: (id: string) => void;
-  groupBy?: "date" | "none";
+  /** Default: round — header carries the round; rows stay team-focused. */
+  groupBy?: "round" | "date" | "none";
   emptyMessage?: string;
   showScores?: boolean;
 }
@@ -39,22 +40,37 @@ function DayStack({ iso, locale }: { iso: string | undefined; locale: string }) 
   );
 }
 
-/** Dense fixture rows grouped by scheduled date (or flat). */
+/** Dense fixture rows; prefer grouping by round so R# is not repeated per row. */
 export function FixtureGrid({
   fixtures,
   clubs,
   selectedId,
   onSelect,
-  groupBy = "date",
+  groupBy = "round",
   emptyMessage,
   showScores = false,
 }: FixtureGridProps) {
   const { t, locale } = useLocale();
-  const showRowDate = groupBy === "none";
+  const showRowDate = groupBy !== "date";
 
   const groups = useMemo(() => {
     if (groupBy === "none") {
       return [{ key: "all", label: null as string | null, items: fixtures }];
+    }
+    if (groupBy === "round") {
+      const map = new Map<number, FixtureView[]>();
+      for (const fixture of fixtures) {
+        const list = map.get(fixture.round) ?? [];
+        list.push(fixture);
+        map.set(fixture.round, list);
+      }
+      return [...map.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([round, items]) => ({
+          key: `R${round}`,
+          label: t("desktop.fixtureGrid.round", { round }),
+          items,
+        }));
     }
     const map = new Map<string, FixtureView[]>();
     for (const fixture of fixtures) {
@@ -70,7 +86,7 @@ export function FixtureGrid({
         label: key.includes("-") ? formatFixtureDate(key, locale) : key,
         items,
       }));
-  }, [fixtures, groupBy, locale]);
+  }, [fixtures, groupBy, locale, t]);
 
   if (fixtures.length === 0) {
     return <p className="empty">{emptyMessage ?? t("desktop.fixtureGrid.empty")}</p>;
@@ -92,7 +108,6 @@ export function FixtureGrid({
               const content = (
                 <>
                   {showRowDate ? <DayStack iso={fixture.scheduledOn} locale={locale} /> : null}
-                  <span className="muted">R{fixture.round}</span>
                   <span className="fixture-home">
                     <ClubNameCell name={fixture.homeName} crest={crestFor(clubs, fixture.homeId)} />
                   </span>

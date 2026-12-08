@@ -101,7 +101,7 @@ export function HomeScreen({
           state={latestFixtures.length === 0 ? "empty" : "normal"}
           emptyMessage={t("desktop.home.noMatchesYet")}
         >
-          <FixtureGrid fixtures={latestFixtures} clubs={season.clubs} groupBy="none" showScores />
+          <FixtureGrid fixtures={latestFixtures} clubs={season.clubs} groupBy="round" showScores />
         </Widget>
 
         <Widget id="home.pulse" title={t("desktop.home.pulse")}>

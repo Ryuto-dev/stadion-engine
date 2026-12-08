@@ -129,7 +129,7 @@ export function LeagueScreen({
               })}
             </p>
             <CalendarStrip fixtures={nextFixtures} currentDate={season.currentDate} maxDays={8} />
-            <FixtureGrid fixtures={nextFixtures} clubs={season.clubs} groupBy="date" />
+            <FixtureGrid fixtures={nextFixtures} clubs={season.clubs} groupBy="round" />
           </Widget>
         ) : null}
 

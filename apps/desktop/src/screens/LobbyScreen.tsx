@@ -2,6 +2,7 @@
 import type { RefObject } from "react";
 import type { DataPackV1 } from "@stadion-engine/data";
 import type { SaveMeta } from "@stadion-engine/kernel";
+import { Select } from "../components/Select";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 
 export type LobbyCampaignMode = "observer" | "manager";
@@ -90,14 +91,15 @@ export function LobbyScreen({
         <div className="lobby-setup" aria-label="New campaign setup">
           <div className="field">
             <label htmlFor="lobby-mode">{t("desktop.mode")}</label>
-            <select
+            <Select
               id="lobby-mode"
               value={campaignMode}
-              onChange={(event) => onCampaignModeChange(event.target.value as LobbyCampaignMode)}
-            >
-              <option value="observer">{t("desktop.modeObserver")}</option>
-              <option value="manager">{t("desktop.modeManager")}</option>
-            </select>
+              options={[
+                { value: "observer", label: t("desktop.modeObserver") },
+                { value: "manager", label: t("desktop.modeManager") },
+              ]}
+              onChange={(value) => onCampaignModeChange(value as LobbyCampaignMode)}
+            />
           </div>
           <div className="field">
             <label htmlFor="lobby-seed">{t("desktop.seed")}</label>
@@ -123,20 +125,15 @@ export function LobbyScreen({
           {campaignMode === "manager" ? (
             <div className="field">
               <label htmlFor="lobby-club">{t("desktop.pickClub")}</label>
-              <select
+              <Select
                 id="lobby-club"
                 value={managedClubId ?? ""}
-                onChange={(event) => onManagedClubChange(event.target.value)}
-              >
-                <option value="" disabled>
-                  {t("desktop.pickClubHint")}
-                </option>
-                {clubOptions.map((club) => (
-                  <option key={club.id} value={club.id}>
-                    {club.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: t("desktop.pickClubHint"), disabled: true },
+                  ...clubOptions.map((club) => ({ value: club.id, label: club.name })),
+                ]}
+                onChange={onManagedClubChange}
+              />
             </div>
           ) : null}
           <button
