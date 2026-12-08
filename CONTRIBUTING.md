@@ -2,12 +2,24 @@
 
 Thanks for your interest! The project is pre-alpha, so large changes should be discussed in an issue before opening a PR.
 
+## Contributor License Agreement (CLA)
+
+External contributions require signing the project **CLA** before merge.
+
+- Binding text (English): [`docs/CLA.md`](docs/CLA.md)
+- Portuguese summary: [`docs/CLA.pt.md`](docs/CLA.pt.md)
+- Decision record: [`docs/adr/0003-dco-vs-cla.md`](docs/adr/0003-dco-vs-cla.md)
+
+You keep copyright; the CLA licenses your contribution to the project (including future relicensing rights described there). **DCO / `git commit -s` is not required.**
+
+When CLA checking is enabled on the repo, follow the bot prompt on your pull request (or maintainer instructions).
+
 ## Language
 
 - **Source code** (identifiers, comments, tests, log keys): **English only**.
 - **Git commits**: [Conventional Commits](https://www.conventionalcommits.org/) in **English only** (enforced by commitlint + husky).
 - **User-facing strings**: go through `@stadion-engine/i18n` (never hard-code in kernel or sport packs).
-- **Docs**: Portuguese originals plus English counterparts (`*.en.md`). Keep both in sync when you change either.
+- **Docs**: Portuguese originals plus English counterparts (`*.en.md`). Keep both in sync when you change either. The CLA binding text is English-only; PT is a summary.
 
 ### Commit format
 
@@ -23,8 +35,7 @@ Rules (strict):
 
 - `type` must be one of: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
 - subject in lower case, no trailing period, max 72 chars in the header
-- ASCII English only (non-ASCII rejected, except trailers such as `Signed-off-by:`)
-- Always sign off (DCO): `git commit -s`
+- ASCII English only (non-ASCII rejected, except common trailers)
 
 Examples:
 
@@ -41,8 +52,8 @@ docs: clarify sport pack boundaries
 3. Install with `pnpm install` (pnpm only) and run: `pnpm lint && pnpm typecheck && pnpm test`.
 4. If the PR changes user-facing behavior or a package API, add a Changeset: `pnpm changeset` (pick `patch` / `minor` / `major`, English summary). Commit the file under `.changeset/`. Conventional Commits alone do **not** bump versions.
 5. Open a **pull request targeting `main` only**. Direct pushes to `main` are blocked.
-6. The maintainer (`@adrianoanschau`) reviews and merges. Do not expect self-merge.
-7. Sign off every commit (`git commit -s`) for the DCO.
+6. Sign the CLA when prompted (see above).
+7. The maintainer (`@adrianoanschau`) reviews and merges. Do not expect self-merge.
 
 Husky runs `lint-staged` then full `pnpm lint` on pre-commit (commit is blocked if lint fails), and `commitlint` on commit-msg.
 
@@ -159,7 +170,7 @@ Do not submit code, assets, tables, or data extracted from other games or revers
 
 ## Contribution rights
 
-Contributions are licensed under **AGPL-3.0-or-later**. Commits must include `Signed-off-by` (DCO: `git commit -s`).
+Contributions are covered by the project **CLA** ([`docs/CLA.md`](docs/CLA.md)). The project itself is licensed under **AGPL-3.0-or-later**.
 
 ## Conduct
 

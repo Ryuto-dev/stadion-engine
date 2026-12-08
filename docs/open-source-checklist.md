@@ -6,7 +6,9 @@ Antes / ao tornar o GitHub público:
 
 - [x] LICENSE (AGPL-3.0-or-later)
 - [x] CODE_OF_CONDUCT.md
-- [x] CONTRIBUTING.md (DCO, Conventional Commits, i18n)
+- [x] CONTRIBUTING.md (CLA, Conventional Commits, i18n)
+- [x] CLA publicado (`docs/CLA.md` + resumo PT)
+- [ ] Bot/checagem automática de CLA nos PRs
 - [x] CI (lint, typecheck, test)
 - [x] README bilingue com comandos reais
 - [x] ROADMAP com marcos 0–7 refletindo o código

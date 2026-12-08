@@ -139,6 +139,6 @@ Implement `createRng(seed)` in `packages/kernel/src/rng.ts` with tests: same see
 ## 8. Pending decisions (record as ADRs)
 
 - License for official Data Packs (CC BY-SA 4.0 suggested)
-- DCO vs CLA (DCO adopted by default; CLA would allow relicensing later)
+- DCO vs CLA (**CLA** adopted — see ADR 0003 and `docs/CLA.md`)
 - Tauri vs Electron (decide only at Milestone 3)
 - Second sport (decide at Milestone 6)
