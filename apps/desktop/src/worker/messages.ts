@@ -12,13 +12,24 @@ export interface StartCampaignRequest {
   pack?: DataPackV1;
 }
 
+export interface AdvanceDayRequest {
+  type: "advanceDay";
+}
+
+export interface AdvanceDaysRequest {
+  type: "advanceDays";
+  /** Number of calendar days to process; use a large value to finish the season. */
+  count: number;
+}
+
+/** @deprecated Prefer advanceDay; kept for compatibility. */
 export interface AdvanceMatchdayRequest {
   type: "advanceMatchday";
 }
 
+/** @deprecated Prefer advanceDays; kept for compatibility. */
 export interface AdvanceMatchdaysRequest {
   type: "advanceMatchdays";
-  /** Number of matchdays to play; use a large value to finish the season. */
   count: number;
 }
 
@@ -34,7 +45,7 @@ export interface SellAthleteRequest {
   athleteId: string;
 }
 
-/** @deprecated Prefer startCampaign + advanceMatchdays; kept for one-shot full seasons. */
+/** @deprecated Prefer startCampaign + advanceDays; kept for one-shot full seasons. */
 export interface SimulateRequest {
   type: "simulate";
   seed: number;
@@ -47,6 +58,12 @@ export interface LoadRequest {
   seed: number;
   teams: number;
   payload: FootballSavePayload;
+}
+
+export interface SetClubTacticsRequest {
+  type: "setClubTactics";
+  clubId: string;
+  strategyId: string;
 }
 
 export interface LineupPlayerView {
@@ -88,6 +105,7 @@ export interface FixtureView {
   awayName: string;
   homeScore: number | null;
   awayScore: number | null;
+  scheduledOn?: string;
 }
 
 export interface StandingView {
@@ -108,6 +126,8 @@ export interface MarketEventView {
   athleteName: string;
   fromId?: string;
   toId?: string;
+  fromName?: string;
+  toName?: string;
   fee?: number;
   wage?: number;
   detail: string;
@@ -126,6 +146,10 @@ export interface SeasonView {
   totalRounds: number;
   /** Highest round that already has results (0 if none played). */
   lastPlayedRound: number;
+  /** ISO calendar date the campaign clock is on. */
+  currentDate: string;
+  seasonStartDate: string;
+  winterDate: string;
   /** True during summer (pre-matchday) or winter window before AI runs. */
   transferWindowOpen: boolean;
   packId?: string;
@@ -134,12 +158,15 @@ export interface SeasonView {
 
 export type WorkerRequest =
   | StartCampaignRequest
+  | AdvanceDayRequest
+  | AdvanceDaysRequest
   | AdvanceMatchdayRequest
   | AdvanceMatchdaysRequest
   | BuyAthleteRequest
   | SellAthleteRequest
   | SimulateRequest
-  | LoadRequest;
+  | LoadRequest
+  | SetClubTacticsRequest;
 
 export type WorkerResponse =
   | { type: "ok"; season: SeasonView; savePayload: FootballSavePayload }

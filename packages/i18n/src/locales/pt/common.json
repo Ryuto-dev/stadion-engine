@@ -25,6 +25,12 @@
     "pt": "Português (Brasil)",
     "label": "Idioma"
   },
+  "market": {
+    "renewal": "{{club}} renovou {{athlete}}",
+    "listed": "{{club}} listou {{athlete}}",
+    "transfer": "{{buyer}} contratou {{athlete}} de {{seller}} por {{fee}}",
+    "empty": "(sem movimentação de mercado)"
+  },
   "desktop": {
     "brand": "Stadion Engine",
     "lobbyTagline": "Assista a liga se desenrolar — ou continue um save.",
@@ -48,12 +54,14 @@
     "delete": "Excluir",
     "lobby": "Lobby",
     "working": "Processando…",
-    "continue": "Continuar",
+    "continue": "Avançar dia",
     "playToEnd": "Jogar até o fim",
     "save": "Salvar",
     "export": "Exportar",
     "focusClub": "Clube em foco",
-    "seasonMeta": "Temporada {{year}} · Rodada {{played}} / {{total}} · {{phase}}{{pack}}",
+    "seasonMeta": "Temporada {{year}} · {{date}} · Rodada {{played}} / {{total}} · {{phase}}{{pack}}",
+    "todayFixtures": "Jogos de hoje · {{date}}",
+    "upcomingFixtures": "Próximos · a partir de {{date}}",
     "tactics": {
       "mentality": "Mentalidade",
       "pressing": "Pressão",
@@ -105,6 +113,8 @@
       "finances": "Finanças",
       "selectClub": "Selecione um clube.",
       "tacticsReadonly": "Somente leitura — táticas valem no início da campanha.",
+      "tacticsEditable": "O preset vale para os próximos jogos deste clube.",
+      "preset": "Preset tático",
       "activePreset": "Preset ativo: {{id}}",
       "balance": "Saldo",
       "transferBudget": "Orçamento de transferências",
@@ -146,7 +156,29 @@
     "inbox": {
       "title": "Caixa de entrada",
       "meta": "Notícias da campanha · lidos só nesta sessão",
-      "empty": "Nenhuma notícia ainda."
+      "empty": "Nenhuma notícia ainda.",
+      "ariaList": "Caixa de entrada",
+      "kind": {
+        "round": "Rodada",
+        "transfer": "Transferência",
+        "renewal": "Renovação",
+        "listed": "Listado",
+        "season": "Temporada",
+        "window": "Janela"
+      },
+      "seasonStartTitlePack": "Campanha {{packName}} em andamento",
+      "seasonStartTitleYear": "Temporada {{year}} em andamento",
+      "seasonStartBody": "{{teams}} clubes · seed {{seed}} · modo observador",
+      "windowTitle": "Movimentação da janela de verão",
+      "windowBody": "{{count}} movimentos cedo registrados antes da estreia.",
+      "marketTitle": "{{kind}}: {{athleteName}}",
+      "roundTitle": "Rodada {{round}} encerrada",
+      "roundScore": "{{home}} {{homeScore}}–{{awayScore}} {{away}}",
+      "roundScoreSep": " · ",
+      "roundBodyFallback": "{{count}} jogos disputados.",
+      "seasonEndTitle": "Temporada encerrada",
+      "seasonEndChampions": "Campeão: {{name}} ({{points}} pts). Envelhecimento e orçamentos aplicados.",
+      "seasonEndBody": "Processamento de fim de temporada concluído."
     },
     "status": {
       "dataPackReady": "Data pack pronto: {{name}} ({{teams}} clubes)",

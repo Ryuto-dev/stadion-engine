@@ -2,7 +2,7 @@
 import { useLocale } from "../i18n/LocaleProvider";
 import { PitchView } from "../PitchView";
 import type { LeagueSubId } from "../state/types";
-import { seasonMetaParams } from "../state/types";
+import { formatFixtureDate, seasonMetaParams } from "../state/types";
 import type { ClubView, FixtureView, SeasonView } from "../worker/messages";
 
 interface LeagueScreenProps {
@@ -38,7 +38,9 @@ export function LeagueScreen({
   seed,
   campaignEnded,
 }: LeagueScreenProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const nextMatchDate =
+    nextFixtures.find((fixture) => fixture.scheduledOn)?.scheduledOn ?? season.currentDate;
 
   return (
     <div className="screen league-screen">
@@ -107,6 +109,12 @@ export function LeagueScreen({
             ) : (
               <>
                 <p className="meta">
+                  {t("desktop.todayFixtures", { date: season.currentDate })}
+                  {" · "}
+                  {t("desktop.upcomingFixtures", {
+                    date: formatFixtureDate(nextMatchDate, locale),
+                  })}
+                  {" · "}
                   {t("desktop.league.nextMatchday", {
                     round: season.nextRound,
                     total: season.totalRounds,
@@ -115,6 +123,9 @@ export function LeagueScreen({
                 <ul className="fixtures-list" aria-label="Next matchday fixtures">
                   {nextFixtures.map((fixture) => (
                     <li className="fixture-row" key={fixture.id}>
+                      <span className="muted fixture-date">
+                        {formatFixtureDate(fixture.scheduledOn, locale)}
+                      </span>
                       <span className="muted">R{fixture.round}</span>
                       <span className="fixture-home">{fixture.homeName}</span>
                       <span className="fixture-vs muted">vs</span>
@@ -146,6 +157,9 @@ export function LeagueScreen({
                     key={fixture.id}
                     onClick={() => onSelectFixture(fixture.id)}
                   >
+                    <span className="muted fixture-date">
+                      {formatFixtureDate(fixture.scheduledOn, locale)}
+                    </span>
                     <span className="muted">R{fixture.round}</span>
                     <span>{fixture.homeName}</span>
                     <strong>

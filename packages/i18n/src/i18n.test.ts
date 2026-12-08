@@ -16,7 +16,7 @@ describe("createI18n", () => {
 
     const ptBr = await createI18n({ locale: "pt-BR" });
     expect(ptBr.language).toBe("pt");
-    expect(ptBr.t("desktop.continue")).toBe("Continuar");
+    expect(ptBr.t("desktop.continue")).toBe("Avançar dia");
   });
 
   it("falls back to English for unknown locales", async () => {

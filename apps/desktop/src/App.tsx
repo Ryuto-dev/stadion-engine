@@ -230,12 +230,12 @@ export function App() {
     setStatus(t("desktop.status.defaultSkin"));
   }
 
-  function advanceMatchday() {
+  function advanceDay() {
     if (!workerRef.current || busy || !season || season.phase !== "playing") return;
     setBusy(true);
     setError(null);
     setStatus(null);
-    workerRef.current.postMessage({ type: "advanceMatchday" });
+    workerRef.current.postMessage({ type: "advanceDay" });
   }
 
   function playToEnd() {
@@ -244,8 +244,8 @@ export function App() {
     setError(null);
     setStatus(null);
     workerRef.current.postMessage({
-      type: "advanceMatchdays",
-      count: Math.max(season.totalRounds, 1) * 2,
+      type: "advanceDays",
+      count: Math.max(season.totalRounds, 1) * 7 + 30,
     });
   }
 
@@ -371,6 +371,14 @@ export function App() {
     refreshSaves();
   }
 
+  function setClubTactics(clubId: string, strategyId: string) {
+    if (!workerRef.current || busy) return;
+    setBusy(true);
+    setError(null);
+    setStrategyByClubId((current) => ({ ...current, [clubId]: strategyId }));
+    workerRef.current.postMessage({ type: "setClubTactics", clubId, strategyId });
+  }
+
   if (screen === "lobby") {
     return (
       <LobbyScreen
@@ -425,11 +433,12 @@ export function App() {
       strategyByClubId={strategyByClubId}
       selectedFixtureId={selectedFixtureId}
       onSelectFixture={setSelectedFixtureId}
-      onContinue={advanceMatchday}
+      onContinue={advanceDay}
       onPlayToEnd={playToEnd}
       onSave={handleSave}
       onExport={() => void handleExport()}
       onLobby={returnToLobby}
+      onSetClubTactics={setClubTactics}
       onBuyAthlete={buyAthlete}
       onSellAthlete={sellAthlete}
     />

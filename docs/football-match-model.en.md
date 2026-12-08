@@ -73,7 +73,14 @@ Axes 0–100 (50 = balanced): `mentality`, `pressing`, `defensiveLine`, `width`.
 
 Presets: `balanced`, `attacking`, `defensive`, `counter` (`tacticsFromStrategyId`).
 
-Modest multiplicative factors on `atk`/`def` (`computeTacticalModifiers`) before Poisson. The default sport pack uses `football-level-2`. High pressing also increases starter fatigue after the match.
+Modest multiplicative factors on `atk`/`def` (`computeTacticalModifiers`) before Poisson. The default sport pack uses `football-level-2` (version `0.2.0`).
+
+Beyond goal λ:
+
+- Chance/shot/card volume responds to axes (`computeEventRateModifiers` in `events.ts`): mentality/width raise volume; pressing and a high line raise fouls/cards; an opponent high line concedes more.
+- Starter form and fatigue feed `computeTeamStrength` and dampen event volume (`averageLineupReadiness`). The day calendar makes rest between matchdays matter.
+- High pressing also increases starter fatigue after the match.
+- Changing the club preset in the UI (Club → Tactics) updates `defaultStrategyId` for upcoming fixtures.
 
 Calibration:
 

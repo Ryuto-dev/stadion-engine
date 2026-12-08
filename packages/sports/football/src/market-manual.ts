@@ -34,6 +34,9 @@ export interface ManualTransferCampaign {
   nextRound: number;
   winterRound: number;
   winterDone: boolean;
+  /** Present on calendar-day campaigns. */
+  currentDate?: string;
+  winterDate?: string;
   universe: FootballUniverse;
   marketEvents: MarketEvent[];
 }
@@ -55,6 +58,14 @@ function lastPlayedRound(fixtures: readonly Fixture[]): number {
 export function isFootballTransferWindowOpen(campaign: ManualTransferCampaign): boolean {
   if (campaign.phase !== "playing") return false;
   if (lastPlayedRound(campaign.fixtures) === 0) return true;
+  if (
+    campaign.currentDate !== undefined &&
+    campaign.winterDate !== undefined &&
+    campaign.currentDate === campaign.winterDate &&
+    !campaign.winterDone
+  ) {
+    return true;
+  }
   return campaign.nextRound === campaign.winterRound && !campaign.winterDone;
 }
 

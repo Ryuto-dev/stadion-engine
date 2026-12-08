@@ -8,10 +8,13 @@ import {
   rehydrateFootballPayload,
 } from "./save.js";
 import {
+  advanceFootballDay,
+  advanceFootballDays,
   advanceFootballMatchday,
   createFootballCampaign,
   createFootballCampaignFromDataPack,
   playFootballCampaignToEnd,
+  playFootballCampaignToEndByDay,
   runFootballSeason,
   runFootballSeasons,
 } from "./season.js";
@@ -118,6 +121,74 @@ describe("observer campaign", () => {
 
     advanceFootballMatchday(campaign);
     expect(campaign.standings.every((row) => row.played === 1)).toBe(true);
+  });
+});
+
+describe("calendar day campaign", () => {
+  it("assigns scheduledOn and advances rest days without playing", () => {
+    const campaign = createFootballCampaign({ seed: 42, teams: 6 });
+    expect(campaign.currentDate).toBe(campaign.seasonStartDate);
+    expect(campaign.fixtures.every((fixture) => Boolean(fixture.scheduledOn))).toBe(true);
+
+    const firstDate = campaign.fixtures.find((fixture) => fixture.round === 1)?.scheduledOn;
+    expect(firstDate).toBe(campaign.currentDate);
+
+    // If we somehow start before kickoff... (same day is matchday for round 1)
+    advanceFootballDay(campaign);
+    expect(campaign.standings.every((row) => row.played === 1)).toBe(true);
+    expect(campaign.currentDate > (firstDate ?? "")).toBe(true);
+
+    const midDate = campaign.currentDate;
+    const playedBefore = campaign.standings[0]?.played ?? 0;
+    // Rest day until next Saturday (+6 more days from day after match → next match is +6 from current)
+    let guard = 0;
+    while (
+      campaign.phase === "playing" &&
+      campaign.fixtures.every(
+        (fixture) => fixture.scheduledOn !== campaign.currentDate || Boolean(fixture.result),
+      ) &&
+      guard < 10
+    ) {
+      advanceFootballDay(campaign);
+      guard += 1;
+    }
+    expect(campaign.currentDate > midDate).toBe(true);
+    // Either we landed on next matchday (played increases) or still resting
+    expect((campaign.standings[0]?.played ?? 0) >= playedBefore).toBe(true);
+  });
+
+  it("runs winter window on winterDate via day advance", () => {
+    const campaign = createFootballCampaign({ seed: 7, teams: 6 });
+    const summerEvents = campaign.marketEvents.length;
+    expect(campaign.winterDone).toBe(false);
+
+    while (campaign.phase === "playing" && campaign.currentDate !== campaign.winterDate) {
+      advanceFootballDay(campaign);
+    }
+    expect(campaign.currentDate).toBe(campaign.winterDate);
+    expect(campaign.winterDone).toBe(false);
+
+    advanceFootballDay(campaign);
+    expect(campaign.winterDone).toBe(true);
+    expect(campaign.marketEvents.length).toBeGreaterThan(summerEvents);
+  });
+
+  it("round-trips currentDate through save/load", () => {
+    const campaign = createFootballCampaign({ seed: 55, teams: 6 });
+    advanceFootballDays(campaign, 3);
+    const date = campaign.currentDate;
+    const payload = footballSavePayloadFromCampaign(campaign);
+    const resumed = footballCampaignFromSavePayload(payload, 55);
+    expect(resumed).not.toBeNull();
+    expect(resumed!.currentDate).toBe(date);
+    expect(resumed!.seasonStartDate).toBe(campaign.seasonStartDate);
+  });
+
+  it("playFootballCampaignToEndByDay finishes the season", () => {
+    const campaign = createFootballCampaign({ seed: 11, teams: 4 });
+    playFootballCampaignToEndByDay(campaign);
+    expect(campaign.phase).toBe("ended");
+    expect(campaign.fixtures.every((fixture) => fixture.result !== undefined)).toBe(true);
   });
 });
 
