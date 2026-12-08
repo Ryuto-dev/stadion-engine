@@ -34,6 +34,14 @@ Escopo deliberadamente longe do core de produto. Preferir docs, fixtures e teste
 6. [#14](https://github.com/stadion-engine/stadion-engine/issues/14) — Documentar campanha dia a dia no guia de testes
 7. [#15](https://github.com/stadion-engine/stadion-engine/issues/15) — Documentar skin packs e `sample-amber`
 8. [#16](https://github.com/stadion-engine/stadion-engine/issues/16) — Testes de `assignRoundRobinDates` / dia de descanso
+9. [#42](https://github.com/stadion-engine/stadion-engine/issues/42) — i18n: locale espanhol (`es`)
+10. [#43](https://github.com/stadion-engine/stadion-engine/issues/43) — i18n: locale francês (`fr`)
+11. [#44](https://github.com/stadion-engine/stadion-engine/issues/44) — i18n: locale alemão (`de`)
+12. [#45](https://github.com/stadion-engine/stadion-engine/issues/45) — i18n: locale italiano (`it`)
+13. [#46](https://github.com/stadion-engine/stadion-engine/issues/46) — i18n: locale japonês (`ja`)
+14. [#47](https://github.com/stadion-engine/stadion-engine/issues/47) — i18n: locale coreano (`ko`)
+15. [#48](https://github.com/stadion-engine/stadion-engine/issues/48) — i18n: locale chinês simplificado (`zh-Hans`)
+16. [#49](https://github.com/stadion-engine/stadion-engine/issues/49) — i18n: locale árabe (`ar`)
 
 ### Fechadas (recente)
 
