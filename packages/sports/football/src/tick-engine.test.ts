@@ -3,7 +3,7 @@ import { createRng, participantId, type MatchInput } from "@stadion-engine/kerne
 import { describe, expect, it } from "vitest";
 import { createBalancedLineup } from "./calibrate.js";
 import type { FootballMatchSheet } from "./sheet.js";
-import { FOOTBALL_STRATEGY_PRESETS } from "./tactics.js";
+import { FOOTBALL_STRATEGY_PRESETS, type FootballTactics } from "./tactics.js";
 import { createFootballLevel3Engine, possessionPhase } from "./tick-engine.js";
 import { PITCH_LENGTH } from "./pitch.js";
 
@@ -83,7 +83,7 @@ describe("football level-3 tick engine", () => {
     const awayId = participantId("away");
     const away = createBalancedLineup("away");
 
-    const run = (homeTactics: (typeof FOOTBALL_STRATEGY_PRESETS)["attacking"]) => {
+    const run = (homeTactics: FootballTactics) => {
       let goals = 0;
       for (let i = 0; i < 400; i += 1) {
         const result = engine.simulate(
