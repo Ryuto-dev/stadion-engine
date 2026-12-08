@@ -6,9 +6,11 @@
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "sync-version": "node ./scripts/sync-tauri-version.mjs",
+    "build": "pnpm sync-version && tsc --noEmit && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "tauri:build": "pnpm sync-version && tauri build",
     "typecheck": "tsc --noEmit --pretty false"
   },
   "dependencies": {
