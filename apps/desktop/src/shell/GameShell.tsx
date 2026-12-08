@@ -9,7 +9,7 @@ import { LeagueScreen } from "../screens/LeagueScreen";
 import { MarketScreen } from "../screens/MarketScreen";
 import { MatchCenterScreen } from "../screens/MatchCenterScreen";
 import type { ClubSubId, GameScreenId, LeagueSubId } from "../state/types";
-import type { SeasonView } from "../worker/messages";
+import type { LineupSlotView, SeasonView } from "../worker/messages";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 
@@ -26,10 +26,12 @@ export interface GameShellProps {
   /** Temporal advance — one calendar day. */
   onContinue: () => void;
   onPlayToEnd: () => void;
+  onPlayMatch?: () => void;
   onSave: () => void;
   onExport: () => void;
   onLobby: () => void;
   onSetClubTactics: (clubId: string, strategyId: string) => void;
+  onSetClubLineup: (clubId: string, slots: LineupSlotView[]) => void;
   onBuyAthlete: (athleteId: string) => void;
   onSellAthlete: (athleteId: string) => void;
 }
@@ -46,10 +48,12 @@ export function GameShell({
   onSelectFixture,
   onContinue,
   onPlayToEnd,
+  onPlayMatch,
   onSave,
   onExport,
   onLobby,
   onSetClubTactics,
+  onSetClubLineup,
   onBuyAthlete,
   onSellAthlete,
 }: GameShellProps) {
@@ -145,6 +149,7 @@ export function GameShell({
           canContinue={canContinue}
           onContinue={onContinue}
           onPlayToEnd={onPlayToEnd}
+          {...(onPlayMatch ? { onPlayMatch } : {})}
           onSave={onSave}
           onExport={onExport}
         />
@@ -190,10 +195,12 @@ export function GameShell({
               focusedClub={focusedClub}
               focusedClubId={focusedClubId}
               onFocusClub={onFocusClub}
+              managedClubId={season.managedClubId}
               sub={clubSub}
               onSub={setClubSub}
               strategyId={strategyId}
               onSetTactics={onSetClubTactics}
+              onSetLineup={onSetClubLineup}
               busy={busy}
             />
           ) : null}
@@ -206,6 +213,14 @@ export function GameShell({
               onSelectFixture={onSelectFixture}
               strategyByClubId={strategyByClubId}
               seed={season.seed}
+              managedClubId={season.managedClubId}
+              focusedClub={focusedClub}
+              busy={busy}
+              canContinue={canContinue}
+              onPlayMatch={onPlayMatch}
+              onSetTactics={onSetClubTactics}
+              onSetLineup={onSetClubLineup}
+              strategyId={strategyId}
             />
           ) : null}
 
@@ -215,6 +230,7 @@ export function GameShell({
               focusedClub={focusedClub}
               focusedClubId={focusedClubId}
               onFocusClub={onFocusClub}
+              managedClubId={season.managedClubId}
               busy={busy}
               onBuyAthlete={onBuyAthlete}
               onSellAthlete={onSellAthlete}

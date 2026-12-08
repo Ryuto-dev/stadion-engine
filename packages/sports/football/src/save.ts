@@ -15,6 +15,7 @@ import type { FootballAttributes } from "./attributes.js";
 import { assignRoundRobinDates } from "./dates.js";
 import type { FootballUniverse } from "./generate.js";
 import type { MarketEvent } from "./market-ai.js";
+import type { FootballLineupSlot } from "./lineup.js";
 import type { CampaignPhase, FootballCampaign, SeasonResult } from "./season.js";
 import { createFootballSportPack } from "./sport-pack.js";
 
@@ -34,6 +35,8 @@ export interface FootballCampaignSaveFields {
   currentDate: string;
   seasonStartDate: string;
   winterDate: string;
+  managedClubId?: string;
+  lineupByClubId?: Record<string, FootballLineupSlot[]>;
 }
 
 export interface FootballSavePayload {
@@ -42,7 +45,7 @@ export interface FootballSavePayload {
   fixtures: Fixture[];
   /** Transfer window log from the season that produced this save. */
   marketEvents?: MarketEvent[];
-  /** Observer campaign progress. Absent or `ended` = completed snapshot. */
+  /** Observer/manager campaign progress. Absent or `ended` = completed snapshot. */
   seasonSeed?: number;
   teams?: number;
   nextRound?: number;
@@ -55,6 +58,8 @@ export interface FootballSavePayload {
   currentDate?: string;
   seasonStartDate?: string;
   winterDate?: string;
+  managedClubId?: string;
+  lineupByClubId?: Record<string, FootballLineupSlot[]>;
 }
 
 function rehydrateParticipant(raw: Participant): Participant {
@@ -159,6 +164,17 @@ function campaignFieldsFromPayload(
     rngState: payload.rngState,
     rounds: [...payload.rounds],
     ...calendar,
+    ...(payload.managedClubId === undefined ? {} : { managedClubId: payload.managedClubId }),
+    ...(payload.lineupByClubId === undefined
+      ? {}
+      : {
+          lineupByClubId: Object.fromEntries(
+            Object.entries(payload.lineupByClubId).map(([clubId, slots]) => [
+              clubId,
+              slots.map((slot) => ({ ...slot })),
+            ]),
+          ),
+        }),
   };
 }
 
@@ -204,6 +220,12 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
           currentDate: campaign.currentDate,
           seasonStartDate: campaign.seasonStartDate,
           winterDate: campaign.winterDate,
+          ...(campaign.managedClubId === undefined
+            ? {}
+            : { managedClubId: campaign.managedClubId }),
+          ...(campaign.lineupByClubId === undefined
+            ? {}
+            : { lineupByClubId: campaign.lineupByClubId }),
         }),
   };
 }
@@ -226,6 +248,17 @@ export function footballSavePayloadFromCampaign(campaign: FootballCampaign): Foo
     currentDate: campaign.currentDate,
     seasonStartDate: campaign.seasonStartDate,
     winterDate: campaign.winterDate,
+    ...(campaign.managedClubId === undefined ? {} : { managedClubId: campaign.managedClubId }),
+    ...(campaign.lineupByClubId === undefined
+      ? {}
+      : {
+          lineupByClubId: Object.fromEntries(
+            Object.entries(campaign.lineupByClubId).map(([clubId, slots]) => [
+              clubId,
+              slots.map((slot) => ({ ...slot })),
+            ]),
+          ),
+        }),
   };
 }
 
@@ -266,6 +299,17 @@ export function footballCampaignFromSavePayload(
     currentDate: fields.currentDate,
     seasonStartDate: fields.seasonStartDate,
     winterDate: fields.winterDate,
+    ...(hydrated.managedClubId === undefined ? {} : { managedClubId: hydrated.managedClubId }),
+    ...(hydrated.lineupByClubId === undefined
+      ? {}
+      : {
+          lineupByClubId: Object.fromEntries(
+            Object.entries(hydrated.lineupByClubId).map(([clubId, slots]) => [
+              clubId,
+              slots.map((slot) => ({ ...slot })),
+            ]),
+          ),
+        }),
   };
 }
 

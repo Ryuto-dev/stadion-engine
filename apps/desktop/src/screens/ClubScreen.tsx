@@ -1,19 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { FOOTBALL_STRATEGY_PRESETS, tacticsFromStrategyId } from "@stadion-engine/football";
 import { ClubColorChips, ClubCrest } from "../components/ClubCrest";
+import { LineupEditor } from "../components/LineupEditor";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatMoney, type ClubSubId } from "../state/types";
-import type { ClubView, SeasonView } from "../worker/messages";
+import type { ClubView, LineupSlotView, SeasonView } from "../worker/messages";
 
 interface ClubScreenProps {
   season: SeasonView;
   focusedClub: ClubView | null;
   focusedClubId: string | null;
   onFocusClub: (id: string) => void;
+  /** When set, club picker is hidden (manager ownership). */
+  managedClubId?: string | null;
   sub: ClubSubId;
   onSub: (id: ClubSubId) => void;
   strategyId: string;
   onSetTactics: (clubId: string, strategyId: string) => void;
+  onSetLineup: (clubId: string, slots: LineupSlotView[]) => void;
   busy: boolean;
 }
 
@@ -30,10 +34,12 @@ export function ClubScreen({
   focusedClub,
   focusedClubId,
   onFocusClub,
+  managedClubId,
   sub,
   onSub,
   strategyId,
   onSetTactics,
+  onSetLineup,
   busy,
 }: ClubScreenProps) {
   const { t, locale } = useLocale();
@@ -41,25 +47,30 @@ export function ClubScreen({
   const standing = focusedClub
     ? season.standings.find((row) => row.participantId === focusedClub.id)
     : undefined;
+  const canEdit = Boolean(focusedClubId && (!managedClubId || managedClubId === focusedClubId));
 
   return (
     <div className="screen club-screen">
       <div className="screen-head-row">
         <h2 className="screen-title">{t("desktop.club.title")}</h2>
-        <div className="field club-picker">
-          <label htmlFor="club-focus">{t("desktop.club.club")}</label>
-          <select
-            id="club-focus"
-            value={focusedClubId ?? ""}
-            onChange={(event) => onFocusClub(event.target.value)}
-          >
-            {season.clubs.map((club) => (
-              <option key={club.id} value={club.id}>
-                {club.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        {managedClubId ? (
+          <p className="muted">{t("desktop.managedClub")}</p>
+        ) : (
+          <div className="field club-picker">
+            <label htmlFor="club-focus">{t("desktop.club.club")}</label>
+            <select
+              id="club-focus"
+              value={focusedClubId ?? ""}
+              onChange={(event) => onFocusClub(event.target.value)}
+            >
+              {season.clubs.map((club) => (
+                <option key={club.id} value={club.id}>
+                  {club.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <div className="sub-nav" role="tablist" aria-label="Club views">
@@ -106,16 +117,28 @@ export function ClubScreen({
           </div>
 
           {sub === "squad" ? (
-            <div className="lineup-grid">
-              {focusedClub.lineup.map((player) => (
-                <div className="lineup-row" key={`${player.athleteId}-${player.position}`}>
-                  <span className="pos">{player.position}</span>
-                  <span>{player.name}</span>
-                  <span className="muted">CA {player.currentAbility}</span>
-                  <span className="muted">form {player.form.toFixed(2)}</span>
-                </div>
-              ))}
-            </div>
+            <>
+              <LineupEditor
+                slots={focusedClub.preferredLineup}
+                squad={focusedClub.squad}
+                editable={canEdit}
+                busy={busy}
+                hasCustomLineup={focusedClub.hasCustomLineup}
+                onSave={(slots) => {
+                  if (focusedClubId) onSetLineup(focusedClubId, slots);
+                }}
+              />
+              <h3 className="home-panel-title">{t("desktop.lineupBench")}</h3>
+              <div className="lineup-grid">
+                {focusedClub.squad.map((player) => (
+                  <div className="lineup-row" key={player.athleteId}>
+                    <span className="pos">{player.position}</span>
+                    <span>{player.name}</span>
+                    <span className="muted">CA {player.currentAbility}</span>
+                  </div>
+                ))}
+              </div>
+            </>
           ) : null}
 
           {sub === "tactics" ? (

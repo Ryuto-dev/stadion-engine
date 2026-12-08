@@ -39,4 +39,4 @@ Escopo deliberadamente longe do core de produto. Preferir docs, fixtures e teste
 
 - [#17](https://github.com/stadion-engine/stadion-engine/issues/17) — Teste CLI de reprodutibilidade (basquete)
 
-**Fora de GFI por agora:** modo manager, calendário/competições multi-torneio, aprofundar L3 tick, congelar schema de Data Pack, refactors grandes do shell desktop.
+**Fora de GFI por agora:** carreira/board além do manager v1 (posse do clube + XI + matchday), calendário/competições multi-torneio, congelar schema de Data Pack, refactors grandes do shell desktop.

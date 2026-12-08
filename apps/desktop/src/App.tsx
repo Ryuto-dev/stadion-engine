@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { DataPackV1 } from "@stadion-engine/data";
-import { createFootballSaveGame, type FootballSavePayload } from "@stadion-engine/football";
-import type { SaveMeta } from "@stadion-engine/kernel";
+import {
+  createFootballSaveGame,
+  generateFootballUniverse,
+  type FootballSavePayload,
+} from "@stadion-engine/football";
+import { createRng, type SaveMeta } from "@stadion-engine/kernel";
 import { useLocale } from "./i18n/LocaleProvider";
 import { isTauriRuntime, packFromFileList, pickDataPackFolder } from "./pack/loadPackFolder";
 import { LocalSaveGameRepository } from "./save/localRepository";
 import { decodeStadionSave, encodeStadionSave, stadionDownloadName } from "./save/stadionFile";
-import { LobbyScreen } from "./screens/LobbyScreen";
+import { LobbyScreen, type LobbyCampaignMode } from "./screens/LobbyScreen";
 import { GameShell } from "./shell/GameShell";
 import { applySkinPack, clearPersistedSkin, restorePersistedSkin } from "./skin/applySkin";
 import { pickSkinFolder, skinPackFromFileList } from "./skin/loadSkinFolder";
 import { seasonMetaParams, type AppScreenId } from "./state/types";
-import type { SeasonView, WorkerResponse } from "./worker/messages";
+import type { LineupSlotView, SeasonView, WorkerResponse } from "./worker/messages";
 import SeasonWorker from "./worker/seasonWorker?worker";
 
 export function App() {
@@ -29,13 +33,14 @@ export function App() {
   const [status, setStatus] = useState<string | null>(null);
   const [season, setSeason] = useState<SeasonView | null>(null);
   const [savePayload, setSavePayload] = useState<FootballSavePayload | null>(null);
-  /** Observer UI focus — not a managed club (manager mode later). */
   const [focusedClubId, setFocusedClubId] = useState<string | null>(null);
   const [strategyByClubId, setStrategyByClubId] = useState<Record<string, string>>({});
   const [selectedFixtureId, setSelectedFixtureId] = useState<string | null>(null);
   const [saves, setSaves] = useState<SaveMeta[]>([]);
   const [dataPack, setDataPack] = useState<DataPackV1 | null>(null);
   const [skinName, setSkinName] = useState<string | null>(null);
+  const [campaignMode, setCampaignMode] = useState<LobbyCampaignMode>("observer");
+  const [managedClubId, setManagedClubId] = useState<string | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const packInputRef = useRef<HTMLInputElement | null>(null);
   const skinInputRef = useRef<HTMLInputElement | null>(null);
@@ -79,20 +84,52 @@ export function App() {
       ) ??
       data.season.fixtures.find((fixture) => fixture.homeScore !== null);
 
+    const managed = data.season.managedClubId;
+    if (managed) {
+      setManagedClubId(managed);
+      setFocusedClubId(managed);
+      setCampaignMode("manager");
+    }
+
     if (options?.resetSelection) {
       const firstClub = data.season.clubs[0];
-      setFocusedClubId(firstClub?.id ?? null);
+      setFocusedClubId(managed ?? firstClub?.id ?? null);
       setSelectedFixtureId(focusFixture?.id ?? null);
       return;
     }
 
-    setFocusedClubId((current) =>
-      current && data.season.clubs.some((club) => club.id === current)
+    setFocusedClubId((current) => {
+      if (managed) return managed;
+      return current && data.season.clubs.some((club) => club.id === current)
         ? current
-        : (data.season.clubs[0]?.id ?? null),
-    );
+        : (data.season.clubs[0]?.id ?? null);
+    });
     setSelectedFixtureId(focusFixture?.id ?? null);
   }
+
+  const clubOptions = useMemo(() => {
+    if (dataPack) {
+      return dataPack.teams.map((team) => ({ id: team.id, name: team.name }));
+    }
+    try {
+      const universe = generateFootballUniverse(createRng(seed), {
+        teamCount: teams,
+        seasonYear: 2026,
+      });
+      return universe.participants.map((participant) => ({
+        id: participant.id,
+        name: participant.name,
+      }));
+    } catch {
+      return [];
+    }
+  }, [dataPack, seed, teams]);
+
+  useEffect(() => {
+    if (campaignMode !== "manager") return;
+    if (managedClubId && clubOptions.some((club) => club.id === managedClubId)) return;
+    setManagedClubId(clubOptions[0]?.id ?? null);
+  }, [campaignMode, clubOptions, managedClubId]);
 
   useEffect(() => {
     const worker = new SeasonWorker();
@@ -132,6 +169,10 @@ export function App() {
 
   function startCampaign() {
     if (!workerRef.current || busy) return;
+    if (campaignMode === "manager" && !managedClubId) {
+      setError(t("desktop.pickClubHint"));
+      return;
+    }
     pendingEnterGame.current = true;
     setBusy(true);
     setError(null);
@@ -142,6 +183,7 @@ export function App() {
       teams: dataPack?.teams.length ?? teams,
       strategyByClubId,
       ...(dataPack ? { pack: dataPack } : {}),
+      ...(campaignMode === "manager" && managedClubId ? { managedClubId } : {}),
     });
   }
 
@@ -238,6 +280,15 @@ export function App() {
     workerRef.current.postMessage({ type: "advanceDay" });
   }
 
+  function playManagedMatch() {
+    if (!workerRef.current || busy || !season || season.phase !== "playing") return;
+    if (!season.managedClubId) return;
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    workerRef.current.postMessage({ type: "advanceToManagedMatchday" });
+  }
+
   function playToEnd() {
     if (!workerRef.current || busy || !season || season.phase !== "playing") return;
     setBusy(true);
@@ -247,6 +298,23 @@ export function App() {
       type: "advanceDays",
       count: Math.max(season.totalRounds, 1) * 7 + 30,
     });
+  }
+
+  function setClubLineup(clubId: string, slots: LineupSlotView[]) {
+    if (!workerRef.current || busy) return;
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    workerRef.current.postMessage({
+      type: "setClubLineup",
+      clubId,
+      slots,
+    });
+  }
+
+  function handleFocusClub(id: string) {
+    if (season?.managedClubId) return;
+    setFocusedClubId(id);
   }
 
   function buyAthlete(athleteId: string) {
@@ -390,11 +458,16 @@ export function App() {
         error={error}
         status={status}
         saves={saves}
+        campaignMode={campaignMode}
+        managedClubId={managedClubId}
+        clubOptions={clubOptions}
         packInputRef={packInputRef}
         importInputRef={importInputRef}
         skinInputRef={skinInputRef}
         onSeedChange={setSeed}
         onTeamsChange={setTeams}
+        onCampaignModeChange={setCampaignMode}
+        onManagedClubChange={setManagedClubId}
         onPickDataPack={() => void handlePickDataPack()}
         onClearDataPack={clearDataPack}
         onPickSkin={() => void handlePickSkin()}
@@ -429,16 +502,18 @@ export function App() {
       error={error}
       status={status}
       focusedClubId={focusedClubId}
-      onFocusClub={setFocusedClubId}
+      onFocusClub={handleFocusClub}
       strategyByClubId={strategyByClubId}
       selectedFixtureId={selectedFixtureId}
       onSelectFixture={setSelectedFixtureId}
       onContinue={advanceDay}
       onPlayToEnd={playToEnd}
+      {...(season.managedClubId ? { onPlayMatch: playManagedMatch } : {})}
       onSave={handleSave}
       onExport={() => void handleExport()}
       onLobby={returnToLobby}
       onSetClubTactics={setClubTactics}
+      onSetClubLineup={setClubLineup}
       onBuyAthlete={buyAthlete}
       onSellAthlete={sellAthlete}
     />

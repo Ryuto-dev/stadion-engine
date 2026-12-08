@@ -12,6 +12,7 @@ interface TitleBarProps {
   canContinue: boolean;
   onContinue: () => void;
   onPlayToEnd: () => void;
+  onPlayMatch?: () => void;
   onSave: () => void;
   onExport: () => void;
 }
@@ -25,11 +26,14 @@ export function TitleBar({
   canContinue,
   onContinue,
   onPlayToEnd,
+  onPlayMatch,
   onSave,
   onExport,
 }: TitleBarProps) {
   const { t } = useLocale();
   const leagueName = season.packName ?? "Generated League";
+  const managed = Boolean(season.managedClubId);
+  const managedClub = clubs.find((club) => club.id === season.managedClubId);
 
   return (
     <header className="title-bar" aria-label="Season context">
@@ -40,25 +44,47 @@ export function TitleBar({
         </p>
       </div>
 
-      <div className="field title-bar-club">
-        <label htmlFor="focus-club">{t("desktop.focusClub")}</label>
-        <select
-          id="focus-club"
-          value={focusedClubId ?? ""}
-          onChange={(event) => onFocusClub(event.target.value)}
-        >
-          {clubs.map((club) => (
-            <option key={club.id} value={club.id}>
-              {club.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      {managed ? (
+        <p className="title-bar-managed">
+          {t("desktop.managedClub")}: <strong>{managedClub?.name ?? season.managedClubId}</strong>
+        </p>
+      ) : (
+        <div className="field title-bar-club">
+          <label htmlFor="focus-club">{t("desktop.focusClub")}</label>
+          <select
+            id="focus-club"
+            value={focusedClubId ?? ""}
+            onChange={(event) => onFocusClub(event.target.value)}
+          >
+            {clubs.map((club) => (
+              <option key={club.id} value={club.id}>
+                {club.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <LanguageSelect id="shell-language" />
 
       <div className="title-bar-actions">
-        <button className="btn" type="button" disabled={busy || !canContinue} onClick={onContinue}>
+        {managed && onPlayMatch ? (
+          <button
+            className="btn"
+            type="button"
+            disabled={busy || !canContinue}
+            onClick={onPlayMatch}
+            title={t("desktop.playMatchHint")}
+          >
+            {busy ? t("desktop.working") : t("desktop.playMatch")}
+          </button>
+        ) : null}
+        <button
+          className="btn btn-secondary"
+          type="button"
+          disabled={busy || !canContinue}
+          onClick={onContinue}
+        >
           {busy ? t("desktop.working") : t("desktop.continue")}
         </button>
         <button
@@ -66,6 +92,7 @@ export function TitleBar({
           type="button"
           disabled={busy || !canContinue}
           onClick={onPlayToEnd}
+          title={managed ? t("desktop.playToEndManagerHint") : undefined}
         >
           {t("desktop.playToEnd")}
         </button>

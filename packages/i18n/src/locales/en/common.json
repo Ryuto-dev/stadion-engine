@@ -33,7 +33,7 @@
   },
   "desktop": {
     "brand": "Stadion Engine",
-    "lobbyTagline": "Watch the league unfold — or resume a saved campaign.",
+    "lobbyTagline": "Manage a club or watch the league as an observer.",
     "seed": "Seed",
     "teams": "Teams",
     "loadDataPack": "Load data pack…",
@@ -119,7 +119,8 @@
       "balance": "Balance",
       "transferBudget": "Transfer budget",
       "wageBudget": "Wage budget",
-      "financeMeta": "League position context · {{points}} pts · GD {{gd}} · reputation {{reputation}}"
+      "financeMeta": "League position context · {{points}} pts · GD {{gd}} · reputation {{reputation}}",
+      "lineupEditor": "Starting XI"
     },
     "match": {
       "title": "Match Centre",
@@ -203,6 +204,19 @@
       "ga": "GA",
       "gd": "GD",
       "pts": "Pts"
-    }
+    },
+    "mode": "Campaign mode",
+    "modeObserver": "Observer",
+    "modeManager": "Manager",
+    "pickClub": "Your club",
+    "pickClubHint": "Choose the club you will manage.",
+    "managedClub": "Your club",
+    "playMatch": "Play match",
+    "playMatchHint": "Advance to your next fixture and simulate that matchday.",
+    "playToEndManagerHint": "Skips match prep and simulates the rest of the season.",
+    "lineupAutoWarning": "No custom XI saved — auto selection will be used.",
+    "lineupSave": "Save lineup",
+    "lineupSlot": "Slot {{position}}",
+    "lineupBench": "Squad / bench"
   }
 }

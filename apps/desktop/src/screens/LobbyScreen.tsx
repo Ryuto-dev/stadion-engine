@@ -4,6 +4,13 @@ import type { DataPackV1 } from "@stadion-engine/data";
 import type { SaveMeta } from "@stadion-engine/kernel";
 import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
 
+export type LobbyCampaignMode = "observer" | "manager";
+
+export interface LobbyClubOption {
+  id: string;
+  name: string;
+}
+
 export interface LobbyScreenProps {
   seed: number;
   teams: number;
@@ -13,11 +20,16 @@ export interface LobbyScreenProps {
   error: string | null;
   status: string | null;
   saves: SaveMeta[];
+  campaignMode: LobbyCampaignMode;
+  managedClubId: string | null;
+  clubOptions: LobbyClubOption[];
   packInputRef: RefObject<HTMLInputElement | null>;
   importInputRef: RefObject<HTMLInputElement | null>;
   skinInputRef: RefObject<HTMLInputElement | null>;
   onSeedChange: (value: number) => void;
   onTeamsChange: (value: number) => void;
+  onCampaignModeChange: (mode: LobbyCampaignMode) => void;
+  onManagedClubChange: (id: string) => void;
   onPickDataPack: () => void;
   onClearDataPack: () => void;
   onPickSkin: () => void;
@@ -39,11 +51,16 @@ export function LobbyScreen({
   error,
   status,
   saves,
+  campaignMode,
+  managedClubId,
+  clubOptions,
   packInputRef,
   importInputRef,
   skinInputRef,
   onSeedChange,
   onTeamsChange,
+  onCampaignModeChange,
+  onManagedClubChange,
   onPickDataPack,
   onClearDataPack,
   onPickSkin,
@@ -57,6 +74,8 @@ export function LobbyScreen({
 }: LobbyScreenProps) {
   const { t, locale } = useLocale();
   const dateLocale = locale === "pt" ? "pt-BR" : "en-US";
+  const canStart =
+    !busy && (campaignMode === "observer" || Boolean(managedClubId && clubOptions.length > 0));
 
   return (
     <div className="app app-lobby">
@@ -69,6 +88,17 @@ export function LobbyScreen({
         <p className="lobby-tagline">{t("desktop.lobbyTagline")}</p>
 
         <div className="lobby-setup" aria-label="New campaign setup">
+          <div className="field">
+            <label htmlFor="lobby-mode">{t("desktop.mode")}</label>
+            <select
+              id="lobby-mode"
+              value={campaignMode}
+              onChange={(event) => onCampaignModeChange(event.target.value as LobbyCampaignMode)}
+            >
+              <option value="observer">{t("desktop.modeObserver")}</option>
+              <option value="manager">{t("desktop.modeManager")}</option>
+            </select>
+          </div>
           <div className="field">
             <label htmlFor="lobby-seed">{t("desktop.seed")}</label>
             <input
@@ -90,6 +120,25 @@ export function LobbyScreen({
               onChange={(event) => onTeamsChange(Math.max(2, Number(event.target.value) || 2))}
             />
           </div>
+          {campaignMode === "manager" ? (
+            <div className="field">
+              <label htmlFor="lobby-club">{t("desktop.pickClub")}</label>
+              <select
+                id="lobby-club"
+                value={managedClubId ?? ""}
+                onChange={(event) => onManagedClubChange(event.target.value)}
+              >
+                <option value="" disabled>
+                  {t("desktop.pickClubHint")}
+                </option>
+                {clubOptions.map((club) => (
+                  <option key={club.id} value={club.id}>
+                    {club.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <button
             className="btn btn-secondary"
             type="button"
@@ -147,7 +196,7 @@ export function LobbyScreen({
         </p>
 
         <div className="lobby-cta">
-          <button className="btn" type="button" onClick={onStartCampaign} disabled={busy}>
+          <button className="btn" type="button" onClick={onStartCampaign} disabled={!canStart}>
             {busy
               ? t("desktop.starting")
               : dataPack

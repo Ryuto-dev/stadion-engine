@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { FOOTBALL_STRATEGY_PRESETS } from "@stadion-engine/football";
+import { LineupEditor } from "../components/LineupEditor";
 import { useLocale } from "../i18n/LocaleProvider";
 import { PitchView } from "../PitchView";
 import { formatFixtureDate } from "../state/types";
-import type { ClubView, FixtureView, SeasonView } from "../worker/messages";
+import type { ClubView, FixtureView, LineupSlotView, SeasonView } from "../worker/messages";
 
 interface MatchCenterScreenProps {
   season: SeasonView;
@@ -11,7 +13,17 @@ interface MatchCenterScreenProps {
   onSelectFixture: (id: string) => void;
   strategyByClubId: Record<string, string>;
   seed: number;
+  managedClubId?: string | null;
+  focusedClub: ClubView | null;
+  busy: boolean;
+  canContinue: boolean;
+  onPlayMatch?: () => void;
+  onSetTactics: (clubId: string, strategyId: string) => void;
+  onSetLineup: (clubId: string, slots: LineupSlotView[]) => void;
+  strategyId: string;
 }
+
+const PRESET_IDS = Object.keys(FOOTBALL_STRATEGY_PRESETS);
 
 export function MatchCenterScreen({
   season,
@@ -20,6 +32,14 @@ export function MatchCenterScreen({
   onSelectFixture,
   strategyByClubId,
   seed,
+  managedClubId,
+  focusedClub,
+  busy,
+  canContinue,
+  onPlayMatch,
+  onSetTactics,
+  onSetLineup,
+  strategyId,
 }: MatchCenterScreenProps) {
   const { t, locale } = useLocale();
   const selected =
@@ -31,6 +51,11 @@ export function MatchCenterScreen({
     const away = season.clubs.find((club) => club.id === selected.awayId);
     if (home && away) pitchClubs = { home, away };
   }
+
+  const involvesManaged =
+    Boolean(managedClubId) &&
+    selected &&
+    (selected.homeId === managedClubId || selected.awayId === managedClubId);
 
   return (
     <div className="screen match-screen">
@@ -82,6 +107,48 @@ export function MatchCenterScreen({
               />
             ) : null}
           </div>
+
+          {involvesManaged && focusedClub && managedClubId ? (
+            <div className="match-prep panel-inset">
+              <p className="meta">{t("desktop.playMatchHint")}</p>
+              {!focusedClub.hasCustomLineup ? (
+                <p className="muted">{t("desktop.lineupAutoWarning")}</p>
+              ) : null}
+              <div className="field">
+                <label htmlFor="match-tactic-preset">{t("desktop.club.preset")}</label>
+                <select
+                  id="match-tactic-preset"
+                  value={strategyId}
+                  disabled={busy}
+                  onChange={(event) => onSetTactics(managedClubId, event.target.value)}
+                >
+                  {PRESET_IDS.map((id) => (
+                    <option key={id} value={id}>
+                      {id}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <LineupEditor
+                slots={focusedClub.preferredLineup}
+                squad={focusedClub.squad}
+                editable
+                busy={busy}
+                hasCustomLineup={focusedClub.hasCustomLineup}
+                onSave={(slots) => onSetLineup(managedClubId, slots)}
+              />
+              {onPlayMatch ? (
+                <button
+                  className="btn"
+                  type="button"
+                  disabled={busy || !canContinue}
+                  onClick={onPlayMatch}
+                >
+                  {busy ? t("desktop.working") : t("desktop.playMatch")}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </>
       )}
     </div>

@@ -33,7 +33,7 @@
   },
   "desktop": {
     "brand": "Stadion Engine",
-    "lobbyTagline": "Assista a liga se desenrolar — ou continue um save.",
+    "lobbyTagline": "Gerencie um clube ou assista a liga no modo observador.",
     "seed": "Seed",
     "teams": "Times",
     "loadDataPack": "Carregar data pack…",
@@ -119,7 +119,8 @@
       "balance": "Saldo",
       "transferBudget": "Orçamento de transferências",
       "wageBudget": "Orçamento de salários",
-      "financeMeta": "Contexto na liga · {{points}} pts · SG {{gd}} · reputação {{reputation}}"
+      "financeMeta": "Contexto na liga · {{points}} pts · SG {{gd}} · reputação {{reputation}}",
+      "lineupEditor": "XI titular"
     },
     "match": {
       "title": "Central de jogos",
@@ -203,6 +204,19 @@
       "ga": "GC",
       "gd": "SG",
       "pts": "Pts"
-    }
+    },
+    "mode": "Modo da campanha",
+    "modeObserver": "Observador",
+    "modeManager": "Manager",
+    "pickClub": "Seu clube",
+    "pickClubHint": "Escolha o clube que você vai comandar.",
+    "managedClub": "Seu clube",
+    "playMatch": "Jogar partida",
+    "playMatchHint": "Avança até o seu próximo jogo e simula aquele dia.",
+    "playToEndManagerHint": "Pula a preparação e simula o resto da temporada.",
+    "lineupAutoWarning": "Sem XI salvo — a seleção automática será usada.",
+    "lineupSave": "Salvar escalação",
+    "lineupSlot": "Vaga {{position}}",
+    "lineupBench": "Elenco / banco"
   }
 }
