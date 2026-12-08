@@ -1,5 +1,18 @@
 # @stadion-engine/football
 
+## 0.4.0
+
+### Minor Changes
+
+- [#32](https://github.com/stadion-engine/stadion-engine/pull/32) [`da33123`](https://github.com/stadion-engine/stadion-engine/commit/da331235c8d470ebfabeec3e76fff2a573fe2fe405a360190b8b4772836603b9) Thanks [@adrianoanschau](https://github.com/adrianoanschau)! - Add manager mode v1: own a club, edit the starting XI, and advance to your next matchday.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @stadion-engine/data@0.4.0
+  - @stadion-engine/kernel@0.4.0
+  - @stadion-engine/persist@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
