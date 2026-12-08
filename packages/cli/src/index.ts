@@ -13,7 +13,6 @@ import {
 import { formatValidationIssues } from "@stadion-engine/data";
 import { loadDataPackFromDirectory } from "@stadion-engine/data/node";
 import {
-  adaptMarketTranslate,
   createFootballSaveGame,
   footballUniverseFromDataPack,
   formatMarketEvents,
@@ -23,6 +22,7 @@ import {
   runFootballSeasons,
   simulateFootballSeason,
   type FootballSavePayload,
+  type MarketTranslate,
 } from "@stadion-engine/football";
 import { createI18n } from "@stadion-engine/i18n";
 import { SqliteSaveGameRepository } from "@stadion-engine/persist";
@@ -36,7 +36,8 @@ function ensureDbDir(dbPath: string): void {
 async function main(): Promise<void> {
   const locale = process.env.LANG?.slice(0, 2);
   const i18n = await createI18n(locale ? { locale } : {});
-  const marketT = adaptMarketTranslate((key, options) => i18n.t(key, options));
+  const marketT: MarketTranslate = (key, params) =>
+    params === undefined ? i18n.t(key) : i18n.t(key, params as Record<string, string>);
   const args = parseArgs(process.argv.slice(2));
 
   console.log(i18n.t("cli.banner"));

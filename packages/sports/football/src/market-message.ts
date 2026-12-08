@@ -7,7 +7,7 @@ export type MarketTranslate = (key: string, params?: Record<string, unknown> | u
 export function adaptMarketTranslate(
   t: (key: string, options?: object) => string,
 ): MarketTranslate {
-  return (key, params) => t(key, params ?? {});
+  return (key, params) => (params === undefined ? t(key) : t(key, params));
 }
 
 function resolveClubName(
