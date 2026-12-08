@@ -59,7 +59,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          VERSION="$(node -p "require('./packages/desktop/package.json').version")"
+          VERSION="$(node -p "JSON.parse(require('fs').readFileSync('apps/desktop/package.json','utf8')).version")"
           RELEASE_TAG="v${VERSION}"
 
           mapfile -t LOCAL_TAGS < <(git tag -l "@stadion-engine/*@${VERSION}")
@@ -81,12 +81,12 @@ jobs:
             echo
             echo "Monorepo packages are private; this release tags \`@stadion-engine/*@${VERSION}\`."
             echo
-            if [ -f packages/desktop/CHANGELOG.md ]; then
+            if [ -f apps/desktop/CHANGELOG.md ]; then
               awk -v ver="${VERSION}" '
                 $0 ~ "^## " ver { p=1; print; next }
                 p && /^## / { exit }
                 p { print }
-              ' packages/desktop/CHANGELOG.md
+              ' apps/desktop/CHANGELOG.md
               echo
             fi
             echo "### Package tags"
