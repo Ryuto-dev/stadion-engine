@@ -142,16 +142,19 @@ export function buildMatchEvents(input: EventBuildInput, rng: Rng): FootballMatc
   pushTimedEvents(events, homeShots, "shot", input.homeId, rng);
   pushTimedEvents(events, awayShots, "shot", input.awayId, rng);
 
+  // Tired squads foul a bit more; fresh squads slightly fewer yellows.
+  const homeDiscipline = Math.max(0.85, Math.min(1.2, 1.05 / homeReady));
+  const awayDiscipline = Math.max(0.85, Math.min(1.2, 1.05 / awayReady));
   pushTimedEvents(
     events,
-    samplePoisson(2.1 * homeMods.yellowRate, rng),
+    samplePoisson(2.1 * homeMods.yellowRate * homeDiscipline, rng),
     "yellowCard",
     input.homeId,
     rng,
   );
   pushTimedEvents(
     events,
-    samplePoisson(2.1 * awayMods.yellowRate, rng),
+    samplePoisson(2.1 * awayMods.yellowRate * awayDiscipline, rng),
     "yellowCard",
     input.awayId,
     rng,

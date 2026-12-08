@@ -125,7 +125,7 @@ export function createFootballLevel2Engine(
 ): MatchEngine<FootballMatchSheet, FootballMatchResult> {
   return {
     id: "football-level-2",
-    version: "0.2.0",
+    version: "0.2.1",
     simulate(input, rng) {
       return simulateFootballMatch(input, rng, params, { applyTactics: true });
     },

@@ -112,10 +112,24 @@ export function formatCalibrationReport(report: CalibrationReport): string {
   ].join(" ");
 }
 
+export interface Level2EventAverages {
+  shots: number;
+  chances: number;
+  yellowCards: number;
+  redCards: number;
+  homeShots: number;
+  awayShots: number;
+  homeChances: number;
+  awayChances: number;
+  homeYellowCards: number;
+  awayYellowCards: number;
+}
+
 export interface Level2CalibrationReport extends CalibrationReport {
   engineId: "football-level-2";
   homeTacticsLabel: string;
   awayTacticsLabel: string;
+  events: Level2EventAverages;
 }
 
 /** Level-2 batch with optional tactics on each side (defaults: balanced vs balanced). */
@@ -125,6 +139,8 @@ export function calibrateLevel2(
     awayTactics?: FootballTactics;
     homeTacticsLabel?: string;
     awayTacticsLabel?: string;
+    homeLineup?: FootballLineupPlayer[];
+    awayLineup?: FootballLineupPlayer[];
   } = {},
 ): Level2CalibrationReport {
   const matches = options.matches ?? 10_000;
@@ -134,8 +150,8 @@ export function calibrateLevel2(
   const home = participantId("home");
   const away = participantId("away");
   const sheet: FootballMatchSheet = {
-    home: createBalancedLineup("home"),
-    away: createBalancedLineup("away", options.awayAttributeValue ?? 10),
+    home: options.homeLineup ?? createBalancedLineup("home"),
+    away: options.awayLineup ?? createBalancedLineup("away", options.awayAttributeValue ?? 10),
     homeTactics: options.homeTactics ?? DEFAULT_FOOTBALL_TACTICS,
     awayTactics: options.awayTactics ?? DEFAULT_FOOTBALL_TACTICS,
   };
@@ -148,6 +164,16 @@ export function calibrateLevel2(
   let homeWins = 0;
   let draws = 0;
   let awayWins = 0;
+  let shots = 0;
+  let chances = 0;
+  let yellowCards = 0;
+  let redCards = 0;
+  let homeShots = 0;
+  let awayShots = 0;
+  let homeChances = 0;
+  let awayChances = 0;
+  let homeYellowCards = 0;
+  let awayYellowCards = 0;
 
   for (let i = 0; i < matches; i += 1) {
     const rng = createRng((seed + i * 9973) >>> 0);
@@ -156,6 +182,25 @@ export function calibrateLevel2(
     if (result.winner === home) homeWins += 1;
     else if (result.winner === away) awayWins += 1;
     else draws += 1;
+
+    for (const event of result.events) {
+      const isHome = event.participantId === home;
+      if (event.kind === "shot") {
+        shots += 1;
+        if (isHome) homeShots += 1;
+        else awayShots += 1;
+      } else if (event.kind === "chance") {
+        chances += 1;
+        if (isHome) homeChances += 1;
+        else awayChances += 1;
+      } else if (event.kind === "yellowCard") {
+        yellowCards += 1;
+        if (isHome) homeYellowCards += 1;
+        else awayYellowCards += 1;
+      } else if (event.kind === "redCard") {
+        redCards += 1;
+      }
+    }
   }
 
   return {
@@ -168,6 +213,18 @@ export function calibrateLevel2(
     engineId: "football-level-2",
     homeTacticsLabel: options.homeTacticsLabel ?? "balanced",
     awayTacticsLabel: options.awayTacticsLabel ?? "balanced",
+    events: {
+      shots: shots / matches,
+      chances: chances / matches,
+      yellowCards: yellowCards / matches,
+      redCards: redCards / matches,
+      homeShots: homeShots / matches,
+      awayShots: awayShots / matches,
+      homeChances: homeChances / matches,
+      awayChances: awayChances / matches,
+      homeYellowCards: homeYellowCards / matches,
+      awayYellowCards: awayYellowCards / matches,
+    },
   };
 }
 
@@ -176,6 +233,11 @@ export function formatLevel2CalibrationReport(report: Level2CalibrationReport): 
     formatCalibrationReport(report),
     `engine=${report.engineId}`,
     `tactics=${report.homeTacticsLabel}-vs-${report.awayTacticsLabel}`,
+    `shots=${report.events.shots.toFixed(2)}`,
+    `chances=${report.events.chances.toFixed(2)}`,
+    `yellows=${report.events.yellowCards.toFixed(2)}`,
+    `reds=${report.events.redCards.toFixed(3)}`,
+    `homeShots=${report.events.homeShots.toFixed(2)}`,
   ].join(" ");
 }
 

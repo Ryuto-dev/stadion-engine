@@ -89,6 +89,14 @@ pnpm calibrate:football      # level 1
 pnpm calibrate:football:l2   # level 2 (balanced + attacking-vs-defensive)
 ```
 
+Level-2 balanced reference (5k–10k matches, seed 42, equal teams):
+
+- goals ≈ **2.5–2.8** / match (still within Milestone 1 bands)
+- shots ≈ **8–10** / match; chances ≈ **11–13** / match
+- yellows ≈ **3.5–4.5** / match; reds ≈ **0.1–0.2** / match
+- attacking home vs defensive home: more home shots/chances; high pressing → more home yellows
+- fatigued lineup (high fatigue / low form) lowers shot volume and tends to more yellows
+
 ## Level 3 — 2D ticks
 
 `createFootballLevel3Engine`: 90 ticks (1/minute), ball on a 105×68 pitch, possession, final-third chances, frames for the desktop visualizer (`PitchView`).
