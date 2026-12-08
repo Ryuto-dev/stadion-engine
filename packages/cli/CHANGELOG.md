@@ -1,5 +1,17 @@
 # @stadion-engine/cli
 
+## 0.5.0
+
+### Patch Changes
+
+- Updated dependencies [[`b67c181`](https://github.com/stadion-engine/stadion-engine/commit/b67c181b2ab45df2c0a1a8cf957a893c72a4879fa5737e92d380a69a76a60f38)]:
+  - @stadion-engine/i18n@0.5.0
+  - @stadion-engine/data@0.5.0
+  - @stadion-engine/kernel@0.5.0
+  - @stadion-engine/persist@0.5.0
+  - @stadion-engine/basketball@0.5.0
+  - @stadion-engine/football@0.5.0
+
 ## 0.4.0
 
 ### Patch Changes
