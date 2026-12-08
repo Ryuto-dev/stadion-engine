@@ -33,6 +33,13 @@ export {
   type FootballUniverse,
 } from "./generate.js";
 export { footballUniverseFromDataPack } from "./from-datapack.js";
+export {
+  clampHiddenTrait,
+  computeMatchOccasion,
+  consistencyFormDriftScale,
+  DEFAULT_HIDDEN_TRAIT,
+  hiddenReadinessFactor,
+} from "./hidden.js";
 export { selectStartingEleven } from "./lineup.js";
 export {
   estimateFootballMarketValue,

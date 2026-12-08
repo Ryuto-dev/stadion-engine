@@ -34,6 +34,16 @@ export interface Athlete<TAttributes = Record<string, number>> {
   fatigue: number;
   /** Days remaining until the athlete is available again. */
   injuryDaysRemaining: number;
+  /**
+   * Hidden consistency 0–100 (default 50 when omitted).
+   * Higher = steadier form; sport pack interprets the scale.
+   */
+  consistency?: number;
+  /**
+   * Hidden big-game temperament 0–100 (default 50 when omitted).
+   * Higher = rises more on big occasions; sport pack interprets the scale.
+   */
+  bigGame?: number;
 }
 
 /** Participant finances. Units are abstract integers. */

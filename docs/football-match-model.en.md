@@ -79,6 +79,7 @@ Beyond goal λ:
 
 - Chance/shot/card volume responds to axes (`computeEventRateModifiers` in `events.ts`): mentality/width raise volume; pressing and a high line raise fouls/cards; an opponent high line concedes more.
 - Starter form and fatigue feed `computeTeamStrength` and dampen event volume (`averageLineupReadiness`). The day calendar makes rest between matchdays matter.
+- Hidden `consistency` / `bigGame` traits (rolled 25–85) adjust readiness; on high-occasion fixtures (`computeMatchOccasion`) high `bigGame` rises and low sinks. High consistency slows daily form drift.
 - High pressing also increases starter fatigue after the match.
 - Changing the club preset in the UI (Club → Tactics) updates `defaultStrategyId` for upcoming fixtures.
 

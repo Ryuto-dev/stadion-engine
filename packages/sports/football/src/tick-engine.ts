@@ -83,12 +83,13 @@ export function createFootballLevel3Engine(
       const homeTactics = normalizeTactics(input.sheet.homeTactics ?? DEFAULT_FOOTBALL_TACTICS);
       const awayTactics = normalizeTactics(input.sheet.awayTactics ?? DEFAULT_FOOTBALL_TACTICS);
 
+      const occasion = input.sheet.occasion ?? 0;
       const homeStrength = applyTacticsToStrength(
-        computeTeamStrength(input.sheet.home),
+        computeTeamStrength(input.sheet.home, { occasion }),
         homeTactics,
       );
       const awayStrength = applyTacticsToStrength(
-        computeTeamStrength(input.sheet.away),
+        computeTeamStrength(input.sheet.away, { occasion }),
         awayTactics,
       );
 

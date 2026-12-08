@@ -79,6 +79,7 @@ Além do λ de gols:
 
 - Volume de chances/chutes e cartões responde aos eixos (`computeEventRateModifiers` em `events.ts`): mentalidade/amplitude sobem volume; pressão e linha alta sobem faltas/cartões; linha adversária alta concede mais.
 - Forma e fadiga dos titulares entram em `computeTeamStrength` e amortecem o volume de eventos (`averageLineupReadiness`). O calendário dia a dia faz o descanso importar entre rodadas.
+- Atributos ocultos `consistency` / `bigGame` (gerados 25–85) ajustam readiness; em jogos de alta “ocasião” (`computeMatchOccasion`) quem tem `bigGame` alto sobe e quem tem baixo cai. Consistência alta reduz a deriva diária de forma.
 - Pressing alto também aumenta fadiga dos titulares após a partida.
 - Mudar o preset do clube na UI (Club → Tactics) altera `defaultStrategyId` e vale para as próximas partidas.
 

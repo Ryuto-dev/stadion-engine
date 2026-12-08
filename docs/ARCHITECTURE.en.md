@@ -93,14 +93,14 @@ Details live in [`football-match-model.en.md`](football-match-model.en.md).
 
 ## Minimal data model
 
-| Entity             | Main fields                                                                                              |
-| :----------------- | :------------------------------------------------------------------------------------------------------- |
-| Athlete            | id, name, birth date, positions, attributes (defined by the sport pack), CA, PA, contract, form, fatigue |
-| Participant (club) | id, name, reputation, squad, default strategy, finances                                                  |
-| Competition        | id, format, participants, tie-break rules                                                                |
-| Fixture            | id, competition, round, participants, result                                                             |
+| Entity             | Main fields                                                                                                       |
+| :----------------- | :---------------------------------------------------------------------------------------------------------------- |
+| Athlete            | id, name, birth date, positions, attributes (sport pack), CA, PA, contract, form, fatigue, consistency?, bigGame? |
+| Participant (club) | id, name, reputation, squad, default strategy, finances                                                           |
+| Competition        | id, format, participants, tie-break rules                                                                         |
+| Fixture            | id, competition, round, participants, result                                                                      |
 
-Hidden attributes (consistency, big-game temperament) come after Milestone 2.
+Hidden athlete traits: `consistency` and `bigGame` (0–100, optional; default 50). In football, consistency dampens form drift; big-game temperament scales readiness with match “occasion” (reputation + table places).
 
 ## Data Packs (sketch)
 
