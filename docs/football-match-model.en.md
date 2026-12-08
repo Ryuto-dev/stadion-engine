@@ -100,7 +100,13 @@ Level-2 balanced reference (5k–10k matches, seed 42, equal teams):
 
 ## Level 3 — 2D ticks
 
-`createFootballLevel3Engine`: 90 ticks (1/minute), ball on a 105×68 pitch, possession, final-third chances, frames for the desktop visualizer (`PitchView`).
+`createFootballLevel3Engine` (v0.3.0): 90 ticks (1/minute) on a 105×68 pitch with possession phases:
+
+1. **buildup** — own third, short advances
+2. **progress** — midfield, larger carries (mentality/width)
+3. **final** — attacking third; chance → shot → goal ladder
+
+Turnovers respond to opponent pressing vs hold strength. Readiness (form/fatigue/traits) and occasion feed strength and chance rates. Frames include `phase` for the desktop visualizer (`PitchView`).
 
 ## Extension
 
