@@ -47,6 +47,7 @@ function stubSeason(overrides: Partial<SeasonView> = {}): SeasonView {
     nextRound: 2,
     totalRounds: 2,
     lastPlayedRound: 1,
+    transferWindowOpen: false,
     ...overrides,
   };
 }

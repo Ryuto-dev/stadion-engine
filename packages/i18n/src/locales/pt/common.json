@@ -120,6 +120,8 @@
     "market": {
       "title": "Mercado",
       "meta": "Log da janela · {{count}} eventos na liga",
+      "windowOpen": "Janela aberta — compre e venda com o clube em foco.",
+      "windowClosed": "Janela fechada. Ações liberam no verão (antes da rodada 1) e no inverno.",
       "scope": "Escopo",
       "wholeLeague": "Liga inteira",
       "focusClub": "Clube em foco",
@@ -129,7 +131,17 @@
       "renewals": "Renovações",
       "listed": "Listados",
       "empty": "Nenhum evento de mercado neste filtro.",
-      "wage": "salário {{value}}"
+      "wage": "salário {{value}}",
+      "buyTitle": "Comprar",
+      "buyMeta": "Alvos mais baratos de outros clubes.",
+      "sellTitle": "Vender",
+      "sellMeta": "Venda do plantel em foco para o clube mais rico que puder pagar.",
+      "buy": "Comprar",
+      "sell": "Vender",
+      "noTargets": "Nenhum jogador listado aqui.",
+      "logTitle": "Log da liga",
+      "bought": "Contratou {{name}}",
+      "sold": "Vendeu {{name}}"
     },
     "inbox": {
       "title": "Caixa de entrada",

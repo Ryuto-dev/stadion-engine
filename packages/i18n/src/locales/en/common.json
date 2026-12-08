@@ -120,6 +120,8 @@
     "market": {
       "title": "Market",
       "meta": "Transfer window log · {{count}} league events",
+      "windowOpen": "Transfer window open — buy and sell with the focus club.",
+      "windowClosed": "Transfer window closed. Actions unlock in summer (before round 1) and winter.",
       "scope": "Scope",
       "wholeLeague": "Whole league",
       "focusClub": "Focus club",
@@ -129,7 +131,17 @@
       "renewals": "Renewals",
       "listed": "Listed",
       "empty": "No market events for this filter.",
-      "wage": "wage {{value}}"
+      "wage": "wage {{value}}",
+      "buyTitle": "Buy",
+      "buyMeta": "Cheapest available targets from other clubs.",
+      "sellTitle": "Sell",
+      "sellMeta": "Sell from the focus squad to the richest club that can afford the fee.",
+      "buy": "Buy",
+      "sell": "Sell",
+      "noTargets": "No players listed here.",
+      "logTitle": "League log",
+      "bought": "Signed {{name}}",
+      "sold": "Sold {{name}}"
     },
     "inbox": {
       "title": "Inbox",

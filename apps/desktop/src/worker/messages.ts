@@ -22,6 +22,18 @@ export interface AdvanceMatchdaysRequest {
   count: number;
 }
 
+export interface BuyAthleteRequest {
+  type: "buyAthlete";
+  buyerId: string;
+  athleteId: string;
+}
+
+export interface SellAthleteRequest {
+  type: "sellAthlete";
+  sellerId: string;
+  athleteId: string;
+}
+
 /** @deprecated Prefer startCampaign + advanceMatchdays; kept for one-shot full seasons. */
 export interface SimulateRequest {
   type: "simulate";
@@ -46,12 +58,22 @@ export interface LineupPlayerView {
   attributes: Record<string, number>;
 }
 
+export interface SquadPlayerView {
+  athleteId: string;
+  name: string;
+  position: string;
+  currentAbility: number;
+  marketValue: number;
+}
+
 export interface ClubView {
   id: string;
   name: string;
   reputation: number;
   strategyId: string;
   lineup: LineupPlayerView[];
+  /** Full squad for market actions (may be larger than lineup). */
+  squad: SquadPlayerView[];
   balance: number;
   transferBudget: number;
   wageBudget: number;
@@ -104,6 +126,8 @@ export interface SeasonView {
   totalRounds: number;
   /** Highest round that already has results (0 if none played). */
   lastPlayedRound: number;
+  /** True during summer (pre-matchday) or winter window before AI runs. */
+  transferWindowOpen: boolean;
   packId?: string;
   packName?: string;
 }
@@ -112,6 +136,8 @@ export type WorkerRequest =
   | StartCampaignRequest
   | AdvanceMatchdayRequest
   | AdvanceMatchdaysRequest
+  | BuyAthleteRequest
+  | SellAthleteRequest
   | SimulateRequest
   | LoadRequest;
 
