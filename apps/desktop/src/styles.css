@@ -505,6 +505,7 @@ select {
 .select {
   position: relative;
   min-width: 7rem;
+  width: 100%;
 }
 
 .select-trigger {
@@ -556,11 +557,14 @@ select {
   position: absolute;
   z-index: 35;
   left: 0;
-  right: 0;
+  right: auto;
   top: calc(100% + 0.25rem);
   margin: 0;
   padding: var(--space-1);
   list-style: none;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(24rem, 90vw);
   max-height: 14rem;
   overflow: auto;
   background: var(--bg-surface-raised);
@@ -819,8 +823,22 @@ button.fixture-grid-row:hover {
 .market-filters {
   display: flex;
   flex-wrap: wrap;
+  align-items: end;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
+}
+
+.market-filters .field {
+  flex: 1 1 11rem;
+  min-width: 11rem;
+  max-width: 18rem;
+}
+
+.market-filters .club-picker {
+  margin-bottom: 0;
+  flex: 1 1 14rem;
+  min-width: 14rem;
+  max-width: 22rem;
 }
 
 .inbox-screen {
@@ -1472,6 +1490,15 @@ button.fixture-grid-row:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.club-name-cell > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .club-color-chips {
@@ -1668,12 +1695,27 @@ button.fixture-grid-row:hover {
   white-space: nowrap;
 }
 
+.fixture-home,
+.fixture-away {
+  min-width: 0;
+  overflow: hidden;
+}
+
 .fixture-home {
   text-align: right;
 }
 
+.fixture-home .club-name-cell {
+  width: 100%;
+  justify-content: flex-end;
+}
+
 .fixture-away {
   text-align: left;
+}
+
+.fixture-away .club-name-cell {
+  width: 100%;
 }
 
 .fixture-vs {

@@ -43,6 +43,10 @@ export function Select({
     [options, value],
   );
   const selected = options[selectedIndex] ?? options[0];
+  const minWidthCh = useMemo(() => {
+    const longest = options.reduce((max, option) => Math.max(max, option.label.length), 0);
+    return Math.min(Math.max(longest + 2, 10), 32);
+  }, [options]);
 
   useEffect(() => {
     if (!open) return;
@@ -66,6 +70,7 @@ export function Select({
       className={["select", className].filter(Boolean).join(" ")}
       ref={rootRef}
       data-open={open ? "true" : "false"}
+      style={{ minWidth: `${minWidthCh}ch` }}
     >
       <button
         type="button"
