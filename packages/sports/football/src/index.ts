@@ -18,6 +18,7 @@ export {
   type CalibrateOptions,
   type CalibrationReport,
   type Level2CalibrationReport,
+  type Level2EventAverages,
 } from "./calibrate.js";
 export {
   FOOTBALL_EVENT_KINDS,

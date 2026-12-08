@@ -89,6 +89,14 @@ pnpm calibrate:football      # nível 1
 pnpm calibrate:football:l2   # nível 2 (balanced + attacking-vs-defensive)
 ```
 
+Referência L2 balanced (5k–10k partidas, seed 42, times iguais):
+
+- gols ≈ **2,5–2,8** / jogo (ainda nas bandas do Marco 1)
+- chutes ≈ **8–10** / jogo; chances ≈ **11–13** / jogo
+- amarelos ≈ **3,5–4,5** / jogo; vermelhos ≈ **0,1–0,2** / jogo
+- casa atacante vs casa defensiva: mais chutes/chances do mandante; pressing alto → mais amarelos do mandante
+- lineup cansado (fadiga alta / forma baixa) reduz volume de chutes e tende a mais amarelos
+
 ## Nível 3 — ticks 2D
 
 `createFootballLevel3Engine`: 90 ticks (1/minuto), bola em campo 105×68, posse, chances no terço final, frames para o visualizador desktop (`PitchView`).
