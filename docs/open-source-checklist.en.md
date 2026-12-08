@@ -34,6 +34,14 @@ Deliberately away from product core work. Prefer docs, fixtures, and tests in ne
 6. [#14](https://github.com/stadion-engine/stadion-engine/issues/14) — Document calendar-day campaign in the testing guide
 7. [#15](https://github.com/stadion-engine/stadion-engine/issues/15) — Document skin packs and `sample-amber`
 8. [#16](https://github.com/stadion-engine/stadion-engine/issues/16) — Tests for `assignRoundRobinDates` / rest days
+9. [#42](https://github.com/stadion-engine/stadion-engine/issues/42) — i18n: Spanish (`es`) locale
+10. [#43](https://github.com/stadion-engine/stadion-engine/issues/43) — i18n: French (`fr`) locale
+11. [#44](https://github.com/stadion-engine/stadion-engine/issues/44) — i18n: German (`de`) locale
+12. [#45](https://github.com/stadion-engine/stadion-engine/issues/45) — i18n: Italian (`it`) locale
+13. [#46](https://github.com/stadion-engine/stadion-engine/issues/46) — i18n: Japanese (`ja`) locale
+14. [#47](https://github.com/stadion-engine/stadion-engine/issues/47) — i18n: Korean (`ko`) locale
+15. [#48](https://github.com/stadion-engine/stadion-engine/issues/48) — i18n: Chinese Simplified (`zh-Hans`) locale
+16. [#49](https://github.com/stadion-engine/stadion-engine/issues/49) — i18n: Arabic (`ar`) locale
 
 ### Closed (recent)
 
