@@ -8,7 +8,7 @@ Before / when making the GitHub repo public:
 - [x] CODE_OF_CONDUCT.md
 - [x] CONTRIBUTING.md (CLA, Conventional Commits, i18n)
 - [x] CLA published (`docs/CLA.md` + PT summary)
-- [ ] Automatic CLA checking on PRs
+- [x] Automatic CLA checking on PRs (`.github/workflows/cla.yml`)
 - [x] CI (lint, typecheck, test)
 - [x] Bilingual README with real commands
 - [x] ROADMAP with milestones 0–7 matching the code
@@ -34,6 +34,9 @@ Deliberately away from product core work. Prefer docs, fixtures, and tests in ne
 6. [#14](https://github.com/stadion-engine/stadion-engine/issues/14) — Document calendar-day campaign in the testing guide
 7. [#15](https://github.com/stadion-engine/stadion-engine/issues/15) — Document skin packs and `sample-amber`
 8. [#16](https://github.com/stadion-engine/stadion-engine/issues/16) — Tests for `assignRoundRobinDates` / rest days
-9. [#17](https://github.com/stadion-engine/stadion-engine/issues/17) — CLI reproducibility test (basketball)
 
-**Out of GFI for now:** manager mode, manual transfers, multi-competition calendars, deeper L3 tick work, Data Pack schema freeze, large desktop shell refactors.
+### Closed (recent)
+
+- [#17](https://github.com/stadion-engine/stadion-engine/issues/17) — CLI reproducibility test (basketball)
+
+**Out of GFI for now:** manager mode, multi-competition calendars, deeper L3 tick work, Data Pack schema freeze, large desktop shell refactors.
