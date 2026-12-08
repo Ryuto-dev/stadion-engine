@@ -5,8 +5,6 @@ import { GAME_NAV_IDS, type GameScreenId } from "../state/types";
 interface SidebarProps {
   active: GameScreenId;
   onNavigate: (id: GameScreenId) => void;
-  onLobby: () => void;
-  busy: boolean;
   inboxCount: number;
 }
 
@@ -19,7 +17,7 @@ const NAV_KEY: Record<GameScreenId, string> = {
   inbox: "desktop.nav.inbox",
 };
 
-export function Sidebar({ active, onNavigate, onLobby, busy, inboxCount }: SidebarProps) {
+export function Sidebar({ active, onNavigate, inboxCount }: SidebarProps) {
   const { t } = useLocale();
   return (
     <nav className="sidebar" aria-label="Game navigation">
@@ -44,14 +42,6 @@ export function Sidebar({ active, onNavigate, onLobby, busy, inboxCount }: Sideb
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        className="btn btn-secondary btn-compact sidebar-lobby"
-        onClick={onLobby}
-        disabled={busy}
-      >
-        {t("desktop.lobby")}
-      </button>
     </nav>
   );
 }

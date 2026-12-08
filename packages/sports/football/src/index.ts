@@ -133,6 +133,8 @@ export {
   footballSavePayloadFromCampaign,
   rehydrateFootballPayload,
   type FootballCampaignSaveFields,
+  type FootballSaveCrest,
+  type FootballSaveGraphicsOverride,
   type FootballSavePayload,
 } from "./save.js";
 export {

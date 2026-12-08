@@ -230,12 +230,56 @@ function seasonViewFromCampaign(campaign: FootballCampaign): SeasonView {
   };
 }
 
+function graphicsOverridesForSave(): FootballSavePayload["graphicsOverrides"] {
+  if (activeGraphicsOverrides.size === 0) return undefined;
+  return [...activeGraphicsOverrides.values()].map((entry) => ({
+    teamId: entry.teamId,
+    ...(entry.colors === undefined ? {} : { colors: { ...entry.colors } }),
+    ...(entry.crest === undefined ? {} : { crest: { ...entry.crest } }),
+    ...(entry.kits === undefined
+      ? {}
+      : {
+          kits: {
+            ...(entry.kits.home === undefined ? {} : { home: { ...entry.kits.home } }),
+            ...(entry.kits.away === undefined ? {} : { away: { ...entry.kits.away } }),
+          },
+        }),
+  }));
+}
+
+function restoreGraphicsFromSave(payload: FootballSavePayload): void {
+  activePackMeta =
+    payload.packId && payload.packName ? { id: payload.packId, name: payload.packName } : null;
+  const map = new Map<string, ClubGraphicsOverride>();
+  for (const entry of payload.graphicsOverrides ?? []) {
+    const override: ClubGraphicsOverride = { teamId: entry.teamId };
+    if (entry.colors) override.colors = entry.colors;
+    if (entry.crest?.kind === "svg" && entry.crest.markup) {
+      override.crest = { kind: "svg", markup: entry.crest.markup };
+    } else if (entry.crest?.kind === "image" && entry.crest.src) {
+      override.crest = { kind: "image", src: entry.crest.src };
+    }
+    if (entry.kits) {
+      override.kits = entry.kits as ClubGraphicsOverride["kits"];
+    }
+    map.set(entry.teamId, override);
+  }
+  activeGraphicsOverrides = map;
+}
+
 function respondCampaign(campaign: FootballCampaign): WorkerResponse {
   activeCampaign = campaign;
+  const base = footballSavePayloadFromCampaign(campaign);
+  const graphicsOverrides = graphicsOverridesForSave();
+  const savePayload: FootballSavePayload = {
+    ...base,
+    ...(activePackMeta ? { packId: activePackMeta.id, packName: activePackMeta.name } : {}),
+    ...(graphicsOverrides === undefined ? {} : { graphicsOverrides }),
+  };
   return {
     type: "ok",
     season: seasonViewFromCampaign(campaign),
-    savePayload: footballSavePayloadFromCampaign(campaign),
+    savePayload,
   };
 }
 
@@ -351,6 +395,8 @@ function seasonViewFromEndedPayload(
       winterDate,
       transferWindowOpen: false,
       ...(hydrated.managedClubId === undefined ? {} : { managedClubId: hydrated.managedClubId }),
+      ...(hydrated.packId === undefined ? {} : { packId: hydrated.packId }),
+      ...(hydrated.packName === undefined ? {} : { packName: hydrated.packName }),
     },
     savePayload: {
       ...hydrated,
@@ -527,8 +573,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
     }
 
     if (message.type === "load") {
-      activePackMeta = null;
-      activeGraphicsOverrides = new Map();
+      restoreGraphicsFromSave(message.payload);
       const resumed = footballCampaignFromSavePayload(message.payload, message.seed);
       if (resumed) {
         self.postMessage(respondCampaign(resumed));

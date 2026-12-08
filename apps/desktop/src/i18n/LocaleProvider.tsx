@@ -19,6 +19,7 @@ import {
   type SupportedLocale,
   type TFunction,
 } from "@stadion-engine/i18n";
+import { Select } from "../components/Select";
 
 const STORAGE_KEY = "stadion.locale";
 
@@ -106,18 +107,13 @@ export function LanguageSelect({ id = "language" }: { id?: string }) {
   return (
     <div className="field">
       <label htmlFor={id}>{t("locale.label")}</label>
-      <select
+      <Select
         id={id}
         value={locale}
         disabled={!ready}
-        onChange={(event) => void setLocale(event.target.value)}
-      >
-        {locales.map((code) => (
-          <option key={code} value={code}>
-            {displayName(code)}
-          </option>
-        ))}
-      </select>
+        options={locales.map((code) => ({ value: code, label: displayName(code) }))}
+        onChange={(value) => void setLocale(value)}
+      />
     </div>
   );
 }

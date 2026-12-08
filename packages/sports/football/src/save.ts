@@ -39,6 +39,34 @@ export interface FootballCampaignSaveFields {
   lineupByClubId?: Record<string, FootballLineupSlot[]>;
 }
 
+/** Serializable crest from a datapack (SVG markup or image data URL). */
+export type FootballSaveCrest = { kind: "svg"; markup: string } | { kind: "image"; src: string };
+
+/** Club branding snapshot so UI can restore pack logos/colors without the folder. */
+export interface FootballSaveGraphicsOverride {
+  teamId: string;
+  colors?: { primary?: string; secondary?: string; accent?: string };
+  crest?: FootballSaveCrest;
+  kits?: {
+    home?: {
+      style?: string;
+      shirt?: string;
+      shorts?: string;
+      socks?: string;
+      trim?: string;
+      markup?: string;
+    };
+    away?: {
+      style?: string;
+      shirt?: string;
+      shorts?: string;
+      socks?: string;
+      trim?: string;
+      markup?: string;
+    };
+  };
+}
+
 export interface FootballSavePayload {
   universe: FootballUniverse;
   standings: StandingRow[];
@@ -60,6 +88,11 @@ export interface FootballSavePayload {
   winterDate?: string;
   managedClubId?: string;
   lineupByClubId?: Record<string, FootballLineupSlot[]>;
+  /** Datapack id/name for UI context after load. */
+  packId?: string;
+  packName?: string;
+  /** Resolved branding overrides (crests as svg/image) captured at save time. */
+  graphicsOverrides?: FootballSaveGraphicsOverride[];
 }
 
 function rehydrateParticipant(raw: Participant): Participant {
@@ -203,6 +236,25 @@ export function rehydrateFootballPayload(payload: FootballSavePayload): Football
             ...event,
             ...(event.fromName === undefined ? {} : { fromName: event.fromName }),
             ...(event.toName === undefined ? {} : { toName: event.toName }),
+          })),
+        }),
+    ...(payload.packId === undefined ? {} : { packId: payload.packId }),
+    ...(payload.packName === undefined ? {} : { packName: payload.packName }),
+    ...(payload.graphicsOverrides === undefined
+      ? {}
+      : {
+          graphicsOverrides: payload.graphicsOverrides.map((entry) => ({
+            ...entry,
+            ...(entry.colors === undefined ? {} : { colors: { ...entry.colors } }),
+            ...(entry.crest === undefined ? {} : { crest: { ...entry.crest } }),
+            ...(entry.kits === undefined
+              ? {}
+              : {
+                  kits: {
+                    ...(entry.kits.home === undefined ? {} : { home: { ...entry.kits.home } }),
+                    ...(entry.kits.away === undefined ? {} : { away: { ...entry.kits.away } }),
+                  },
+                }),
           })),
         }),
     ...(campaign === undefined

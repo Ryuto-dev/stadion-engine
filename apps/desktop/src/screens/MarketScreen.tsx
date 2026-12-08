@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo, useState } from "react";
 import { formatMarketEventDetail } from "@stadion-engine/football";
+import { Select } from "../components/Select";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatMoney } from "../state/types";
 import type { ClubView, MarketEventView, SeasonView, SquadPlayerView } from "../worker/messages";
@@ -73,42 +74,39 @@ export function MarketScreen({
       <div className="market-filters">
         <div className="field">
           <label htmlFor="market-scope">{t("desktop.market.scope")}</label>
-          <select
+          <Select
             id="market-scope"
             value={scope}
-            onChange={(event) => setScope(event.target.value as "league" | "club")}
-          >
-            <option value="league">{t("desktop.market.wholeLeague")}</option>
-            <option value="club">{t("desktop.market.focusClub")}</option>
-          </select>
+            options={[
+              { value: "league", label: t("desktop.market.wholeLeague") },
+              { value: "club", label: t("desktop.market.focusClub") },
+            ]}
+            onChange={(value) => setScope(value as "league" | "club")}
+          />
         </div>
         <div className="field">
           <label htmlFor="market-kind">{t("desktop.market.kind")}</label>
-          <select
+          <Select
             id="market-kind"
             value={kind}
-            onChange={(event) => setKind(event.target.value as KindFilter)}
-          >
-            <option value="all">{t("desktop.market.all")}</option>
-            <option value="transfer">{t("desktop.market.transfers")}</option>
-            <option value="renewal">{t("desktop.market.renewals")}</option>
-            <option value="listed">{t("desktop.market.listed")}</option>
-          </select>
+            options={[
+              { value: "all", label: t("desktop.market.all") },
+              { value: "transfer", label: t("desktop.market.transfers") },
+              { value: "renewal", label: t("desktop.market.renewals") },
+              { value: "listed", label: t("desktop.market.listed") },
+            ]}
+            onChange={(value) => setKind(value as KindFilter)}
+          />
         </div>
         {managedClubId ? null : (
           <div className="field club-picker">
             <label htmlFor="market-club">{t("desktop.market.focusClub")}</label>
-            <select
+            <Select
               id="market-club"
               value={focusedClubId ?? ""}
-              onChange={(event) => onFocusClub(event.target.value)}
-            >
-              {season.clubs.map((club) => (
-                <option key={club.id} value={club.id}>
-                  {club.name}
-                </option>
-              ))}
-            </select>
+              options={season.clubs.map((club) => ({ value: club.id, label: club.name }))}
+              onChange={onFocusClub}
+            />
           </div>
         )}
       </div>

@@ -58,9 +58,37 @@
     "playToEnd": "Jogar até o fim",
     "save": "Salvar",
     "export": "Exportar",
+    "settings": {
+      "title": "Configurações",
+      "short": "Cfg"
+    },
+    "controlBar": {
+      "aria": "Barra de controle",
+      "phase": "Rodada {{round}} / {{total}} · {{phase}}",
+      "hint": "Espaço · Avançar dia",
+      "matchHint": "Espaço · Jogar partida",
+      "continueHint": "Espaço"
+    },
+    "palette": {
+      "title": "Paleta de comandos",
+      "placeholder": "Buscar comandos…",
+      "shortcut": "Ctrl+K",
+      "empty": "Nenhum comando encontrado."
+    },
+    "calendar": {
+      "aria": "Calendário de jogos",
+      "today": "Hoje",
+      "matches": "{{count}} jogos",
+      "empty": "Sem datas de jogos."
+    },
+    "fixtureGrid": {
+      "empty": "Nenhum jogo para mostrar.",
+      "round": "Rodada {{round}}"
+    },
     "focusClub": "Clube em foco",
     "seasonMeta": "Temporada {{year}} · {{date}} · Rodada {{played}} / {{total}} · {{phase}}{{pack}}",
     "todayFixtures": "Jogos de hoje · {{date}}",
+    "fixturesOnDate": "Jogos · {{date}}",
     "upcomingFixtures": "Próximos · a partir de {{date}}",
     "tactics": {
       "mentality": "Mentalidade",
@@ -88,7 +116,7 @@
       "focusClub": "Clube em foco",
       "selectFocus": "Selecione um clube em foco na barra superior.",
       "latestResults": "Últimos resultados",
-      "noMatchesYet": "Nenhum jogo ainda — use Continuar.",
+      "noMatchesYet": "Nenhum jogo ainda — use Avançar na barra de controle.",
       "pulse": "Pulso",
       "marketLog": "Mercado: {{count}} eventos",
       "inboxItems": "Caixa de entrada: {{count}} itens",
@@ -101,7 +129,7 @@
       "results": "Resultados",
       "seasonFinishedFixtures": "Temporada encerrada — sem próxima rodada.",
       "nextMatchday": "Próxima rodada · Rodada {{round}} / {{total}}",
-      "noResultsYet": "Nenhum jogo ainda — Continuar na barra superior",
+      "noResultsYet": "Nenhum jogo ainda — Avançar na barra de controle",
       "roundPick": "Rodada {{round}}{{final}} — escolha um jogo",
       "final": " (final)"
     },
@@ -126,7 +154,10 @@
       "title": "Central de jogos",
       "seasonFinished": "Temporada encerrada — sem jogos futuros.",
       "noFixtures": "Nenhum jogo na próxima rodada.",
-      "preview": "Rodada {{round}} / {{total}} — prévia das escalações antes de Continuar"
+      "preview": "Rodada {{round}} / {{total}} — prepare a escalação antes do dia do jogo",
+      "prep": "Preparação",
+      "prepHint": "Defina tática e XI. Use Jogar partida na barra de controle no dia do jogo.",
+      "noFixturesOnDay": "Nenhum jogo em {{date}}."
     },
     "market": {
       "title": "Mercado",
@@ -212,7 +243,7 @@
     "pickClubHint": "Escolha o clube que você vai comandar.",
     "managedClub": "Seu clube",
     "playMatch": "Jogar partida",
-    "playMatchHint": "Avança até o seu próximo jogo e simula aquele dia.",
+    "playMatchHint": "Simula os jogos de hoje e avança o calendário.",
     "playToEndManagerHint": "Pula a preparação e simula o resto da temporada.",
     "lineupAutoWarning": "Sem XI salvo — a seleção automática será usada.",
     "lineupSave": "Salvar escalação",

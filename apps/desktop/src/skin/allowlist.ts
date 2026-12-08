@@ -2,13 +2,23 @@
 
 /** Exact token names allowed in skin packs (CSS custom properties without leading -- optional in JSON). */
 export const SKIN_TOKEN_ALLOWLIST = [
+  // Azul Prancheta / semantic
+  "bg-app",
+  "bg-surface",
+  "bg-surface-raised",
+  "fg",
+  "mute",
+  "accent",
+  "positive",
+  "negative",
+  "warning",
+  "line",
+  "focus-ring",
+  // Legacy aliases (still skinnable)
   "pitch",
   "pitch-deep",
   "turf",
   "chalk",
-  "mute",
-  "accent",
-  "line",
   "danger",
   "panel",
   "color-bg",

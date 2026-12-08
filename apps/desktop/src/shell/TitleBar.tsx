@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { ClubCrest } from "../components/ClubCrest";
+import { Select } from "../components/Select";
+import { useLocale } from "../i18n/LocaleProvider";
 import { seasonMetaParams } from "../state/types";
 import type { ClubView, SeasonView } from "../worker/messages";
+import { SettingsMenu } from "./SettingsMenu";
 
 interface TitleBarProps {
   season: SeasonView;
@@ -9,12 +12,10 @@ interface TitleBarProps {
   clubs: ClubView[];
   onFocusClub: (id: string) => void;
   busy: boolean;
-  canContinue: boolean;
-  onContinue: () => void;
-  onPlayToEnd: () => void;
-  onPlayMatch?: () => void;
+  onOpenPalette: () => void;
   onSave: () => void;
   onExport: () => void;
+  onLobby: () => void;
 }
 
 export function TitleBar({
@@ -23,17 +24,16 @@ export function TitleBar({
   clubs,
   onFocusClub,
   busy,
-  canContinue,
-  onContinue,
-  onPlayToEnd,
-  onPlayMatch,
+  onOpenPalette,
   onSave,
   onExport,
+  onLobby,
 }: TitleBarProps) {
   const { t } = useLocale();
   const leagueName = season.packName ?? "Generated League";
   const managed = Boolean(season.managedClubId);
   const managedClub = clubs.find((club) => club.id === season.managedClubId);
+  const focusedClub = clubs.find((club) => club.id === focusedClubId) ?? managedClub;
 
   return (
     <header className="title-bar" aria-label="Season context">
@@ -46,68 +46,41 @@ export function TitleBar({
 
       {managed ? (
         <p className="title-bar-managed">
+          {focusedClub?.graphics.crest ? (
+            <ClubCrest
+              crest={focusedClub.graphics.crest}
+              name={managedClub?.name ?? season.managedClubId ?? ""}
+              size="sm"
+            />
+          ) : null}{" "}
           {t("desktop.managedClub")}: <strong>{managedClub?.name ?? season.managedClubId}</strong>
         </p>
       ) : (
         <div className="field title-bar-club">
           <label htmlFor="focus-club">{t("desktop.focusClub")}</label>
-          <select
+          <Select
             id="focus-club"
             value={focusedClubId ?? ""}
-            onChange={(event) => onFocusClub(event.target.value)}
-          >
-            {clubs.map((club) => (
-              <option key={club.id} value={club.id}>
-                {club.name}
-              </option>
-            ))}
-          </select>
+            disabled={busy}
+            options={clubs.map((club) => ({ value: club.id, label: club.name }))}
+            onChange={onFocusClub}
+          />
         </div>
       )}
 
-      <LanguageSelect id="shell-language" />
-
-      <div className="title-bar-actions">
-        {managed && onPlayMatch ? (
-          <button
-            className="btn"
-            type="button"
-            disabled={busy || !canContinue}
-            onClick={onPlayMatch}
-            title={t("desktop.playMatchHint")}
-          >
-            {busy ? t("desktop.working") : t("desktop.playMatch")}
-          </button>
-        ) : null}
-        <button
-          className="btn btn-secondary"
-          type="button"
-          disabled={busy || !canContinue}
-          onClick={onContinue}
-        >
-          {busy ? t("desktop.working") : t("desktop.continue")}
-        </button>
-        <button
-          className="btn btn-secondary"
-          type="button"
-          disabled={busy || !canContinue}
-          onClick={onPlayToEnd}
-          title={managed ? t("desktop.playToEndManagerHint") : undefined}
-        >
-          {t("desktop.playToEnd")}
-        </button>
-        <button className="btn btn-secondary" type="button" disabled={busy} onClick={onSave}>
-          {t("desktop.save")}
-        </button>
-        <button
-          className="btn btn-secondary"
-          type="button"
-          disabled={busy}
-          onClick={() => void onExport()}
-        >
-          {t("desktop.export")}
-        </button>
+      <div className="field title-bar-search">
+        <label htmlFor="shell-command-search">{t("desktop.palette.title")}</label>
+        <input
+          id="shell-command-search"
+          type="search"
+          readOnly
+          placeholder={t("desktop.palette.shortcut")}
+          onFocus={onOpenPalette}
+          onClick={onOpenPalette}
+        />
       </div>
+
+      <SettingsMenu busy={busy} onSave={onSave} onExport={onExport} onLobby={onLobby} />
     </header>
   );
 }

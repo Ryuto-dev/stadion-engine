@@ -58,9 +58,37 @@
     "playToEnd": "Play to end",
     "save": "Save",
     "export": "Export",
+    "settings": {
+      "title": "Settings",
+      "short": "Cfg"
+    },
+    "controlBar": {
+      "aria": "Control bar",
+      "phase": "Round {{round}} / {{total}} · {{phase}}",
+      "hint": "Space · Continue day",
+      "matchHint": "Space · Play match",
+      "continueHint": "Space"
+    },
+    "palette": {
+      "title": "Command palette",
+      "placeholder": "Search commands…",
+      "shortcut": "Ctrl+K",
+      "empty": "No commands match."
+    },
+    "calendar": {
+      "aria": "Fixture calendar",
+      "today": "Today",
+      "matches": "{{count}} matches",
+      "empty": "No match dates."
+    },
+    "fixtureGrid": {
+      "empty": "No fixtures to show.",
+      "round": "Round {{round}}"
+    },
     "focusClub": "Focus club",
     "seasonMeta": "Season {{year}} · {{date}} · Round {{played}} / {{total}} · {{phase}}{{pack}}",
     "todayFixtures": "Fixtures today · {{date}}",
+    "fixturesOnDate": "Fixtures · {{date}}",
     "upcomingFixtures": "Upcoming · from {{date}}",
     "tactics": {
       "mentality": "Mentality",
@@ -86,9 +114,9 @@
       "noFixtures": "No fixtures scheduled.",
       "moreFixtures": "+{{count}} more",
       "focusClub": "Focus club",
-      "selectFocus": "Select a focus club in the title bar.",
+      "selectFocus": "Select a focus club in the top bar.",
       "latestResults": "Latest results",
-      "noMatchesYet": "No matches played yet — hit Continue.",
+      "noMatchesYet": "No matches played yet — use Continue on the control bar.",
       "pulse": "Pulse",
       "marketLog": "Market log: {{count}} events",
       "inboxItems": "Inbox: {{count}} items",
@@ -101,7 +129,7 @@
       "results": "Results",
       "seasonFinishedFixtures": "Season finished — no upcoming matchday.",
       "nextMatchday": "Next matchday · Round {{round}} / {{total}}",
-      "noResultsYet": "No matches played yet — Continue from the title bar",
+      "noResultsYet": "No matches played yet — Continue from the control bar",
       "roundPick": "Round {{round}}{{final}} — pick a fixture",
       "final": " (final)"
     },
@@ -126,7 +154,10 @@
       "title": "Match Centre",
       "seasonFinished": "Season finished — no upcoming fixtures.",
       "noFixtures": "No fixtures for the next matchday.",
-      "preview": "Round {{round}} / {{total}} — preview line-ups before Continue"
+      "preview": "Round {{round}} / {{total}} — prepare line-ups before match day",
+      "prep": "Match prep",
+      "prepHint": "Set tactics and XI. Use Play match on the control bar when it is match day.",
+      "noFixturesOnDay": "No fixtures on {{date}}."
     },
     "market": {
       "title": "Market",
@@ -212,7 +243,7 @@
     "pickClubHint": "Choose the club you will manage.",
     "managedClub": "Your club",
     "playMatch": "Play match",
-    "playMatchHint": "Advance to your next fixture and simulate that matchday.",
+    "playMatchHint": "Simulate today’s matchday, then advance the calendar.",
     "playToEndManagerHint": "Skips match prep and simulates the rest of the season.",
     "lineupAutoWarning": "No custom XI saved — auto selection will be used.",
     "lineupSave": "Save lineup",
