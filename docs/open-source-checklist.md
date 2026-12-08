@@ -17,7 +17,7 @@ Antes / ao tornar o GitHub público:
 - [x] Org/repo GitHub: [stadion-engine/stadion-engine](https://github.com/stadion-engine/stadion-engine)
 - [x] Branch protection na `main` (ruleset `main-protection`: PR obrigatório, code owners `@adrianoanschau`, CI `test`, sem force-push/delete; admin pode mergear o próprio trabalho)
 - [x] Publicar issues `good first issue` (ver lista abaixo)
-- [x] SemVer + Changesets + GitHub Releases (sem npm publish por enquanto)
+- [x] SemVer + Changesets + GitHub Releases (sem npm publish por enquanto; Desktop Release anexa MSI/NSIS/deb/AppImage + zips)
 - [ ] (Opcional) GitHub Sponsors / Open Collective
 
 ## Good first issues (paralelas ao desenvolvimento principal)
