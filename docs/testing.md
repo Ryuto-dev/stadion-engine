@@ -18,4 +18,4 @@ Determinismo: rode o mesmo comando duas vezes com a mesma `--seed` — a tabela 
 
 Desktop: **Save** guarda no navegador (localStorage); **Export** / **Import** usam o arquivo `.stadion` (formato do motor, AES-GCM — não editar à mão).
 
-Releases: use `pnpm changeset` nos PRs; o workflow Release na `main` abre o PR “Version Packages” e, ao mergear, cria tag + GitHub Release (sem npm).
+Releases: use `pnpm changeset` nos PRs; o workflow Release na `main` abre o PR “Version Packages” e, ao mergear, cria tag + GitHub Release (sem npm). O workflow **Desktop Release** anexa instaladores Windows/Linux e zips à release publicada.

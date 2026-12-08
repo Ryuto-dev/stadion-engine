@@ -1,0 +1,160 @@
+name: Desktop Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to upload assets to (e.g. v0.5.0)"
+        required: true
+        type: string
+
+concurrency:
+  group: desktop-release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+          - os: ubuntu-22.04
+            platform: linux-x64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${{ github.event.release.tag_name }}"
+          fi
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            echo "Unexpected tag: ${TAG}"
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "platform=${{ matrix.platform }}" >> "$GITHUB_OUTPUT"
+
+      # This repository uses Git object-format SHA-256.
+      - name: Checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          git version
+          git init --object-format=sha256
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          TAG="${{ steps.meta.outputs.tag }}"
+          git fetch --depth 1 origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          git checkout "refs/tags/${TAG}"
+          git rev-parse HEAD
+          git log -1 --oneline
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Linux WebKit / AppImage deps
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libfuse2 \
+            zip
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri bundles
+        working-directory: apps/desktop
+        run: pnpm tauri:build
+
+      - name: Package portable zip and collect artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          PLATFORM="${{ steps.meta.outputs.platform }}"
+          TAG="${{ steps.meta.outputs.tag }}"
+          BUNDLE="apps/desktop/src-tauri/target/release/bundle"
+          BIN_DIR="apps/desktop/src-tauri/target/release"
+          OUT="release-assets"
+          mkdir -p "${OUT}"
+          ZIP_NAME="Stadion-Engine-${TAG}-${PLATFORM}.zip"
+          ZIP_PATH="${OUT}/${ZIP_NAME}"
+
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            BIN="${BIN_DIR}/stadion-desktop.exe"
+            if [ ! -f "${BIN}" ]; then
+              BIN="$(find "${BIN_DIR}" -maxdepth 1 -type f -name '*.exe' ! -name '*-*.exe' | head -n 1)"
+            fi
+            if [ -z "${BIN}" ] || [ ! -f "${BIN}" ]; then
+              echo "Missing Windows release binary under ${BIN_DIR}"
+              ls -la "${BIN_DIR}" || true
+              exit 1
+            fi
+            powershell.exe -NoProfile -Command \
+              "Compress-Archive -LiteralPath '${BIN}' -DestinationPath '${ZIP_PATH}' -Force"
+          else
+            BIN="${BIN_DIR}/stadion-desktop"
+            if [ ! -f "${BIN}" ]; then
+              BIN="$(find "${BIN_DIR}" -maxdepth 1 -type f -executable ! -name '*.so' | head -n 1)"
+            fi
+            if [ -z "${BIN}" ] || [ ! -f "${BIN}" ]; then
+              echo "Missing Linux release binary under ${BIN_DIR}"
+              ls -la "${BIN_DIR}" || true
+              exit 1
+            fi
+            zip -j "${ZIP_PATH}" "${BIN}"
+          fi
+
+          shopt -s nullglob
+          for path in \
+            "${BUNDLE}"/msi/*.msi \
+            "${BUNDLE}"/nsis/*.exe \
+            "${BUNDLE}"/deb/*.deb \
+            "${BUNDLE}"/appimage/*.AppImage
+          do
+            base="$(basename "${path}")"
+            cp "${path}" "${OUT}/Stadion-Engine-${TAG}-${base}"
+          done
+
+          echo "Collected assets:"
+          ls -la "${OUT}"
+          count="$(find "${OUT}" -type f | wc -l | tr -d ' ')"
+          if [ "${count}" = "0" ]; then
+            echo "No release assets produced"
+            exit 1
+          fi
+
+      - name: Upload assets to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          mapfile -t FILES < <(find release-assets -type f | sort)
+          gh release upload "${TAG}" "${FILES[@]}" --clobber

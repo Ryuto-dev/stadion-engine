@@ -67,6 +67,8 @@ Husky runs `lint-staged` then full `pnpm lint` on pre-commit (commit is blocked 
 
 - Versioning uses [Changesets](https://github.com/changesets/changesets) with a **fixed** SemVer across the monorepo.
 - Merging to `main` with pending changesets opens a **Version Packages** PR. Merging that PR tags `vX.Y.Z` and creates a **GitHub Release** (changelog). There is **no npm publish** yet; packages stay `private`.
+- After the GitHub Release is published, the **Desktop Release** workflow builds unsigned **Windows** (MSI, NSIS) and **Linux** (deb, AppImage) installers plus portable **zips**, then uploads them as release assets. Retry with `workflow_dispatch` and the `vX.Y.Z` tag if needed.
+- Local native installer build: `pnpm desktop:tauri:build` (syncs SemVer into Tauri/`Cargo.toml`, then `tauri build`).
 
 ## Desktop app (Tauri)
 
