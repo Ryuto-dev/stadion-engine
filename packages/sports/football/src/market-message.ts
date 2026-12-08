@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { MarketEvent } from "./market-ai.js";
 
-export type MarketTranslate = (key: string, params?: Record<string, unknown>) => string;
+export type MarketTranslate = (key: string, params?: Record<string, unknown> | undefined) => string;
+
+/** Adapt i18next (or similar) `t` into {@link MarketTranslate} under exactOptionalPropertyTypes. */
+export function adaptMarketTranslate(
+  t: (key: string, options?: object) => string,
+): MarketTranslate {
+  return (key, params) => t(key, params ?? {});
+}
 
 function resolveClubName(
   event: MarketEvent,
