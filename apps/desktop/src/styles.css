@@ -188,11 +188,6 @@ select {
   text-align: center;
 }
 
-.sidebar-lobby {
-  margin-top: auto;
-  flex-shrink: 0;
-  width: 100%;
-}
 
 .shell-main {
   display: flex;
@@ -240,10 +235,6 @@ select {
   flex: 0 1 11rem;
 }
 
-.title-bar .field:has(#shell-language) {
-  flex: 0 0 auto;
-  min-width: 9.5rem;
-}
 
 .title-bar-search {
   flex: 0 1 14rem;
@@ -252,11 +243,46 @@ select {
 
 .title-bar-search input {
   width: 100%;
-  background: var(--bg-app);
-  color: var(--fg);
+}
+
+.title-bar-settings {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.settings-menu-trigger {
+  min-width: 2.5rem;
+}
+
+.settings-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: 30;
+  min-width: 14rem;
+  padding: var(--space-2);
+  display: grid;
+  gap: var(--space-2);
+  background: var(--bg-surface-raised);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px color-mix(in oklab, black 40%, transparent);
+}
+
+.settings-menu .field {
+  padding: 0 var(--space-1);
+}
+
+.settings-menu-actions {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--line);
+}
+
+.settings-menu-actions .btn {
+  width: 100%;
+  justify-content: center;
 }
 
 .control-bar {
@@ -453,7 +479,7 @@ select {
 
 .fixture-grid-row {
   display: grid;
-  grid-template-columns: 5.5rem 2.25rem minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto minmax(0, 1fr);
   gap: var(--space-2);
   align-items: center;
   width: 100%;
@@ -465,6 +491,33 @@ select {
   color: var(--fg);
   cursor: default;
   font-size: 0.9rem;
+}
+
+.fixture-grid-row.has-date {
+  grid-template-columns: 2.35rem 2.25rem minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.fixture-date-stack {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+  min-width: 2rem;
+}
+
+.fixture-date-day {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.fixture-date-month {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+  margin-top: 0.12rem;
 }
 
 button.fixture-grid-row {
@@ -931,13 +984,40 @@ button.fixture-grid-row:hover {
 }
 
 .field input,
-.field select {
+.field select,
+.title-bar-search input {
   min-width: 7rem;
-  background: var(--pitch-deep);
-  color: var(--chalk);
+  background: var(--bg-app);
+  color: var(--fg);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  padding: 0.45rem 0.55rem;
+  padding: 0.45rem 0.65rem;
+  font: inherit;
+  line-height: 1.25;
+}
+
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238B9BB0' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 0.75rem;
+  padding-right: 1.75rem;
+  cursor: pointer;
+}
+
+.field select:disabled,
+.field input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.field select:focus-visible,
+.field input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-color: var(--accent);
 }
 
 .btn {
@@ -1319,6 +1399,18 @@ button.fixture-grid-row:hover {
 
 .lineup-slot select {
   width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--bg-app);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 1.75rem 0.45rem 0.65rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238B9BB0' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 0.75rem;
+  font: inherit;
 }
 
 .title-bar-managed {

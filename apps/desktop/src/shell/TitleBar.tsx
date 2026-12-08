@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { LanguageSelect, useLocale } from "../i18n/LocaleProvider";
+import { useLocale } from "../i18n/LocaleProvider";
 import { ClubCrest } from "../components/ClubCrest";
 import { seasonMetaParams } from "../state/types";
 import type { ClubView, SeasonView } from "../worker/messages";
+import { SettingsMenu } from "./SettingsMenu";
 
 interface TitleBarProps {
   season: SeasonView;
@@ -11,6 +12,9 @@ interface TitleBarProps {
   onFocusClub: (id: string) => void;
   busy: boolean;
   onOpenPalette: () => void;
+  onSave: () => void;
+  onExport: () => void;
+  onLobby: () => void;
 }
 
 export function TitleBar({
@@ -20,6 +24,9 @@ export function TitleBar({
   onFocusClub,
   busy,
   onOpenPalette,
+  onSave,
+  onExport,
+  onLobby,
 }: TitleBarProps) {
   const { t } = useLocale();
   const leagueName = season.packName ?? "Generated League";
@@ -65,8 +72,6 @@ export function TitleBar({
         </div>
       )}
 
-      <LanguageSelect id="shell-language" />
-
       <div className="field title-bar-search">
         <label htmlFor="shell-command-search">{t("desktop.palette.title")}</label>
         <input
@@ -78,6 +83,8 @@ export function TitleBar({
           onClick={onOpenPalette}
         />
       </div>
+
+      <SettingsMenu busy={busy} onSave={onSave} onExport={onExport} onLobby={onLobby} />
     </header>
   );
 }

@@ -26,10 +26,8 @@ export interface GameShellProps {
   strategyByClubId: Record<string, string>;
   selectedFixtureId: string | null;
   onSelectFixture: (id: string) => void;
-  /** Temporal advance — one calendar day. */
+  /** Temporal advance — one calendar day (also plays today's fixtures). */
   onContinue: () => void;
-  onPlayToEnd: () => void;
-  onPlayMatch?: () => void;
   onSave: () => void;
   onExport: () => void;
   onLobby: () => void;
@@ -54,6 +52,17 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
+/** Today has unplayed fixtures (managed club only, when managing). */
+export function isMatchDay(season: SeasonView): boolean {
+  const day = season.currentDate;
+  const managed = season.managedClubId;
+  return season.fixtures.some((fixture) => {
+    if (fixture.scheduledOn !== day || fixture.homeScore !== null) return false;
+    if (managed) return fixture.homeId === managed || fixture.awayId === managed;
+    return true;
+  });
+}
+
 export function GameShell({
   season,
   busy,
@@ -65,8 +74,6 @@ export function GameShell({
   selectedFixtureId,
   onSelectFixture,
   onContinue,
-  onPlayToEnd,
-  onPlayMatch,
   onSave,
   onExport,
   onLobby,
@@ -83,6 +90,7 @@ export function GameShell({
 
   const canContinue = season.phase === "playing";
   const campaignEnded = season.phase === "ended";
+  const matchDay = useMemo(() => isMatchDay(season), [season]);
   const inbox = useMemo(() => deriveInbox(season, t), [season, t, locale]);
 
   const focusedClub = useMemo(
@@ -119,7 +127,6 @@ export function GameShell({
       .slice(0, Math.max(season.teams / 2, 1));
   }, [season]);
 
-  /** Next few matchdays with dates — for League → Fixtures calendar view. */
   const upcomingFixtures = useMemo(() => {
     if (season.phase !== "playing") return [];
     return season.fixtures
@@ -155,12 +162,6 @@ export function GameShell({
         case "continue":
           if (!busy && canContinue) onContinue();
           return;
-        case "playMatch":
-          if (!busy && canContinue && onPlayMatch) onPlayMatch();
-          return;
-        case "playToEnd":
-          if (!busy && canContinue) onPlayToEnd();
-          return;
         case "save":
           if (!busy) onSave();
           return;
@@ -179,7 +180,7 @@ export function GameShell({
         }
       }
     },
-    [busy, canContinue, onContinue, onExport, onLobby, onPlayMatch, onPlayToEnd, onSave],
+    [busy, canContinue, onContinue, onExport, onLobby, onSave],
   );
 
   useEffect(() => {
@@ -196,27 +197,15 @@ export function GameShell({
       if (event.key === " " && !meta && !event.altKey) {
         event.preventDefault();
         runCommand("continue");
-        return;
-      }
-      if (meta && event.key === "Enter") {
-        event.preventDefault();
-        if (onPlayMatch && season.managedClubId) runCommand("playMatch");
-        else runCommand("continue");
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onPlayMatch, paletteOpen, runCommand, season.managedClubId]);
+  }, [paletteOpen, runCommand]);
 
   return (
     <div className="app app-shell">
-      <Sidebar
-        active={gameScreen}
-        onNavigate={setGameScreen}
-        onLobby={onLobby}
-        busy={busy}
-        inboxCount={inbox.length}
-      />
+      <Sidebar active={gameScreen} onNavigate={setGameScreen} inboxCount={inbox.length} />
       <div className="shell-main">
         <TitleBar
           season={season}
@@ -225,6 +214,9 @@ export function GameShell({
           onFocusClub={onFocusClub}
           busy={busy}
           onOpenPalette={() => setPaletteOpen(true)}
+          onSave={onSave}
+          onExport={onExport}
+          onLobby={onLobby}
         />
 
         <div className="shell-content panel" key={gameScreen}>
@@ -283,8 +275,6 @@ export function GameShell({
               managedClubId={season.managedClubId}
               focusedClub={focusedClub}
               busy={busy}
-              canContinue={canContinue}
-              onPlayMatch={onPlayMatch}
               onSetTactics={onSetClubTactics}
               onSetLineup={onSetClubLineup}
               strategyId={strategyId}
@@ -313,11 +303,8 @@ export function GameShell({
           error={error}
           status={status}
           canContinue={canContinue}
-          onContinue={onContinue}
-          onPlayToEnd={onPlayToEnd}
-          {...(onPlayMatch ? { onPlayMatch } : {})}
-          onSave={onSave}
-          onExport={onExport}
+          isMatchDay={matchDay}
+          onAdvance={onContinue}
         />
       </div>
 

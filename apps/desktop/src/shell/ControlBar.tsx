@@ -9,11 +9,9 @@ interface ControlBarProps {
   error: string | null;
   status: string | null;
   canContinue: boolean;
-  onContinue: () => void;
-  onPlayToEnd: () => void;
-  onPlayMatch?: () => void;
-  onSave: () => void;
-  onExport: () => void;
+  /** True when today has an unplayed fixture that should be “played” via the primary CTA. */
+  isMatchDay: boolean;
+  onAdvance: () => void;
 }
 
 export function ControlBar({
@@ -22,16 +20,14 @@ export function ControlBar({
   error,
   status,
   canContinue,
-  onContinue,
-  onPlayToEnd,
-  onPlayMatch,
-  onSave,
-  onExport,
+  isMatchDay,
+  onAdvance,
 }: ControlBarProps) {
   const { t, locale } = useLocale();
-  const managed = Boolean(season.managedClubId);
   const meta = seasonMetaParams(season);
   const dateLabel = formatFixtureDate(season.currentDate, locale);
+  const ctaLabel = isMatchDay ? t("desktop.playMatch") : t("desktop.continue");
+  const ctaHint = isMatchDay ? t("desktop.playMatchHint") : t("desktop.controlBar.continueHint");
 
   return (
     <footer className="control-bar" aria-label={t("desktop.controlBar.aria")}>
@@ -53,50 +49,21 @@ export function ControlBar({
         ) : status ? (
           <p className="control-bar-status muted">{status}</p>
         ) : (
-          <p className="control-bar-status muted">{t("desktop.controlBar.hint")}</p>
+          <p className="control-bar-status muted">
+            {isMatchDay ? t("desktop.controlBar.matchHint") : t("desktop.controlBar.hint")}
+          </p>
         )}
       </div>
 
       <div className="control-bar-actions">
-        <button className="btn btn-secondary" type="button" disabled={busy} onClick={onSave}>
-          {t("desktop.save")}
-        </button>
-        <button
-          className="btn btn-secondary"
-          type="button"
-          disabled={busy}
-          onClick={() => void onExport()}
-        >
-          {t("desktop.export")}
-        </button>
-        <button
-          className="btn btn-secondary"
-          type="button"
-          disabled={busy || !canContinue}
-          onClick={onPlayToEnd}
-          title={managed ? t("desktop.playToEndManagerHint") : undefined}
-        >
-          {t("desktop.playToEnd")}
-        </button>
-        {managed && onPlayMatch ? (
-          <button
-            className="btn btn-secondary"
-            type="button"
-            disabled={busy || !canContinue}
-            onClick={onPlayMatch}
-            title={t("desktop.playMatchHint")}
-          >
-            {busy ? t("desktop.working") : t("desktop.playMatch")}
-          </button>
-        ) : null}
         <button
           className="btn"
           type="button"
           disabled={busy || !canContinue}
-          onClick={onContinue}
-          title={t("desktop.controlBar.continueHint")}
+          onClick={onAdvance}
+          title={ctaHint}
         >
-          {busy ? t("desktop.working") : t("desktop.continue")}
+          {busy ? t("desktop.working") : ctaLabel}
         </button>
       </div>
     </footer>

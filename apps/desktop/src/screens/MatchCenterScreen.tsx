@@ -19,8 +19,6 @@ interface MatchCenterScreenProps {
   managedClubId?: string | null;
   focusedClub: ClubView | null;
   busy: boolean;
-  canContinue: boolean;
-  onPlayMatch?: () => void;
   onSetTactics: (clubId: string, strategyId: string) => void;
   onSetLineup: (clubId: string, slots: LineupSlotView[]) => void;
   strategyId: string;
@@ -38,8 +36,6 @@ export function MatchCenterScreen({
   managedClubId,
   focusedClub,
   busy,
-  canContinue,
-  onPlayMatch,
   onSetTactics,
   onSetLineup,
   strategyId,
@@ -126,8 +122,8 @@ export function MatchCenterScreen({
         </Widget>
 
         {involvesManaged && focusedClub && managedClubId ? (
-          <Widget id="match.prep" title={t("desktop.playMatch")}>
-            <p className="meta">{t("desktop.playMatchHint")}</p>
+          <Widget id="match.prep" title={t("desktop.match.prep")}>
+            <p className="meta">{t("desktop.match.prepHint")}</p>
             {!focusedClub.hasCustomLineup ? (
               <p className="muted">{t("desktop.lineupAutoWarning")}</p>
             ) : null}
@@ -154,16 +150,6 @@ export function MatchCenterScreen({
               hasCustomLineup={focusedClub.hasCustomLineup}
               onSave={(slots) => onSetLineup(managedClubId, slots)}
             />
-            {onPlayMatch ? (
-              <button
-                className="btn"
-                type="button"
-                disabled={busy || !canContinue}
-                onClick={onPlayMatch}
-              >
-                {busy ? t("desktop.working") : t("desktop.playMatch")}
-              </button>
-            ) : null}
           </Widget>
         ) : null}
       </WidgetGrid>

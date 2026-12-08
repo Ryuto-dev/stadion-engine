@@ -58,10 +58,15 @@
     "playToEnd": "Jogar até o fim",
     "save": "Salvar",
     "export": "Exportar",
+    "settings": {
+      "title": "Configurações",
+      "short": "Cfg"
+    },
     "controlBar": {
       "aria": "Barra de controle",
       "phase": "Rodada {{round}} / {{total}} · {{phase}}",
       "hint": "Espaço · Avançar dia",
+      "matchHint": "Espaço · Jogar partida",
       "continueHint": "Espaço"
     },
     "palette": {
@@ -147,7 +152,9 @@
       "title": "Central de jogos",
       "seasonFinished": "Temporada encerrada — sem jogos futuros.",
       "noFixtures": "Nenhum jogo na próxima rodada.",
-      "preview": "Rodada {{round}} / {{total}} — prévia das escalações antes de Continuar"
+      "preview": "Rodada {{round}} / {{total}} — prepare a escalação antes do dia do jogo",
+      "prep": "Preparação",
+      "prepHint": "Defina tática e XI. Use Jogar partida na barra de controle no dia do jogo."
     },
     "market": {
       "title": "Mercado",
@@ -233,7 +240,7 @@
     "pickClubHint": "Escolha o clube que você vai comandar.",
     "managedClub": "Seu clube",
     "playMatch": "Jogar partida",
-    "playMatchHint": "Avança até o seu próximo jogo e simula aquele dia.",
+    "playMatchHint": "Simula os jogos de hoje e avança o calendário.",
     "playToEndManagerHint": "Pula a preparação e simula o resto da temporada.",
     "lineupAutoWarning": "Sem XI salvo — a seleção automática será usada.",
     "lineupSave": "Salvar escalação",

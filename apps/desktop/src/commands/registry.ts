@@ -4,9 +4,8 @@ export type CommandId =
   | "continue"
   | "save"
   | "export"
-  | "playToEnd"
-  | "playMatch"
   | "palette.open"
+  | "settings.open"
   | "nav.home"
   | "nav.league"
   | "nav.club"
@@ -25,8 +24,6 @@ export interface CommandDef {
 
 export const COMMAND_DEFS: readonly CommandDef[] = [
   { id: "continue", labelKey: "desktop.continue", shortcutHint: "Space" },
-  { id: "playMatch", labelKey: "desktop.playMatch", shortcutHint: "Ctrl+Enter" },
-  { id: "playToEnd", labelKey: "desktop.playToEnd" },
   { id: "save", labelKey: "desktop.save" },
   { id: "export", labelKey: "desktop.export" },
   { id: "palette.open", labelKey: "desktop.palette.title", shortcutHint: "Ctrl+K" },

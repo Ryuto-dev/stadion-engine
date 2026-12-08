@@ -58,10 +58,15 @@
     "playToEnd": "Play to end",
     "save": "Save",
     "export": "Export",
+    "settings": {
+      "title": "Settings",
+      "short": "Cfg"
+    },
     "controlBar": {
       "aria": "Control bar",
       "phase": "Round {{round}} / {{total}} · {{phase}}",
       "hint": "Space · Continue day",
+      "matchHint": "Space · Play match",
       "continueHint": "Space"
     },
     "palette": {
@@ -147,7 +152,9 @@
       "title": "Match Centre",
       "seasonFinished": "Season finished — no upcoming fixtures.",
       "noFixtures": "No fixtures for the next matchday.",
-      "preview": "Round {{round}} / {{total}} — preview line-ups before Continue"
+      "preview": "Round {{round}} / {{total}} — prepare line-ups before match day",
+      "prep": "Match prep",
+      "prepHint": "Set tactics and XI. Use Play match on the control bar when it is match day."
     },
     "market": {
       "title": "Market",
@@ -233,7 +240,7 @@
     "pickClubHint": "Choose the club you will manage.",
     "managedClub": "Your club",
     "playMatch": "Play match",
-    "playMatchHint": "Advance to your next fixture and simulate that matchday.",
+    "playMatchHint": "Simulate today’s matchday, then advance the calendar.",
     "playToEndManagerHint": "Skips match prep and simulates the rest of the season.",
     "lineupAutoWarning": "No custom XI saved — auto selection will be used.",
     "lineupSave": "Save lineup",

@@ -280,26 +280,6 @@ export function App() {
     workerRef.current.postMessage({ type: "advanceDay" });
   }
 
-  function playManagedMatch() {
-    if (!workerRef.current || busy || !season || season.phase !== "playing") return;
-    if (!season.managedClubId) return;
-    setBusy(true);
-    setError(null);
-    setStatus(null);
-    workerRef.current.postMessage({ type: "advanceToManagedMatchday" });
-  }
-
-  function playToEnd() {
-    if (!workerRef.current || busy || !season || season.phase !== "playing") return;
-    setBusy(true);
-    setError(null);
-    setStatus(null);
-    workerRef.current.postMessage({
-      type: "advanceDays",
-      count: Math.max(season.totalRounds, 1) * 7 + 30,
-    });
-  }
-
   function setClubLineup(clubId: string, slots: LineupSlotView[]) {
     if (!workerRef.current || busy) return;
     setBusy(true);
@@ -507,8 +487,6 @@ export function App() {
       selectedFixtureId={selectedFixtureId}
       onSelectFixture={setSelectedFixtureId}
       onContinue={advanceDay}
-      onPlayToEnd={playToEnd}
-      {...(season.managedClubId ? { onPlayMatch: playManagedMatch } : {})}
       onSave={handleSave}
       onExport={() => void handleExport()}
       onLobby={returnToLobby}

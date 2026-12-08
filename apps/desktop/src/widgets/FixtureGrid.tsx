@@ -19,6 +19,26 @@ function crestFor(clubs: ClubView[] | undefined, clubId: string) {
   return clubs?.find((club) => club.id === clubId)?.graphics.crest;
 }
 
+function DayStack({ iso, locale }: { iso: string | undefined; locale: string }) {
+  if (!iso) {
+    return (
+      <span className="fixture-date-stack" aria-hidden>
+        <span className="fixture-date-day">—</span>
+      </span>
+    );
+  }
+  const tag = locale === "pt" ? "pt-BR" : "en-US";
+  const date = new Date(`${iso}T12:00:00.000Z`);
+  const day = date.toLocaleDateString(tag, { day: "2-digit" });
+  const month = date.toLocaleDateString(tag, { month: "short" }).replace(/\./g, "").slice(0, 3);
+  return (
+    <span className="fixture-date-stack" title={formatFixtureDate(iso, locale)}>
+      <span className="fixture-date-day">{day}</span>
+      <span className="fixture-date-month">{month}</span>
+    </span>
+  );
+}
+
 /** Dense fixture rows grouped by scheduled date (or flat). */
 export function FixtureGrid({
   fixtures,
@@ -30,6 +50,7 @@ export function FixtureGrid({
   showScores = false,
 }: FixtureGridProps) {
   const { t, locale } = useLocale();
+  const showRowDate = groupBy === "none";
 
   const groups = useMemo(() => {
     if (groupBy === "none") {
@@ -67,11 +88,10 @@ export function FixtureGrid({
                 showScores && fixture.homeScore !== null
                   ? `${fixture.homeScore}–${fixture.awayScore}`
                   : null;
+              const rowClass = `fixture-grid-row${showRowDate ? " has-date" : ""}${selected ? " is-selected" : ""}`;
               const content = (
                 <>
-                  <span className="muted fixture-date">
-                    {formatFixtureDate(fixture.scheduledOn, locale)}
-                  </span>
+                  {showRowDate ? <DayStack iso={fixture.scheduledOn} locale={locale} /> : null}
                   <span className="muted">R{fixture.round}</span>
                   <span className="fixture-home">
                     <ClubNameCell name={fixture.homeName} crest={crestFor(clubs, fixture.homeId)} />
@@ -90,15 +110,11 @@ export function FixtureGrid({
               return (
                 <li key={fixture.id}>
                   {onSelect ? (
-                    <button
-                      type="button"
-                      className={`fixture-grid-row${selected ? " is-selected" : ""}`}
-                      onClick={() => onSelect(fixture.id)}
-                    >
+                    <button type="button" className={rowClass} onClick={() => onSelect(fixture.id)}>
                       {content}
                     </button>
                   ) : (
-                    <div className="fixture-grid-row">{content}</div>
+                    <div className={rowClass}>{content}</div>
                   )}
                 </li>
               );
