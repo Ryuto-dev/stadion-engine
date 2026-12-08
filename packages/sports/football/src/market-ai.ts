@@ -29,6 +29,17 @@ export interface MarketEvent {
   detail: string;
 }
 
+/**
+ * Transfer fee estimate aligned with generated club finances
+ * (`transferBudget ≈ reputation * 20`, typically ~40k–180k).
+ *
+ * Mid CA (~150) prices around ~60k so richer clubs can buy and poorer
+ * clubs still compete for weaker/aged players. Manual and AI markets
+ * both use this value (no separate scale factor).
+ */
+export const MARKET_VALUE_PER_CA = 400;
+export const MARKET_VALUE_PER_UPSIDE = 150;
+
 export function estimateFootballMarketValue(
   athlete: Athlete<FootballAttributes>,
   seasonYear: number,
@@ -36,7 +47,8 @@ export function estimateFootballMarketValue(
   const age = athleteAge(athlete, seasonYear);
   const ageFactor = age <= 24 ? 1.25 : age <= 29 ? 1 : age <= 32 ? 0.7 : 0.4;
   const upside = Math.max(0, athlete.potentialAbility - athlete.currentAbility);
-  return Math.round((athlete.currentAbility * 2_800 + upside * 1_200) * ageFactor);
+  const raw = athlete.currentAbility * MARKET_VALUE_PER_CA + upside * MARKET_VALUE_PER_UPSIDE;
+  return Math.max(5_000, Math.round(raw * ageFactor));
 }
 
 function squadWageBill(universe: FootballUniverse, clubId: string): number {

@@ -13,18 +13,14 @@ import { estimateFootballMarketValue, type MarketEvent } from "./market-ai.js";
 export const MIN_SQUAD_FOR_SALE = 14;
 
 /**
- * Scales {@link estimateFootballMarketValue} into typical club transfer budgets
- * (reputation-based finances are ~15% of raw CA valuation).
+ * Fee for manual buy/sell — same as {@link estimateFootballMarketValue}
+ * so AI and human deals share one price scale.
  */
-export const MANUAL_FEE_SCALE = 0.15;
-
-/** Fee used for manual buy/sell deals (scaled market value). */
 export function manualFootballTransferFee(
   athlete: NonNullable<FootballUniverse["athletes"][string]>,
   seasonYear: number,
 ): number {
-  const raw = estimateFootballMarketValue(athlete, seasonYear);
-  return Math.max(10_000, Math.round(raw * MANUAL_FEE_SCALE));
+  return estimateFootballMarketValue(athlete, seasonYear);
 }
 
 /** Campaign fields required for manual transfers (avoids importing season.ts). */

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from "vitest";
+import { estimateFootballMarketValue } from "./market-ai.js";
 import {
   buyFootballAthlete,
   isFootballTransferWindowOpen,
@@ -22,17 +23,26 @@ describe("manual football transfers", () => {
 
   it("buys an athlete for the focus club during the summer window", () => {
     const campaign = createFootballCampaign({ seed: 7, teams: 8 });
-    const buyer = campaign.universe.participants[0]!;
-    buyer.finances.transferBudget = Math.max(buyer.finances.transferBudget, 500_000);
-    buyer.finances.balance = Math.max(buyer.finances.balance, 500_000);
+    const year = campaign.universe.seasonYear;
+    const buyer = [...campaign.universe.participants].sort(
+      (a, b) => b.finances.transferBudget - a.finances.transferBudget,
+    )[0]!;
     const target = campaign.universe.participants
-      .slice(1)
+      .filter((club) => club.id !== buyer.id)
       .flatMap((club) =>
-        club.squad
-          .map((id) => ({ id, club, athlete: campaign.universe.athletes[id] }))
-          .filter((entry) => entry.athlete && club.squad.length > MIN_SQUAD_FOR_SALE),
+        club.squad.length > MIN_SQUAD_FOR_SALE
+          ? club.squad.map((id) => ({
+              id,
+              club,
+              athlete: campaign.universe.athletes[id]!,
+            }))
+          : [],
       )
-      .sort((a, b) => (a.athlete?.currentAbility ?? 0) - (b.athlete?.currentAbility ?? 0))[0];
+      .filter((entry) => {
+        const fee = estimateFootballMarketValue(entry.athlete, year);
+        return buyer.finances.transferBudget >= fee && buyer.finances.balance >= fee;
+      })
+      .sort((a, b) => a.athlete.currentAbility - b.athlete.currentAbility)[0];
 
     expect(target).toBeDefined();
     const beforeBudget = buyer.finances.transferBudget;
@@ -64,24 +74,32 @@ describe("manual football transfers", () => {
 
   it("sells an athlete from the focus club to an AI buyer", () => {
     const campaign = createFootballCampaign({ seed: 19, teams: 8 });
+    const year = campaign.universe.seasonYear;
     const seller = campaign.universe.participants.find(
       (club) => club.squad.length > MIN_SQUAD_FOR_SALE,
     )!;
-    for (const club of campaign.universe.participants) {
-      if (club.id === seller.id) continue;
-      club.finances.transferBudget = Math.max(club.finances.transferBudget, 500_000);
-      club.finances.balance = Math.max(club.finances.balance, 500_000);
-    }
-    const athleteId = seller.squad
+    const athlete = seller.squad
       .map((id) => campaign.universe.athletes[id]!)
-      .sort((a, b) => a.currentAbility - b.currentAbility)[0]!.id;
+      .sort((a, b) => a.currentAbility - b.currentAbility)[0]!;
+    const fee = estimateFootballMarketValue(athlete, year);
+    const canBuy = campaign.universe.participants.some(
+      (club) =>
+        club.id !== seller.id &&
+        club.finances.transferBudget >= fee &&
+        club.finances.balance >= fee,
+    );
+    expect(canBuy).toBe(true);
+
     const beforeSize = seller.squad.length;
     const beforeBalance = seller.finances.balance;
 
-    const result = sellFootballAthlete(campaign, { sellerId: seller.id, athleteId });
+    const result = sellFootballAthlete(campaign, {
+      sellerId: seller.id,
+      athleteId: athlete.id,
+    });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(seller.squad).not.toContain(athleteId);
+    expect(seller.squad).not.toContain(athlete.id);
     expect(seller.squad.length).toBe(beforeSize - 1);
     expect(seller.finances.balance).toBeGreaterThan(beforeBalance);
   });
