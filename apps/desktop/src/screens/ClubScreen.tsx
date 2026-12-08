@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import type { CSSProperties } from "react";
 import { FOOTBALL_STRATEGY_PRESETS, tacticsFromStrategyId } from "@stadion-engine/football";
 import { ClubColorChips, ClubCrest } from "../components/ClubCrest";
 import { LineupEditor } from "../components/LineupEditor";
@@ -50,13 +51,64 @@ export function ClubScreen({
     : undefined;
   const canEdit = Boolean(focusedClubId && (!managedClubId || managedClubId === focusedClubId));
 
+  const themeStyle = focusedClub
+    ? ({
+        "--club-primary": focusedClub.graphics.primary,
+        "--club-secondary": focusedClub.graphics.secondary,
+        "--club-accent": focusedClub.graphics.accent,
+      } as CSSProperties)
+    : undefined;
+
   return (
-    <div className="screen club-screen">
-      <div className="screen-head-row">
-        <h2 className="screen-title">{t("desktop.club.title")}</h2>
-        {managedClubId ? (
-          <p className="muted">{t("desktop.managedClub")}</p>
-        ) : (
+    <div
+      className={`screen club-screen${focusedClub ? " club-screen--themed" : ""}`}
+      style={themeStyle}
+    >
+      {focusedClub ? (
+        <header className="club-hero">
+          <div className="club-hero-main">
+            <ClubCrest crest={focusedClub.graphics.crest} name={focusedClub.name} size="lg" />
+            <div className="club-hero-meta">
+              <p className="club-hero-eyebrow muted">
+                {managedClubId ? t("desktop.managedClub") : t("desktop.club.title")}
+              </p>
+              <h2 className="club-hero-name">{focusedClub.name}</h2>
+              <div className="club-hero-extras">
+                <ClubColorChips
+                  primary={focusedClub.graphics.primary}
+                  secondary={focusedClub.graphics.secondary}
+                  accent={focusedClub.graphics.accent}
+                />
+                <div className="club-kit-preview" aria-hidden="true">
+                  <span
+                    className="club-kit-thumb"
+                    dangerouslySetInnerHTML={{ __html: focusedClub.graphics.homeKitMarkup }}
+                    title="Home"
+                  />
+                  <span
+                    className="club-kit-thumb"
+                    dangerouslySetInnerHTML={{ __html: focusedClub.graphics.awayKitMarkup }}
+                    title="Away"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          {managedClubId ? null : (
+            <div className="field club-picker club-hero-picker">
+              <label htmlFor="club-focus">{t("desktop.club.club")}</label>
+              <Select
+                id="club-focus"
+                value={focusedClubId ?? ""}
+                options={season.clubs.map((club) => ({ value: club.id, label: club.name }))}
+                onChange={onFocusClub}
+              />
+            </div>
+          )}
+        </header>
+      ) : (
+        <div className="screen-head-row">
+          <h2 className="screen-title">{t("desktop.club.title")}</h2>
           <div className="field club-picker">
             <label htmlFor="club-focus">{t("desktop.club.club")}</label>
             <Select
@@ -66,10 +118,10 @@ export function ClubScreen({
               onChange={onFocusClub}
             />
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="sub-nav" role="tablist" aria-label="Club views">
+      <div className="sub-nav club-sub-nav" role="tablist" aria-label="Club views">
         {SUB_KEYS.map((item) => (
           <button
             key={item.id}
@@ -87,31 +139,7 @@ export function ClubScreen({
       {!focusedClub ? (
         <p className="empty">{t("desktop.club.selectClub")}</p>
       ) : (
-        <div className="view-body" key={sub}>
-          <div className="club-identity">
-            <ClubCrest crest={focusedClub.graphics.crest} name={focusedClub.name} size="lg" />
-            <div className="club-identity-meta">
-              <h3 className="club-identity-name">{focusedClub.name}</h3>
-              <ClubColorChips
-                primary={focusedClub.graphics.primary}
-                secondary={focusedClub.graphics.secondary}
-                accent={focusedClub.graphics.accent}
-              />
-              <div className="club-kit-preview" aria-hidden="true">
-                <span
-                  className="club-kit-thumb"
-                  dangerouslySetInnerHTML={{ __html: focusedClub.graphics.homeKitMarkup }}
-                  title="Home"
-                />
-                <span
-                  className="club-kit-thumb"
-                  dangerouslySetInnerHTML={{ __html: focusedClub.graphics.awayKitMarkup }}
-                  title="Away"
-                />
-              </div>
-            </div>
-          </div>
-
+        <div className="view-body club-view-body" key={sub}>
           {sub === "squad" ? (
             <>
               <LineupEditor

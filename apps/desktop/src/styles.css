@@ -1513,30 +1513,99 @@ button.fixture-grid-row:hover {
   border: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
 }
 
-.club-identity {
+.club-screen--themed {
+  --club-primary: var(--accent);
+  --club-secondary: var(--bg-surface);
+  --club-accent: var(--accent);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--club-primary) 28%, var(--bg-app)) 0%,
+      color-mix(in oklab, var(--club-secondary) 18%, var(--bg-app)) 42%,
+      var(--bg-app) 100%
+    );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--club-primary) 28%, var(--line));
+}
+
+.club-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in oklab, var(--club-primary) 35%, var(--line));
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--club-primary) 42%, transparent),
+      color-mix(in oklab, var(--club-secondary) 28%, transparent) 55%,
+      color-mix(in oklab, var(--bg-surface) 70%, transparent)
+    );
+}
+
+.club-hero-main {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--line);
+  min-width: 0;
 }
 
-.club-identity-meta {
+.club-hero-meta {
   display: grid;
   gap: 0.35rem;
+  min-width: 0;
 }
 
-.club-identity-name {
+.club-hero-eyebrow {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.club-hero-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
   font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+.club-hero-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.club-hero-picker {
+  margin-bottom: 0;
+  min-width: 12rem;
+}
+
+.club-sub-nav {
+  margin-bottom: var(--space-3);
+}
+
+.club-screen--themed .tab[aria-selected="true"] {
+  border-color: var(--club-accent);
+  background: color-mix(in oklab, var(--club-accent) 16%, transparent);
+}
+
+.club-screen--themed .tactic-meter-fill {
+  background: var(--club-accent);
 }
 
 .club-kit-preview {
   display: flex;
   gap: 0.5rem;
-  margin-top: 0.15rem;
 }
 
 .club-kit-thumb {
