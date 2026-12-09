@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { bcp47Tag } from "../i18n/bcp47";
+import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import type { SeasonView } from "../worker/messages";
 
 /** Top-level app flow. */
@@ -25,13 +25,13 @@ export const GAME_NAV_IDS: readonly GameScreenId[] = [
 ] as const;
 
 export function formatMoney(value: number, locale = "en"): string {
-  return value.toLocaleString(bcp47Tag(locale));
+  return value.toLocaleString(dateLocaleTag(locale));
 }
 
 /** Format an ISO fixture date for the UI (`YYYY-MM-DD` → localized short date). */
 export function formatFixtureDate(iso: string | undefined, locale = "en"): string {
   if (!iso) return "—";
-  const tag = bcp47Tag(locale);
+  const tag = dateLocaleTag(locale);
   return new Date(`${iso}T12:00:00.000Z`).toLocaleDateString(tag, {
     day: "2-digit",
     month: "short",

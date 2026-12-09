@@ -9,6 +9,7 @@ export const defaultLocale = "en" as const;
 export const supportedLocales = ["en", "pt", "ja"] as const;
 export type SupportedLocale = (typeof supportedLocales)[number];
 
+/** Endonyms for the language picker — always the language’s own name, not translated. */
 export const localeDisplayNames: Record<SupportedLocale, string> = {
   en: "English",
   pt: "Português (Brasil)",
@@ -18,12 +19,12 @@ export const localeDisplayNames: Record<SupportedLocale, string> = {
 export type { I18nInstance, TFunction };
 
 export interface CreateI18nOptions {
-  /** BCP 47 language tag (`en`, `pt`, `pt-BR`, …). Falls back to `en` when unsupported. */
+  /** BCP 47 language tag (`en`, `pt`, `pt-BR`, `ja`, `ja-JP`, …). Falls back to `en` when unsupported. */
   locale?: string;
 }
 
 /**
- * Normalize tags like `pt-BR`, `pt_BR`, `pt-br` → `pt`, `en-US` → `en`.
+ * Normalize tags like `pt-BR`, `pt_BR`, `pt-br` → `pt`, `ja-JP` → `ja`, `en-US` → `en`.
  */
 export function resolveLocale(locale: string | undefined): SupportedLocale {
   if (!locale) return defaultLocale;

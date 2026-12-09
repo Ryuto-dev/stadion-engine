@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo } from "react";
-import { bcp47Tag } from "../i18n/bcp47";
+import { dateLocaleTag } from "../i18n/dateLocaleTag";
 import { useLocale } from "../i18n/LocaleProvider";
 import { formatFixtureDate } from "../state/types";
 import type { FixtureView } from "../worker/messages";
@@ -14,7 +14,7 @@ interface CalendarStripProps {
 }
 
 function dayLabel(iso: string, locale: string): string {
-  const tag = bcp47Tag(locale);
+  const tag = dateLocaleTag(locale);
   return new Date(`${iso}T12:00:00.000Z`).toLocaleDateString(tag, {
     weekday: "short",
     day: "2-digit",
