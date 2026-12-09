@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from "vitest";
-import { createI18n, defaultLocale, isSupportedLocale, resolveLocale } from "./index.js";
+import {
+  createI18n,
+  defaultLocale,
+  isSupportedLocale,
+  localeDisplayNames,
+  resolveLocale,
+  supportedLocales,
+} from "./index.js";
 
 describe("createI18n", () => {
   it("defaults to English", async () => {
@@ -32,6 +39,15 @@ describe("createI18n", () => {
   it("falls back to English for unknown locales", async () => {
     const i18n = await createI18n({ locale: "xx" });
     expect(i18n.language).toBe(defaultLocale);
+  });
+
+  it("keeps language names as endonyms in every locale file", async () => {
+    for (const uiLocale of supportedLocales) {
+      const i18n = await createI18n({ locale: uiLocale });
+      for (const code of supportedLocales) {
+        expect(i18n.t(`locale.${code}`)).toBe(localeDisplayNames[code]);
+      }
+    }
   });
 });
 
